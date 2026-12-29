@@ -310,68 +310,14 @@ Mixxx.LibrarySourceTree {
         }
     }
 
-    resources: [
-        Mixxx.ControlProxy {
-            id: deck1KeyProxy
-            group: "[Channel1]"
-            key: "visual_key"
-        },
-        Mixxx.ControlProxy {
-            id: deck2KeyProxy
-            group: "[Channel2]"
-            key: "visual_key"
-        }
-    ]
-
-    // The keys that mix with the decks, by the text shown in the key column:
-    // 2 for the key of a deck, 1 for a harmonic match
-    readonly property var keyMatches: root.findKeyMatches([deck1KeyProxy.value, deck2KeyProxy.value])
-
-    // Compares two Lancelot keys, e.g. "8A" and "9A"
-    function compareLancelotKeys(deckKey, trackKey) {
-        if (deckKey === trackKey) {
-            return 2;
-        }
-        const deckNumber = parseInt(deckKey);
-        const trackNumber = parseInt(trackKey);
-        if (deckKey.slice(-1) !== trackKey.slice(-1)) {
-            // Relative major/minor
-            return deckNumber === trackNumber ? 1 : 0;
-        }
-        // One step on the wheel, where 12 is followed by 1
-        const distance = Math.abs(deckNumber - trackNumber);
-        return distance === 1 || distance === 11 ? 1 : 0;
-    }
-
-    function findKeyMatches(deckKeys) {
-        const lancelotNotation = 3;
-        const matches = {};
-        for (const deckKey of deckKeys) {
-            // The deck controls hold a number, 0 without a key
-            const deckText = Mixxx.KeyUtils.keyToString(deckKey, lancelotNotation);
-            if (deckText === "") {
-                continue;
-            }
-            for (let key = 1; key <= 24; ++key) {
-                const lancelotText = Mixxx.KeyUtils.keyToString(key, lancelotNotation);
-                const level = root.compareLancelotKeys(deckText, lancelotText);
-                if (level === 0) {
-                    continue;
-                }
-                // The column uses the notation of the preferences
-                for (const text of [lancelotText, Mixxx.KeyUtils.keyToString(key)]) {
-                    matches[text] = Math.max(matches[text] ?? 0, level);
-                }
-            }
-        }
-        return matches;
+    readonly property LibraryComponent.KeyMatches keyMatches: LibraryComponent.KeyMatches {
     }
 
     component KeyDelegate: LibraryComponent.Cell {
         id: keyCell
 
         readonly property var caps: capabilities
-        readonly property int compat: root.keyMatches[(display ?? "").toString().trim()] ?? 0
+        readonly property int compat: root.keyMatches.level(display)
 
         LibraryComponent.Track {
             id: keyDragArea

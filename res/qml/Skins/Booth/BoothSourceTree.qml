@@ -12,6 +12,9 @@ Mixxx.LibrarySourceTree {
     // The BoothBrowse that shows these sources
     property var infoTarget: null
 
+    readonly property LibraryComponent.KeyMatches keyMatches: LibraryComponent.KeyMatches {
+    }
+
     readonly property Mixxx.TrackListColumn positionColumn: Mixxx.TrackListColumn {
         columnIdx: Mixxx.TrackListColumn.SQLColumns.Position
         label: "#"
@@ -97,9 +100,7 @@ Mixxx.LibrarySourceTree {
             label: qsTr("KEY")
             preferredWidth: 58
 
-            delegate: TextCell {
-                alignRight: true
-                infoKey: "key"
+            delegate: KeyCell {
             }
         },
         Mixxx.TrackListColumn {
@@ -189,6 +190,7 @@ Mixxx.LibrarySourceTree {
 
         property bool alignRight: false
         property bool dim: false
+        property color textColor: selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")
         // The info panel field this column fills, if any
         property string infoKey: ""
 
@@ -196,7 +198,7 @@ Mixxx.LibrarySourceTree {
             anchors.fill: parent
             anchors.leftMargin: 10
             anchors.rightMargin: 10
-            color: selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")
+            color: textCell.textColor
             elide: Text.ElideRight
             font.pixelSize: 15
             horizontalAlignment: textCell.alignRight ? Text.AlignRight : Text.AlignLeft
@@ -210,5 +212,16 @@ Mixxx.LibrarySourceTree {
             value: display ?? ""
             when: selected && !!root.infoTarget && textCell.infoKey.length > 0
         }
+    }
+    // Bright green for the key of a deck, dark green for a harmonic match
+    component KeyCell: TextCell {
+        id: keyCell
+
+        readonly property int match: root.keyMatches.level(display)
+
+        alignRight: true
+        color: match === 2 ? "#00c853" : (match === 1 ? "#1b7a3d" : (selected ? "#1e5fb4" : (row % 2 === 0 ? "#0c0d0f" : "#16181b")))
+        infoKey: "key"
+        textColor: match === 2 ? "#000000" : (match === 1 || selected ? "#ffffff" : "#e6e8eb")
     }
 }
