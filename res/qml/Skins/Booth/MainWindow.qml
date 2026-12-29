@@ -962,13 +962,25 @@ Item {
                         width: parent.width
                     }
                 }
+                // [AI-GENERATED] The beats of both decks against each other, in WAVE [AI-GENERATED]
+                Booth.BoothPhaseMeter {
+                    id: phaseMeter
+
+                    anchors.left: deckInfos.right
+                    anchors.leftMargin: content.gap
+                    anchors.right: beatFx.visible ? beatFx.left : parent.right
+                    anchors.rightMargin: content.gap
+                    anchors.top: parent.top
+                    height: visible ? 46 : 0
+                    visible: root.viewMode === 1 && !root.compact
+                }
                 Column {
                     anchors.bottom: parent.bottom
                     anchors.left: deckInfos.right
                     anchors.leftMargin: content.gap
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
                     anchors.rightMargin: content.gap
-                    anchors.top: parent.top
+                    anchors.top: phaseMeter.bottom
 
                     Skin.WaveformDisplay {
                         group: "[Channel1]"

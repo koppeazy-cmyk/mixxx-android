@@ -10,6 +10,8 @@ Rectangle {
 
     required property string group
     property bool compact: false
+    // The cells that count the bars of the phrase
+    property bool showPhraseMeter: true
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property bool trackLoaded: !!(player && player.trackLoaded)
     readonly property bool hasStructure: !!(player && player.hasTrackSense)
@@ -106,7 +108,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: root.implicitHeight - 6
             spacing: 2
-            visible: root.hasStructure
+            visible: root.hasStructure && root.showPhraseMeter
 
             Repeater {
                 model: player ? player.barsPerPhrase : 8
@@ -132,7 +134,7 @@ Rectangle {
 
         Item {
             Layout.fillWidth: true
-            visible: !root.hasStructure
+            visible: !root.hasStructure || !root.showPhraseMeter
         }
 
         // Manual re-scan trigger when structure exists (updates AI Auto-Cues to latest beatgrid)

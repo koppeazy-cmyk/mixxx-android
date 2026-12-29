@@ -12,6 +12,8 @@ Mixxx.WaveformOverview {
     property string playPositionMarkerColor: "#ff1744"
     property color analyzerStatusColor: "orangered"
     property bool showAnalyzerStatus: false
+    // [AI-GENERATED] The sections of the track at the top; skins that show them elsewhere turn them off [AI-GENERATED]
+    property bool showSections: true
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property double playerAnalyzerProgress: root.player?.analyzerProgress ?? -1
     readonly property string analyzerStatusText: {
@@ -114,7 +116,7 @@ Mixxx.WaveformOverview {
         id: trackSenseOverlay
 
         anchors.fill: parent
-        visible: !!(root.player && root.player.hasTrackSense && trackLoadedControl.value > 0)
+        visible: root.showSections && !!(root.player && root.player.hasTrackSense && trackLoadedControl.value > 0)
         z: 2
 
         Repeater {
