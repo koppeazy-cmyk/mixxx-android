@@ -21,9 +21,12 @@ using namespace rendergraph;
 namespace {
 
 constexpr int kBeatsPerBar = 4;
-// The ticks at both ends of the line of a downbeat
+// The ticks of the ruler, as a part of the height of the waveform. They end at
+// the same distance from the edge.
+constexpr float kBeatTickWidth = 2.f;
 constexpr float kDownbeatTickWidth = 3.f;
-constexpr float kDownbeatTickBreadthRatio = 0.12f;
+constexpr float kBeatTickBreadthRatio = 0.035f;
+constexpr float kDownbeatTickBreadthRatio = 0.07f;
 
 QVector4D toVector(const QColor& color) {
     float r, g, b, a;
@@ -123,10 +126,10 @@ bool WaveformRenderBeat::preprocessInner() {
 
     // [AI-GENERATED] Counted from the first marker of the beatgrid, which is
     // on a downbeat, like the beat_in_bar control [AI-GENERATED]
-    const bool showDownbeats = m_downbeatColor.isValid() && !m_isSlipRenderer &&
+    const bool showRuler = m_downbeatColor.isValid() && !m_isSlipRenderer &&
             firstBeat != trackBeats->cend();
     int firstBeatInBar = 0;
-    if (showDownbeats) {
+    if (showRuler) {
         const int index = firstBeat - trackBeats->cfirstmarker();
         firstBeatInBar = ((index % kBeatsPerBar) + kBeatsPerBar) % kBeatsPerBar;
     }
@@ -136,25 +139,19 @@ bool WaveformRenderBeat::preprocessInner() {
     //   int numBearsInRange = trackBeats->numBeatsInRange(startPosition, endPosition);
     // for this, but there have been reports of that method failing with a DEBUG_ASSERT.
     int numBeatsInRange = 0;
-    int numDownbeatsInRange = 0;
-    int beatInBar = firstBeatInBar;
     for (auto it = firstBeat;
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
         numBeatsInRange++;
-        if (showDownbeats && beatInBar == 0) {
-            numDownbeatsInRange++;
-        }
-        beatInBar = (beatInBar + 1) % kBeatsPerBar;
     }
 
-    const int numBoxesPerBeat = (m_isSlipRenderer && splitStemTracks)
-            ? mixxx::kMaxSupportedStems
-            : 1;
-    const int numTicksPerDownbeat = 2;
-    const int reserved = numVerticesPerLine *
-            (numBeatsInRange * numBoxesPerBeat +
-                    numDownbeatsInRange * numTicksPerDownbeat);
+    int numBoxesPerBeat = 1;
+    if (showRuler) {
+        numBoxesPerBeat = 2; // at both edges
+    } else if (m_isSlipRenderer && splitStemTracks) {
+        numBoxesPerBeat = mixxx::kMaxSupportedStems;
+    }
+    const int reserved = numVerticesPerLine * numBeatsInRange * numBoxesPerBeat;
     geometry().allocate(reserved);
 
     RGBAVertexUpdater vertexUpdater{
@@ -162,23 +159,22 @@ bool WaveformRenderBeat::preprocessInner() {
 
     const QVector4D beatColor = toVector(m_color);
     QVector4D downbeatColor = beatColor;
-    if (showDownbeats) {
+    if (showRuler) {
         downbeatColor = toVector(m_downbeatColor);
         // Follows the opacity of the beatgrid
         downbeatColor.setW(downbeatColor.w() * beatColor.w());
     }
-    const float tickBreadth = rendererBreadth * kDownbeatTickBreadthRatio;
-    const float tickOffset = (kDownbeatTickWidth - 1.f) / 2.f;
+    const float rulerBreadth = rendererBreadth * kDownbeatTickBreadthRatio;
 
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
             : rendererBreadth;
 
-    beatInBar = firstBeatInBar;
+    int beatInBar = firstBeatInBar;
     for (auto it = firstBeat;
             it != trackBeats->cend() && *it <= endPosition;
             ++it) {
-        const bool isDownbeat = showDownbeats && beatInBar == 0;
+        const bool isDownbeat = showRuler && beatInBar == 0;
         beatInBar = (beatInBar + 1) % kBeatsPerBar;
 
         double beatPosition = it->toEngineSamplePos();
@@ -191,7 +187,20 @@ bool WaveformRenderBeat::preprocessInner() {
         const float x1 = static_cast<float>(xBeatPoint);
         const float x2 = x1 + 1.f;
 
-        if (m_isSlipRenderer && splitStemTracks) {
+        if (showRuler) {
+            const float tickWidth = isDownbeat ? kDownbeatTickWidth : kBeatTickWidth;
+            const float tickStart = isDownbeat
+                    ? 0.f
+                    : rulerBreadth - rendererBreadth * kBeatTickBreadthRatio;
+            const float tickX1 = x1 - (tickWidth - 1.f) / 2.f;
+            const float tickX2 = tickX1 + tickWidth;
+            const QVector4D& tickColor = isDownbeat ? downbeatColor : beatColor;
+            vertexUpdater.addRectangle(
+                    {tickX1, tickStart}, {tickX2, rulerBreadth}, tickColor);
+            vertexUpdater.addRectangle({tickX1, rendererBreadth - rulerBreadth},
+                    {tickX2, rendererBreadth - tickStart},
+                    tickColor);
+        } else if (m_isSlipRenderer && splitStemTracks) {
             for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
                 const float posy1 = stemIdx * boxBreadth;
                 const float posy2 = posy1 + boxBreadth / 2.f;
@@ -200,16 +209,7 @@ bool WaveformRenderBeat::preprocessInner() {
         } else {
             vertexUpdater.addRectangle({x1, 0.f},
                     {x2, m_isSlipRenderer ? rendererBreadth / 2 : rendererBreadth},
-                    isDownbeat ? downbeatColor : beatColor);
-        }
-        if (isDownbeat) {
-            const float tickX1 = x1 - tickOffset;
-            const float tickX2 = x2 + tickOffset;
-            vertexUpdater.addRectangle(
-                    {tickX1, 0.f}, {tickX2, tickBreadth}, downbeatColor);
-            vertexUpdater.addRectangle({tickX1, rendererBreadth - tickBreadth},
-                    {tickX2, rendererBreadth},
-                    downbeatColor);
+                    beatColor);
         }
     }
     markDirtyGeometry();

@@ -35,8 +35,10 @@ class allshader::WaveformRenderBeat final
     void setColor(const QColor& color) {
         m_color = color;
     }
-    // [AI-GENERATED] The first beat of every bar of 4 beats; an invalid
-    // color draws it like the other beats [AI-GENERATED]
+    // [AI-GENERATED] With a valid color the beats are drawn as a ruler along
+    // both edges instead of lines over the waveform: a short tick for every
+    // beat, and a longer one in this color for the first beat of every bar
+    // of 4 beats [AI-GENERATED]
     void setDownbeatColor(const QColor& color) {
         m_downbeatColor = color;
     }
