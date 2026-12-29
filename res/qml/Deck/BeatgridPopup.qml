@@ -144,7 +144,7 @@ Popup {
                 text: qsTr("½ BEAT")
             }
             GridButton {
-                key: "beats_translate_curpos"
+                key: "beats_set_downbeat"
                 text: qsTr("SET DOWNBEAT HERE")
             }
             GridButton {
