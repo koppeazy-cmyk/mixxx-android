@@ -199,7 +199,8 @@ QString createBackupFromPath(const QString& settingsPath, const QString& databas
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
         db.setDatabaseName(databasePath);
-        db.setConnectOptions(QStringLiteral("QSQLITE_BUSY_TIMEOUT=5000"));
+        // databasePath is a "file://" URI, see dbConnectionParams() in mixxxdb.cpp
+        db.setConnectOptions(QStringLiteral("QSQLITE_OPEN_URI;QSQLITE_BUSY_TIMEOUT=5000"));
         if (!db.open()) {
             *pError = QCoreApplication::translate(
                     "AndroidBackup", "Cannot open the library database: %1")
