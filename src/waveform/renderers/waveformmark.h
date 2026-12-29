@@ -226,6 +226,9 @@ class WaveformMark {
     bool contains(QPoint point, Qt::Orientation orientation) const;
 
     QImage generateImage(float devicePixelRatio);
+    // [AI-GENERATED] The letter of the pad (A to H) of a hot cue in two
+    // squares, at the top and at the bottom, without a line [AI-GENERATED]
+    QImage generatePadLetterImage(float devicePixelRatio);
     QImage generateEndImage(float devicePixelRatio);
 
     QColor m_textColor;

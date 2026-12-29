@@ -16,6 +16,10 @@
                     What the LEVEL/DEPTH knob changes. With SHIFT held it changes the other one.
                 </description>
             </option>
+            <option variable="beatButtonsMode" type="enum" label="BEAT buttons">
+                <value label="Time of the effect in beats (1/4, 1/2, 1...)" default="true">time</value>
+                <value label="Select one of the 3 effects of the unit">slot</value>
+            </option>
         </group>
         <group label="rekordbox behaviour">
             <option variable="loopButtonsMode" type="enum" label="IN, OUT and 4 BEAT/EXIT">

@@ -142,6 +142,8 @@ class EffectSlot : public QObject {
     void presetListShowRequest(bool show);
 
   private slots:
+    // [AI-GENERATED] Shows the time of the effect in beat_time [AI-GENERATED]
+    void updateBeatTime();
     void updateEngineState();
     void visibleEffectsListChanged();
 
@@ -160,6 +162,11 @@ class EffectSlot : public QObject {
 
     void loadParameters();
     void unloadEffect();
+
+    // [AI-GENERATED] The next longer or shorter time in beats [AI-GENERATED]
+    void stepBeatTime(bool longer);
+    EffectParameterPointer findParameter(
+            EffectParameterType type, const QString& parameterId) const;
 
     const unsigned int m_iEffectNumber;
     QHash<EffectParameterType, unsigned int> m_iNumParameterSlots;
@@ -191,6 +198,9 @@ class EffectSlot : public QObject {
     std::unique_ptr<ControlObject> m_pControlClear;
     std::unique_ptr<ControlPotmeter> m_pControlMetaParameter;
     std::unique_ptr<ControlPushButton> m_pControlShowPresetList;
+    std::unique_ptr<ControlObject> m_pControlBeatTime;
+    std::unique_ptr<ControlPushButton> m_pControlBeatTimeUp;
+    std::unique_ptr<ControlPushButton> m_pControlBeatTimeDown;
 
     SoftTakeover m_metaknobSoftTakeover;
 

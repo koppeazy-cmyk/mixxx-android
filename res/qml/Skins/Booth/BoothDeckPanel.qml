@@ -144,9 +144,11 @@ Rectangle {
 
         Text {
             anchors.fill: parent
+            anchors.leftMargin: 5
+            anchors.rightMargin: 5
             color: chip.on ? chip.onColor : "#d8dadd"
             fontSizeMode: Text.HorizontalFit
-            font.pixelSize: Math.round(root.unit * 0.95)
+            font.pixelSize: Math.round(root.unit * 0.82)
             horizontalAlignment: Text.AlignHCenter
             minimumPixelSize: 7
             text: chip.label
@@ -396,35 +398,39 @@ Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             border.color: root.leader ? "#ff6a13" : "#d8dadd"
-            border.width: 1
+            border.width: root.leader ? 2 : 1
             color: "transparent"
             width: Math.max(Math.round(root.unit * 6.2), bpmCaption.implicitWidth + masterText.implicitWidth + 12)
 
             Row {
                 anchors.left: parent.left
-                anchors.leftMargin: 1
+                anchors.leftMargin: 2
                 anchors.top: parent.top
-                anchors.topMargin: 1
+                anchors.topMargin: 2
 
                 Caption {
                     id: bpmCaption
 
-                    color: "#d8dadd"
-                    leftPadding: 4
-                    rightPadding: 4
+                    color: "#ffffff"
+                    font.bold: true
+                    font.family: "Open Sans"
+                    leftPadding: 5
+                    rightPadding: 5
                     text: "BPM"
                 }
                 Rectangle {
                     color: "#ff6a13"
                     height: bpmCaption.implicitHeight
                     visible: root.leader
-                    width: masterText.implicitWidth + 8
+                    width: Math.max(masterText.implicitWidth + 8, bpmBox.width - bpmCaption.implicitWidth - 4)
 
                     Text {
                         id: masterText
 
                         anchors.centerIn: parent
                         color: "#000000"
+                        font.bold: true
+                        font.family: "Open Sans"
                         font.pixelSize: Math.round(root.unit * 0.95)
                         text: qsTr("MASTER")
                     }
@@ -439,13 +445,18 @@ Rectangle {
                     id: bpmWhole
 
                     color: root.leader ? "#ff6a13" : (root.loaded ? "#ffffff" : "#5c6068")
-                    font.pixelSize: Math.round(root.unit * 2.6)
+                    font.family: "Open Sans"
+                    font.letterSpacing: -0.5
+                    font.pixelSize: Math.round(root.unit * 2.7)
+                    font.weight: Font.DemiBold
                     text: root.loaded ? Math.floor(bpmControl.value) : "--"
                 }
                 Text {
                     anchors.baseline: bpmWhole.baseline
                     color: bpmWhole.color
-                    font.pixelSize: Math.round(root.unit * 1.5)
+                    font.family: "Open Sans"
+                    font.pixelSize: Math.round(root.unit * 1.6)
+                    font.weight: Font.DemiBold
                     text: root.loaded ? "." + Math.floor((bpmControl.value % 1) * 10) : ".-"
                 }
             }
@@ -575,7 +586,8 @@ Rectangle {
         anchors.top: cueMarkers.bottom
         anchors.topMargin: 1
         group: root.group
-        playPositionMarkerColor: "#ffffff"
+        // Drawn below, higher than the overview
+        playPositionMarkerColor: "transparent"
         // As high as there is room
         normalized: true
         // In the RGB colors of the waveform palette, standing on the bar below
@@ -584,6 +596,35 @@ Rectangle {
         // In the bar below
         showSections: false
         stereo: false
+    }
+    // The play position, over the cue points, the overview and the sections.
+    // The black edges keep it visible on a waveform of the same color.
+    Rectangle {
+        id: playMarker
+
+        anchors.bottom: sectionBar.bottom
+        anchors.top: cueMarkers.top
+        color: "#000000"
+        visible: root.loaded
+        width: 6
+        x: overview.x + Math.round(overview.width * Math.max(0, Math.min(1, markerControl.value))) - 3
+        z: 1
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            color: "#ff7a00"
+            width: 4
+        }
+        Mixxx.ControlProxy {
+            id: markerControl
+
+            group: root.group
+            key: "playposition"
+            // Changes with every audio buffer; this is enough for the screen
+            updateInterval: 33
+        }
     }
     // Played (grey) and still to play (white)
     Rectangle {

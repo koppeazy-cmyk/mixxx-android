@@ -266,6 +266,8 @@ class EngineMixer : public QObject, public AudioSource {
 
     ChannelHandleFactoryPointer m_pChannelHandleFactory;
     void applyMainEffects(std::size_t bufferSize);
+    // [AI-GENERATED] The gain and the beats for the effects of the main output [AI-GENERATED]
+    GroupFeatureState collectMainFeatures();
     void processHeadphones(
             const CSAMPLE_GAIN mainMixGainInHeadphones,
             std::size_t bufferSize);
@@ -300,6 +302,7 @@ class EngineMixer : public QObject, public AudioSource {
     /// The remix effector on the main mix, after the effect units
     std::unique_ptr<mixxx::FxStation> m_pFxStation;
     std::unique_ptr<EngineSync> m_pEngineSync;
+    std::optional<GroupFeatureBeatLength> m_mainBeatLength;
 
     // List of channels added to the engine. (depends on m_pEngineSync)
     QVarLengthArray<std::unique_ptr<ChannelInfo>, kPreallocatedChannels> m_channels;

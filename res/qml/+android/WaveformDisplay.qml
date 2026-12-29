@@ -293,28 +293,28 @@ Item {
                 align: 'top|right'
                 color: 'blue'
                 control: "intro_start_position"
-                text: '◢'
+                text: ''
                 textColor: '#FFFFFF'
             }
             Mixxx.WaveformMark {
                 align: 'top|left'
                 color: 'blue'
                 control: "intro_end_position"
-                text: '◢'
+                text: ''
                 textColor: '#FFFFFF'
             }
             Mixxx.WaveformMark {
                 align: 'top|right'
                 color: 'blue'
                 control: "outro_start_position"
-                text: '◣'
+                text: ''
                 textColor: '#FFFFFF'
             }
             Mixxx.WaveformMark {
                 align: 'top|left'
                 color: 'blue'
                 control: "outro_end_position"
-                text: '◣'
+                text: ''
                 textColor: '#FFFFFF'
             }
         }
