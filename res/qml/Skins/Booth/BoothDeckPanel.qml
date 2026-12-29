@@ -566,8 +566,8 @@ Rectangle {
     MixxxControls.WaveformOverview {
         id: overview
 
-        anchors.bottom: root.slim ? parent.bottom : progressBar.top
-        anchors.bottomMargin: root.slim ? 3 : 2
+        anchors.bottom: root.slim ? sectionBar.top : progressBar.top
+        anchors.bottomMargin: root.slim ? 1 : 2
         anchors.left: sideColumn.right
         anchors.leftMargin: 4
         anchors.right: parent.right
@@ -575,13 +575,14 @@ Rectangle {
         anchors.top: cueMarkers.bottom
         anchors.topMargin: 1
         group: root.group
-        playPositionMarkerColor: "#ff0000"
+        playPositionMarkerColor: "#ffffff"
         // As high as there is room
         normalized: true
         // In the RGB colors of the waveform palette, standing on the bar below
         renderer: Mixxx.WaveformOverview.Renderer.RGB
         showCues: !cueMarkers.shown
-        showSections: root.slim
+        // In the bar below
+        showSections: false
         stereo: false
     }
     // Played (grey) and still to play (white)
@@ -611,8 +612,7 @@ Rectangle {
         anchors.bottomMargin: 3
         anchors.left: overview.left
         anchors.right: overview.right
-        height: 14
-        visible: !root.slim
+        height: root.slim ? 11 : 14
 
         Rectangle {
             anchors.fill: parent
@@ -644,7 +644,7 @@ Rectangle {
                         })[fullName] ?? fullName.slice(0, 2)
 
                     // The size that the full name fits with
-                    readonly property int fullSize: Math.min(10, Math.floor(10 * (parent.width - 1) / Math.max(1, fullMetrics.width)))
+                    readonly property int fullSize: Math.min(root.slim ? 8 : 10, Math.floor(10 * (parent.width - 1) / Math.max(1, fullMetrics.width)))
 
                     anchors.centerIn: parent
                     color: "#ffffff"

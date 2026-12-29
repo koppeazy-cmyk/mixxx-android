@@ -14,6 +14,14 @@ Item {
     // Mixxx.ControlProxy.updateInterval (0: every change of the control)
     property int updateInterval: 0
 
+    function moveMarker(value) {
+        // Math.round saves tons of CPU by avoiding redrawing for fractional pixel positions.
+        marker.x = Math.round(root.width * value * Screen.devicePixelRatio) / Screen.devicePixelRatio;
+    }
+
+    // [AI-GENERATED] Also while the deck is stopped [AI-GENERATED]
+    onWidthChanged: root.moveMarker(control.value)
+
     Shape {
         id: shape
 
@@ -47,8 +55,7 @@ Item {
         key: root.key
         updateInterval: root.updateInterval
         onValueChanged: (value) => {
-            // Math.round saves tons of CPU by avoiding redrawing for fractional pixel positions.
-            marker.x = Math.round(root.width * value * Screen.devicePixelRatio) / Screen.devicePixelRatio;
+            root.moveMarker(value);
         }
     }
 }
