@@ -4170,6 +4170,7 @@ if(QML)
     mixxx-qml-lib
     PRIVATE
       src/qml/asyncimageprovider.cpp
+      src/qml/librarywaveformloader.cpp
       src/qml/qmlapplication.cpp
       src/qml/qmlapplicationproxy.cpp
       src/qml/qmlautoreload.cpp

@@ -1,10 +1,13 @@
 #include "qml/asyncimageprovider.h"
 
 #include "library/coverartcache.h"
+#include "library/overviewcache.h"
+#include "library/trackcollection.h"
 #include "moc_asyncimageprovider.cpp"
 #ifdef Q_OS_ANDROID
 #include "qml/librarycoverloader.h"
 #endif
+#include "qml/librarywaveformloader.h"
 #include "track/track.h"
 
 namespace {
@@ -90,13 +93,33 @@ void AsyncImageResponse::run() {
 }
 
 AsyncImageProvider::AsyncImageProvider(
-        std::shared_ptr<TrackCollectionManager> pTrackCollectionManager)
+        std::shared_ptr<TrackCollectionManager> pTrackCollectionManager,
+        UserSettingsPointer pConfig)
         : QQuickAsyncImageProvider(),
-          m_pTrackCollectionManager(pTrackCollectionManager) {
+          m_pTrackCollectionManager(pTrackCollectionManager),
+          m_pConfig(std::move(pConfig)) {
+    m_waveformPool.setMaxThreadCount(1);
+    m_waveformPool.setThreadPriority(QThread::LowPriority);
+    if (m_pConfig && OverviewCache::isCreated()) {
+        connect(OverviewCache::instance(),
+                &OverviewCache::overviewChanged,
+                this,
+                [this](TrackId trackId) {
+                    invalidateLibraryWaveform(
+                            m_pTrackCollectionManager->internalCollection()
+                                    ->getTrackDAO()
+                                    .getTrackLocation(trackId));
+                });
+    }
 }
 
 QQuickImageResponse* AsyncImageProvider::requestImageResponse(
         const QString& id, const QSize& requestedSize) {
+    if (isLibraryWaveformId(id)) {
+        auto* pResponse = new LibraryWaveformResponse(id, requestedSize, m_pConfig);
+        m_waveformPool.start(pResponse);
+        return pResponse;
+    }
     AsyncImageResponse* response = new AsyncImageResponse(
             id, requestedSize, m_pTrackCollectionManager);
     pool.start(response);

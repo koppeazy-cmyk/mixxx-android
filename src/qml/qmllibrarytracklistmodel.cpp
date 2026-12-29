@@ -12,8 +12,10 @@
 #include "library/basetracktablemodel.h"
 #include "library/browse/browsetablemodel.h"
 #include "library/columncache.h"
+#include "library/overviewcache.h"
 #include "moc_qmllibrarytracklistmodel.cpp"
 #include "qml/asyncimageprovider.h"
+#include "qml/librarywaveformloader.h"
 #include "qml/qmllibrarytracklistcolumn.h"
 #include "qml_owned_ptr.h"
 #include "qmltrackproxy.h"
@@ -31,6 +33,7 @@ const QHash<int, QByteArray> kRoleNames = {
         {QmlLibraryTrackListModel::Track, "track"},
         {QmlLibraryTrackListModel::FileURL, "file_url"},
         {QmlLibraryTrackListModel::CoverArt, "cover_art"},
+        {QmlLibraryTrackListModel::WaveformArt, "waveform_art"},
 };
 
 QColor colorFromRgbCode(double colorValue) {
@@ -116,6 +119,30 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
     }
     pTrackModel->select();
     setSourceModel(pModel);
+
+    if (OverviewCache::isCreated()) {
+        // Queued: AsyncImageProvider changes the URL of the waveform first
+        connect(
+                OverviewCache::instance(),
+                &OverviewCache::overviewChanged,
+                this,
+                [this](TrackId trackId) {
+                    const auto* const pTrackModel =
+                            dynamic_cast<TrackModel*>(sourceModel());
+                    if (!pTrackModel || !trackId.isValid() || m_columns.empty()) {
+                        return;
+                    }
+                    const QVector<int> rows = pTrackModel->getTrackRows(trackId);
+                    for (const int row : rows) {
+                        if (row >= 0 && row < rowCount()) {
+                            emit dataChanged(index(row, 0),
+                                    index(row, columnCount() - 1),
+                                    {WaveformArt});
+                        }
+                    }
+                },
+                Qt::QueuedConnection);
+    }
 }
 
 QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role) const {
@@ -170,6 +197,17 @@ QVariant QmlLibraryTrackListModel::data(const QModelIndex& proxyIndex, int role)
         }
 
         return AsyncImageProvider::trackLocationToCoverArtUrl(location);
+    }
+    case WaveformArt: {
+        if (pTrackModel == nullptr) {
+            return {};
+        }
+        const QString location = pTrackModel->getTrackLocation(
+                QIdentityProxyModel::mapToSource(proxyIndex));
+        if (location.isEmpty()) {
+            return {};
+        }
+        return trackLocationToWaveformUrl(AsyncImageProvider::kProviderName, location);
     }
     case FileURL: {
         if (pTrackModel == nullptr) {

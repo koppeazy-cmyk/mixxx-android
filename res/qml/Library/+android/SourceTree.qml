@@ -156,6 +156,22 @@ Mixxx.LibrarySourceTree {
 
         // },
         Mixxx.TrackListColumn {
+            autoHideWidth: 900
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
+            label: qsTr("Waveform")
+            preferredWidth: 130
+
+            delegate: DefaultDelegate {
+                showText: false
+
+                LibraryComponent.TrackWaveform {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    waveform: waveform_art ?? ""
+                }
+            }
+        },
+        Mixxx.TrackListColumn {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
             label: qsTr("Title")
@@ -285,6 +301,7 @@ Mixxx.LibrarySourceTree {
         id: cell
 
         readonly property var caps: capabilities
+        property bool showText: true
 
         LibraryComponent.Track {
             id: dragArea
@@ -316,6 +333,7 @@ Mixxx.LibrarySourceTree {
             font.pixelSize: 14
             text: display ?? ""
             verticalAlignment: Text.AlignVCenter
+            visible: cell.showText
         }
     }
 

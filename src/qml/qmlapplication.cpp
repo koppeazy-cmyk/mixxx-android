@@ -774,7 +774,8 @@ void QmlApplication::registerImageProvider() {
         return;
     }
 
-    auto* pImageProvider = new AsyncImageProvider(pTrackCollectionManager);
+    auto* pImageProvider = new AsyncImageProvider(
+            pTrackCollectionManager, m_pCoreServices->getSettings());
     m_pAppEngine->addImageProvider(AsyncImageProvider::kProviderName, pImageProvider);
 }
 

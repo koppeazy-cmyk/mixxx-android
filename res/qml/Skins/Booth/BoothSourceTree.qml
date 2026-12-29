@@ -64,6 +64,20 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
+            autoHideWidth: 700
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
+            label: qsTr("WAVEFORM")
+            preferredWidth: 130
+
+            delegate: RowCell {
+                LibraryComponent.TrackWaveform {
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    waveform: waveform_art ?? ""
+                }
+            }
+        },
+        Mixxx.TrackListColumn {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
             label: qsTr("TRACK")
