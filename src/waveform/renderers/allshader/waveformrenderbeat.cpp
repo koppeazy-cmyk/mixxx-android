@@ -21,12 +21,12 @@ using namespace rendergraph;
 namespace {
 
 constexpr int kBeatsPerBar = 4;
-// The ticks of the ruler, as a part of the height of the waveform. They end at
-// the same distance from the edge.
-constexpr float kBeatTickWidth = 2.f;
-constexpr float kDownbeatTickWidth = 3.f;
-constexpr float kBeatTickBreadthRatio = 0.035f;
-constexpr float kDownbeatTickBreadthRatio = 0.07f;
+// The ticks of the ruler: their distance from the edge and their length, as a
+// part of the height of the waveform
+constexpr float kBeatTickWidth = 1.f;
+constexpr float kDownbeatTickWidth = 2.f;
+constexpr float kTickMarginRatio = 0.04f;
+constexpr float kTickBreadthRatio = 0.035f;
 
 QVector4D toVector(const QColor& color) {
     float r, g, b, a;
@@ -164,7 +164,8 @@ bool WaveformRenderBeat::preprocessInner() {
         // Follows the opacity of the beatgrid
         downbeatColor.setW(downbeatColor.w() * beatColor.w());
     }
-    const float rulerBreadth = rendererBreadth * kDownbeatTickBreadthRatio;
+    const float tickStart = rendererBreadth * kTickMarginRatio;
+    const float tickEnd = tickStart + rendererBreadth * kTickBreadthRatio;
 
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
@@ -189,15 +190,12 @@ bool WaveformRenderBeat::preprocessInner() {
 
         if (showRuler) {
             const float tickWidth = isDownbeat ? kDownbeatTickWidth : kBeatTickWidth;
-            const float tickStart = isDownbeat
-                    ? 0.f
-                    : rulerBreadth - rendererBreadth * kBeatTickBreadthRatio;
             const float tickX1 = x1 - (tickWidth - 1.f) / 2.f;
             const float tickX2 = tickX1 + tickWidth;
             const QVector4D& tickColor = isDownbeat ? downbeatColor : beatColor;
             vertexUpdater.addRectangle(
-                    {tickX1, tickStart}, {tickX2, rulerBreadth}, tickColor);
-            vertexUpdater.addRectangle({tickX1, rendererBreadth - rulerBreadth},
+                    {tickX1, tickStart}, {tickX2, tickEnd}, tickColor);
+            vertexUpdater.addRectangle({tickX1, rendererBreadth - tickEnd},
                     {tickX2, rendererBreadth - tickStart},
                     tickColor);
         } else if (m_isSlipRenderer && splitStemTracks) {
