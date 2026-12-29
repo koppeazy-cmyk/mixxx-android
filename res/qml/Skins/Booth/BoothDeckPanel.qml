@@ -45,6 +45,12 @@ Rectangle {
         key: "track_loaded"
     }
     Mixxx.ControlProxy {
+        id: keyControl
+
+        group: root.group
+        key: "visual_key"
+    }
+    Mixxx.ControlProxy {
         id: playControl
 
         group: root.group
@@ -223,7 +229,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: "#ffffff"
             font.pixelSize: Math.round(root.unit * 1.3)
-            text: root.loaded ? (root.currentTrack?.keyText ?? "") : ""
+            // [AI-GENERATED] The key as played, in the Lancelot (Camelot) notation (3), e.g. "8A" [AI-GENERATED]
+            text: root.loaded ? Mixxx.KeyUtils.keyToString(keyControl.value, 3) : ""
         }
     }
 

@@ -206,7 +206,7 @@ Rectangle {
 
         // ================= 5. KEY PILL =================
         Rectangle {
-            visible: !root.minimized && keyControl.value !== "" && keyControl.value !== undefined && root.width >= 360
+            visible: !root.minimized && keyText.text.length > 0 && root.width >= 360
             Layout.preferredHeight: 28
             Layout.preferredWidth: keyText.implicitWidth + 10
             radius: 4
@@ -220,7 +220,8 @@ Rectangle {
                 font.bold: true
                 font.pixelSize: 10
                 color: "#e0e0e0"
-                text: keyControl.value ? keyControl.value.toString() : ""
+                // [AI-GENERATED] 3 is the Lancelot (Camelot) notation, e.g. "8A" [AI-GENERATED]
+                text: Mixxx.KeyUtils.keyToString(keyControl.value, 3)
             }
             MouseArea {
                 anchors.fill: parent

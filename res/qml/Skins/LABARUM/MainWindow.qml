@@ -224,6 +224,8 @@ Item {
     Mixxx.ControlProxy { id: headSplitControl; group: "[Master]"; key: "headSplit" }
     Mixxx.ControlProxy { id: d1QuantizeCtrl; group: "[Channel1]"; key: "quantize" }
     Mixxx.ControlProxy { id: d2QuantizeCtrl; group: "[Channel2]"; key: "quantize" }
+    Mixxx.ControlProxy { id: d1KeyCtrl; group: "[Channel1]"; key: "visual_key" }
+    Mixxx.ControlProxy { id: d2KeyCtrl; group: "[Channel2]"; key: "visual_key" }
     Mixxx.ControlProxy { id: d1BpmCtrl; group: "[Channel1]"; key: "bpm"; updateInterval: 100 }
     Mixxx.ControlProxy { id: d2BpmCtrl; group: "[Channel2]"; key: "bpm"; updateInterval: 100 }
     Mixxx.ControlProxy { id: d1PlayCtrl; group: "[Channel1]"; key: "play" }
@@ -637,7 +639,7 @@ Item {
 
                             readonly property bool bothLoaded: !!(root.deck1Player && root.deck1Player.trackLoaded && root.deck2Player && root.deck2Player.trackLoaded)
                             readonly property var keyInfo: bothLoaded
-                                ? root.keyCompatibility(root.deck1Player.currentTrack?.keyText, root.deck2Player.currentTrack?.keyText)
+                                ? root.keyCompatibility(Mixxx.KeyUtils.keyToString(d1KeyCtrl.value, 3), Mixxx.KeyUtils.keyToString(d2KeyCtrl.value, 3))
                                 : ({ label: "", color: "#7c8ba1" })
                             readonly property double bpmDelta: d2BpmCtrl.value - d1BpmCtrl.value
 
@@ -1005,6 +1007,7 @@ Item {
                             Mixxx.ControlProxy { id: wLoopDouble; group: waveDeckStrip.modelData.group; key: "loop_double" }
                             Mixxx.ControlProxy { id: wTempDown; group: waveDeckStrip.modelData.group; key: "rate_temp_down" }
                             Mixxx.ControlProxy { id: wTempUp; group: waveDeckStrip.modelData.group; key: "rate_temp_up" }
+                            Mixxx.ControlProxy { id: wKey; group: waveDeckStrip.modelData.group; key: "visual_key" }
                             Mixxx.ControlProxy { id: wBpm; group: waveDeckStrip.modelData.group; key: "bpm"; updateInterval: 100 }
 
                             ColumnLayout {
@@ -1047,7 +1050,7 @@ Item {
                                             color: "#8f9eb5"
                                             font.pixelSize: 10
                                             text: (waveDeckStrip.wp && waveDeckStrip.wp.trackLoaded)
-                                                ? `${wBpm.value.toFixed(1)} BPM · ${waveDeckStrip.wp.currentTrack.keyText || "--"} · ${waveDeckStrip.wp.currentTrack.artist}`
+                                                ? `${wBpm.value.toFixed(1)} BPM · ${Mixxx.KeyUtils.keyToString(wKey.value, 3) || "--"} · ${waveDeckStrip.wp.currentTrack.artist}`
                                                 : qsTr("Tap LOAD or open LIB")
                                         }
                                     }

@@ -99,6 +99,12 @@ Item {
         key: "bpm"
     }
     Mixxx.ControlProxy {
+        id: keyControl
+
+        group: root.group
+        key: "visual_key"
+    }
+    Mixxx.ControlProxy {
         id: rateRatioControl
 
         group: root.group
@@ -260,6 +266,16 @@ Item {
                         font.pixelSize: Math.max(11, Math.round(root.unit * 0.24))
                         text: root.currentTrack?.artist || ""
                     }
+                }
+                Text {
+                    id: keyLabel
+
+                    color: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: Math.max(14, Math.round(root.unit * 0.42))
+                    // [AI-GENERATED] The key as played, in the Lancelot (Camelot) notation (3), e.g. "8A" [AI-GENERATED]
+                    text: root.loaded ? Mixxx.KeyUtils.keyToString(keyControl.value, 3) : ""
+                    visible: text.length > 0
                 }
             }
 

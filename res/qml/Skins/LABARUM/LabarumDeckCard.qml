@@ -45,6 +45,8 @@ Rectangle {
     property bool cueEditMode: false
     property bool rollMode: false
     property bool showElapsed: false
+    // [AI-GENERATED] The key as played, in the Lancelot (Camelot) notation (3), e.g. "8A" [AI-GENERATED]
+    readonly property string camelotKey: (trackLoaded && Mixxx.KeyUtils.keyToString(keyControl.value, 3)) || "--"
 
     color: "#0b0f17"
     border.color: trackLoaded ? (playingControl.value > 0 ? root.auraColor : Qt.darker(root.auraColor, 1.5)) : "#1f2736"
@@ -57,6 +59,7 @@ Rectangle {
     Mixxx.ControlProxy { id: cueIndicatorCtrl; group: root.group; key: "cue_indicator" }
     Mixxx.ControlProxy { id: syncControl; group: root.group; key: "sync_enabled" }
     Mixxx.ControlProxy { id: syncLeaderCtrl; group: root.group; key: "sync_leader" }
+    Mixxx.ControlProxy { id: keyControl; group: root.group; key: "visual_key" }
     Mixxx.ControlProxy { id: keylockControl; group: root.group; key: "keylock" }
     Mixxx.ControlProxy { id: quantizeControl; group: root.group; key: "quantize" }
     Mixxx.ControlProxy { id: slipControl; group: root.group; key: "slip_enabled" }
@@ -258,7 +261,7 @@ Rectangle {
                             color: keylockControl.value > 0 ? "#6effaf" : "#dce6f5"
                             font.bold: true
                             font.pixelSize: 9
-                            text: (root.track && root.track.keyText) ? root.track.keyText : "--"
+                            text: root.camelotKey
                         }
 
                         MouseArea {
@@ -427,7 +430,7 @@ Rectangle {
                 ringColor: root.auraColor
                 compact: root.ultraCompact || root.compact
                 timeDisplay: root.timeDisplay
-                keyText: (root.track && root.track.keyText) ? root.track.keyText : "--"
+                keyText: root.camelotKey
                 ratePercent: root.ratePercent
             }
 

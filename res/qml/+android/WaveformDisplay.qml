@@ -507,7 +507,8 @@ Item {
             Text {
                 id: keyBadgeText
                 anchors.centerIn: parent
-                text: keyControl.value ? keyControl.value.toString() : ""
+                // [AI-GENERATED] 3 is the Lancelot (Camelot) notation, e.g. "8A" [AI-GENERATED]
+                text: Mixxx.KeyUtils.keyToString(keyControl.value, 3)
                 color: "#ffffff"
                 font.bold: true
                 font.pixelSize: 10

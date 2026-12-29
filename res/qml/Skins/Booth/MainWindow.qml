@@ -522,6 +522,12 @@ Item {
             key: "track_loaded"
         }
         Mixxx.ControlProxy {
+            id: keyControl
+
+            group: deckInfo.group
+            key: "visual_key"
+        }
+        Mixxx.ControlProxy {
             id: bpmControl
 
             group: deckInfo.group
@@ -587,7 +593,8 @@ Item {
             Repeater {
                 model: [
                     {
-                        "text": deckInfo.loaded ? (deckInfo.currentTrack?.keyText || "--") : "--",
+                        // [AI-GENERATED] The key as played, in the Lancelot (Camelot) notation (3), e.g. "8A" [AI-GENERATED]
+                        "text": deckInfo.loaded ? (Mixxx.KeyUtils.keyToString(keyControl.value, 3) || "--") : "--",
                         "color": "#ffffff",
                         "unit": "♯"
                     },
