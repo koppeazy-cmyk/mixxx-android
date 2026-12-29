@@ -234,6 +234,8 @@ Rectangle {
             required property string file_url
             required property int row
             required property bool selected
+            // [AI-GENERATED] For the waveform column (TrackWaveform.qml) [AI-GENERATED]
+            required property url waveform_art
             required property var track
 
             implicitHeight: 30
@@ -249,6 +251,7 @@ Rectangle {
                 property int row: item.row
                 property bool selected: item.selected
                 property var tableView: view
+                property url waveform_art: item.waveform_art
                 property var track: item.track
 
                 anchors.fill: parent
