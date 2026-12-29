@@ -58,6 +58,9 @@
         android:requestLegacyExternalStorage="true"
         android:allowBackup="false"
         android:extractNativeLibs="false">
+        <!-- [AI-GENERATED] Lets simpleperf measure the release build through adb;
+             it gives no access to the data of the app [AI-GENERATED] -->
+        <profileable android:shell="true" />
         <!-- configChanges includes touchscreen/colorMode/
              fontWeightAdjustment/grammaticalGender: plugging in an OTG
              hub, keyboard, mouse or display must not recreate the Qt
