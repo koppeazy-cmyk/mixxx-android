@@ -128,9 +128,11 @@ bool WaveformRendererRGB::preprocessInner() {
     markDirtyGeometry();
 
     RGBVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBColoredPoint2D>()};
+    // [AI-GENERATED] Without a width if the color is transparent, as this
+    // material has no opacity [AI-GENERATED]
     vertexUpdater.addRectangle({0.f,
                                        halfBreadth - 0.5f},
-            {static_cast<float>(length),
+            {m_axesColor_a > 0 ? static_cast<float>(length) : 0.f,
                     m_isSlipRenderer ? halfBreadth : halfBreadth + 0.5f},
             {static_cast<float>(m_axesColor_r),
                     static_cast<float>(m_axesColor_g),

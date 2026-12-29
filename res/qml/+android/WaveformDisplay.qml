@@ -152,9 +152,8 @@ Item {
             color: '#ff8872'
             endOfTrackWarningTime: Mixxx.Config.waveformEndOfTrackWarningTime
         }
-        Mixxx.WaveformRendererPreroll {
-            color: '#ff8872'
-        }
+        // [AI-GENERATED] No WaveformRendererPreroll: nothing is drawn before
+        // the start and after the end of the track [AI-GENERATED]
         Mixxx.WaveformRendererMarkRange {
             // Loop
             Mixxx.WaveformMarkRange {
@@ -228,7 +227,7 @@ Item {
             ignoreStem: !root.showStemWaveform
         }
         Mixxx.WaveformRendererRGB {
-            axesColor: '#a1a1a1a1'
+            axesColor: 'transparent'
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
             gainAll: root.rulerGain * Mixxx.Config.waveformVisualGainAll
             gainHigh: Mixxx.Config.waveformVisualGainHigh
