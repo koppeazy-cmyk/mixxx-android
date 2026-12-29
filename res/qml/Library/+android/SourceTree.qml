@@ -323,43 +323,55 @@ Mixxx.LibrarySourceTree {
         }
     ]
 
-    function checkCamelotCompatibility(trackKey) {
-        if (!trackKey || trackKey === "") return 0;
-        var d1 = (deck1KeyProxy.value || "").toString().trim().toUpperCase();
-        var d2 = (deck2KeyProxy.value || "").toString().trim().toUpperCase();
-        var tk = trackKey.toString().trim().toUpperCase();
+    // The keys that mix with the decks, by the text shown in the key column:
+    // 2 for the key of a deck, 1 for a harmonic match
+    readonly property var keyMatches: root.findKeyMatches([deck1KeyProxy.value, deck2KeyProxy.value])
 
-        function matchOne(deckKey, tKey) {
-            if (!deckKey || deckKey === "") return 0;
-            if (deckKey === tKey) return 2; // Perfect exact match
-
-            var m1 = deckKey.match(/^(\d{1,2})([AB])$/);
-            var m2 = tKey.match(/^(\d{1,2})([AB])$/);
-            if (m1 && m2) {
-                var num1 = parseInt(m1[1]);
-                var let1 = m1[2];
-                var num2 = parseInt(m2[1]);
-                var let2 = m2[2];
-
-                if (let1 === let2) {
-                    var diff = Math.abs(num1 - num2);
-                    if (diff === 1 || diff === 11) return 1; // Harmonic match (+/- 1 step)
-                }
-                if (num1 === num2 && let1 !== let2) return 1; // Relative major/minor
-            }
-            return 0;
+    // Compares two Lancelot keys, e.g. "8A" and "9A"
+    function compareLancelotKeys(deckKey, trackKey) {
+        if (deckKey === trackKey) {
+            return 2;
         }
+        const deckNumber = parseInt(deckKey);
+        const trackNumber = parseInt(trackKey);
+        if (deckKey.slice(-1) !== trackKey.slice(-1)) {
+            // Relative major/minor
+            return deckNumber === trackNumber ? 1 : 0;
+        }
+        // One step on the wheel, where 12 is followed by 1
+        const distance = Math.abs(deckNumber - trackNumber);
+        return distance === 1 || distance === 11 ? 1 : 0;
+    }
 
-        var res1 = matchOne(d1, tk);
-        var res2 = matchOne(d2, tk);
-        return Math.max(res1, res2);
+    function findKeyMatches(deckKeys) {
+        const lancelotNotation = 3;
+        const matches = {};
+        for (const deckKey of deckKeys) {
+            // The deck controls hold a number, 0 without a key
+            const deckText = Mixxx.KeyUtils.keyToString(deckKey, lancelotNotation);
+            if (deckText === "") {
+                continue;
+            }
+            for (let key = 1; key <= 24; ++key) {
+                const lancelotText = Mixxx.KeyUtils.keyToString(key, lancelotNotation);
+                const level = root.compareLancelotKeys(deckText, lancelotText);
+                if (level === 0) {
+                    continue;
+                }
+                // The column uses the notation of the preferences
+                for (const text of [lancelotText, Mixxx.KeyUtils.keyToString(key)]) {
+                    matches[text] = Math.max(matches[text] ?? 0, level);
+                }
+            }
+        }
+        return matches;
     }
 
     component KeyDelegate: LibraryComponent.Cell {
         id: keyCell
 
         readonly property var caps: capabilities
-        readonly property int compat: root.checkCamelotCompatibility(display)
+        readonly property int compat: root.keyMatches[(display ?? "").toString().trim()] ?? 0
 
         LibraryComponent.Track {
             id: keyDragArea
@@ -382,13 +394,16 @@ Mixxx.LibrarySourceTree {
         }
 
         Rectangle {
-            anchors.centerIn: parent
-            width: Math.min(parent.width - 6, keyText.implicitWidth + (keyCell.compat === 2 ? 22 : 14))
-            height: 24
+            anchors.fill: parent
+            anchors.margins: 2
             radius: 4
-            color: keyCell.compat === 2 ? Theme.libraryKeyMatchBackground : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicBackground : "transparent")
-            border.color: keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicColor : "transparent")
-            border.width: keyCell.compat > 0 ? 1 : 0
+            // Bright green for the key of a deck, dark green for a harmonic match
+            color: keyCell.compat === 2 ? "#00c853" : "#1b7a3d"
+            visible: keyCell.compat > 0
+        }
+
+        Item {
+            anchors.fill: parent
 
             Row {
                 anchors.centerIn: parent
@@ -398,14 +413,14 @@ Mixxx.LibrarySourceTree {
                     visible: keyCell.compat === 2
                     text: "★"
                     font.pixelSize: 10
-                    color: Theme.libraryKeyMatchColor
+                    color: "#000000"
                 }
 
                 Text {
                     id: keyText
                     font.bold: keyCell.compat > 0
                     font.pixelSize: 12
-                    color: keyCell.compat === 2 ? Theme.libraryKeyMatchColor : (keyCell.compat === 1 ? Theme.libraryKeyHarmonicText : Theme.textColor)
+                    color: keyCell.compat === 2 ? "#000000" : (keyCell.compat === 1 ? "#ffffff" : Theme.textColor)
                     text: display ?? ""
                 }
             }
