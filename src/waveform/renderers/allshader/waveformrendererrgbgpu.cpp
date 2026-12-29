@@ -269,7 +269,7 @@ bool WaveformRendererRGBGpu::preprocessInner() {
     material.setUniform(kHighColor,
             QVector4D(m_rgbHighColor_r, m_rgbHighColor_g, m_rgbHighColor_b, 1.f));
     material.setUniform(kAxesColor,
-            QVector4D(m_axesColor_r, m_axesColor_g, m_axesColor_b, 1.f));
+            QVector4D(m_axesColor_r, m_axesColor_g, m_axesColor_b, m_axesColor_a));
     material.setUniform(kFirstFrame, static_cast<float>(xVisualFrame));
     material.setUniform(kFramesPerPixel, static_cast<float>(visualIncrementPerPixel));
     material.setUniform(kFrameCount, static_cast<float>(visualFramesSize));

@@ -55,7 +55,8 @@ void main() {
     if (column < 0.0) {
         vColor = ubuf.axesColor.rgb;
         gl_Position = ubuf.matrix *
-                vec4(corner.x < 0.0 ? 0.0 : ubuf.waveformLength,
+                // [AI-GENERATED] Without a width if transparent [AI-GENERATED]
+                vec4(corner.x < 0.0 || ubuf.axesColor.a <= 0.0 ? 0.0 : ubuf.waveformLength,
                         ubuf.halfBreadth + 0.5 * corner.y,
                         0.0,
                         1.0);
@@ -85,7 +86,9 @@ void main() {
     highp vec3 color = bands.r * ubuf.lowColor.rgb + bands.g * ubuf.midColor.rgb +
             bands.b * ubuf.highColor.rgb;
     highp float maxComponent = max(color.r, max(color.g, color.b));
-    vColor = maxComponent > 0.0 ? color / maxComponent : vec3(0.0);
+    // [AI-GENERATED] More saturated, the same as mixxx::vividComponent()
+    // (vividcolor.h) [AI-GENERATED]
+    vColor = maxComponent > 0.0 ? pow(max(color / maxComponent, vec3(0.0)), vec3(2.5)) : vec3(0.0);
 
     highp float height = ubuf.heightFactor * eqGain * maxima.a;
     gl_Position = ubuf.matrix *
