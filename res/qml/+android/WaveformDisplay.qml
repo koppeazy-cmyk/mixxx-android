@@ -247,10 +247,11 @@ Item {
         }
         Mixxx.WaveformRendererBeat {
             color: Qt.rgba(161 / 255, 161 / 255, 161 / 255, Mixxx.Config.waveformBeatGridAlpha / 100)
+            downbeatColor: '#ff1744'
         }
         Mixxx.WaveformRendererMark {
-            playMarkerBackground: '#D9D9D9'
-            playMarkerColor: '#D9D9D9'
+            playMarkerBackground: '#000000'
+            playMarkerColor: '#ff1744'
             playMarkerPosition: Mixxx.Config.waveformPlayMarkerPosition
             untilMark.align: Mixxx.Config.waveformUntilMarkAlign === 0 ? Qt.AlignTop : Mixxx.Config.waveformUntilMarkAlign === 2 ? Qt.AlignBottom : Qt.AlignVCenter
             untilMark.showBeats: Mixxx.Config.waveformUntilMarkShowBeats

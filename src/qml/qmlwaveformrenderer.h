@@ -374,6 +374,7 @@ class QmlWaveformRendererBeat
         : public QmlWaveformRendererFactory {
     Q_OBJECT
     Q_PROPERTY(QColor color MEMBER m_color NOTIFY colorChanged REQUIRED)
+    Q_PROPERTY(QColor downbeatColor MEMBER m_downbeatColor NOTIFY downbeatColorChanged)
     QML_NAMED_ELEMENT(WaveformRendererBeat)
 
   public:
@@ -382,9 +383,11 @@ class QmlWaveformRendererBeat
             const override;
   signals:
     void colorChanged(const QColor&);
+    void downbeatColorChanged(const QColor&);
 
   private:
     QColor m_color;
+    QColor m_downbeatColor;
     ::WaveformRendererAbstract::PositionSource m_position{::WaveformRendererAbstract::Play};
 };
 

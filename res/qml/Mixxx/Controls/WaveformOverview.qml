@@ -9,7 +9,7 @@ Mixxx.WaveformOverview {
     property color introOutroMarkerColor: "blue"
     property bool interactive: true
     property color loopMarkerColor: "green"
-    property string playPositionMarkerColor: "white"
+    property string playPositionMarkerColor: "#ff1744"
     property color analyzerStatusColor: "orangered"
     property bool showAnalyzerStatus: false
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
@@ -101,6 +101,7 @@ Mixxx.WaveformOverview {
 
             anchors.fill: parent
             color: root.playPositionMarkerColor
+            lineWidth: 2
             group: root.group
             key: "playposition"
             // Changes with every audio buffer; this is enough for the screen

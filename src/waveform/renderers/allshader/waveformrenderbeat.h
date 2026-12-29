@@ -35,9 +35,15 @@ class allshader::WaveformRenderBeat final
     void setColor(const QColor& color) {
         m_color = color;
     }
+    // [AI-GENERATED] The first beat of every bar of 4 beats; an invalid
+    // color draws it like the other beats [AI-GENERATED]
+    void setDownbeatColor(const QColor& color) {
+        m_downbeatColor = color;
+    }
 
   private:
     QColor m_color;
+    QColor m_downbeatColor;
     bool m_isSlipRenderer;
 
     bool preprocessInner();

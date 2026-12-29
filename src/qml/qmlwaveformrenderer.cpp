@@ -291,6 +291,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererBeat::create(
                 waveformWidget->setDisplayBeatGridAlpha(color.alphaF() * 100);
                 pRenderer->setColor(color);
             });
+    pRenderer->setDownbeatColor(m_downbeatColor);
+    connect(this,
+            &QmlWaveformRendererBeat::downbeatColorChanged,
+            pRenderer.get(),
+            &allshader::WaveformRenderBeat::setDownbeatColor);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 
