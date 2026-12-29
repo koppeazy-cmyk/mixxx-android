@@ -4,8 +4,12 @@
 #include <dsp/transforms/FFT.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numeric>
+#include <optional>
+
+#include "track/downbeat.h"
 
 namespace mixxx {
 namespace analyzer {
@@ -327,6 +331,14 @@ std::vector<double> collectExactBeatFrames(const BeatsPointer& pBeats,
             pos = pBeats->findNextBeat(audio::FramePos(0.0));
         }
         const double stepEps = std::max(sampleRate * 0.04, beatFrames * 0.15);
+        // A track that starts with a kick: its beat can be just before 0
+        audio::FramePos previousBeat;
+        audio::FramePos nextBeat;
+        if (pBeats->findPrevNextBeats(
+                    audio::kStartFramePos, &previousBeat, &nextBeat, false) &&
+                previousBeat.isValid() && previousBeat.value() > -stepEps) {
+            pos = previousBeat;
+        }
         while (pos.isValid() && pos.value() < totalFrames) {
             const double cur = std::max(0.0, pos.value());
             if (beats.empty() || cur - beats.back() >= stepEps) {
@@ -365,6 +377,138 @@ struct BeatStat {
     double highFlux{0.0};
     double lowFlux{0.0};
 };
+
+/// The levels of every beat
+std::vector<BeatStat> collectBeatStats(const std::vector<TrackSenseHopFeature>& hops,
+        const std::vector<double>& beatFrames,
+        double sampleRate,
+        double totalFrames) {
+    std::vector<BeatStat> beatStats;
+    beatStats.reserve(beatFrames.size());
+    std::size_t hopCursor = 0;
+    const double attackWindowFrames = sampleRate * 0.14; // first 140 ms of beat = kick attack
+    for (std::size_t b = 0; b < beatFrames.size(); ++b) {
+        const double bStart = beatFrames[b];
+        const double bEnd = (b + 1 < beatFrames.size()) ? beatFrames[b + 1] : totalFrames;
+        if (bEnd <= bStart) {
+            continue;
+        }
+        while (hopCursor < hops.size() && hops[hopCursor].startFrame < bStart) {
+            ++hopCursor;
+        }
+        BeatStat bs;
+        bs.startFrame = bStart;
+        bs.endFrame = bEnd;
+        std::size_t j = hopCursor;
+        std::size_t cnt = 0;
+        std::size_t attackCnt = 0;
+        double sumT = 0.0, sumL = 0.0, sumM = 0.0, sumH = 0.0, sumLF = 0.0, sumHF = 0.0;
+        double sumAttackL = 0.0;
+        while (j < hops.size() && hops[j].startFrame < bEnd) {
+            const auto& h = hops[j];
+            sumT += h.totalRms;
+            sumL += h.lowRms;
+            sumM += h.midRms;
+            sumH += h.highRms;
+            sumLF += h.lowFlux;
+            sumHF += h.highFlux;
+            if (h.startFrame - bStart <= attackWindowFrames) {
+                sumAttackL += h.lowRms + h.lowFlux;
+                ++attackCnt;
+            }
+            ++cnt;
+            ++j;
+        }
+        hopCursor = j;
+        if (cnt > 0) {
+            const double inv = 1.0 / static_cast<double>(cnt);
+            bs.totalRms = sumT * inv;
+            bs.lowRms = sumL * inv;
+            bs.midRms = sumM * inv;
+            bs.highRms = sumH * inv;
+            bs.lowFlux = sumLF * inv;
+            bs.highFlux = sumHF * inv;
+            bs.lowAttack = attackCnt > 0 ? sumAttackL / attackCnt : bs.lowRms;
+        }
+        beatStats.push_back(bs);
+    }
+    return beatStats;
+}
+
+/// Finds which of the 4 beats of a bar is the first one (0..3, from the first
+/// beat of `beats`) from the drops: the kick and the full level come back on
+/// a downbeat. Every one of the clearest drops has a vote, none is trusted
+/// alone. Returns nothing when they disagree or when there are too few.
+std::optional<int> findDownbeatOffsetFromDrops(const std::vector<BeatStat>& beats) {
+    constexpr std::size_t kWindow = 4;     // compared before and after a beat
+    constexpr std::size_t kMaxDrops = 12;
+    constexpr std::size_t kMinDrops = 4;
+    constexpr std::size_t kMinDistance = 8; // between two drops, in beats
+    constexpr double kMinStrength = 0.15;
+    constexpr double kMinAgreement = 0.6;
+    if (beats.size() < 32) {
+        return std::nullopt;
+    }
+
+    std::vector<double> strength(beats.size(), 0.0);
+    const auto addRises = [&](double BeatStat::*pLevel, double weight) {
+        std::vector<double> levels;
+        levels.reserve(beats.size());
+        for (const BeatStat& beat : beats) {
+            levels.push_back(beat.*pLevel);
+        }
+        std::vector<double> sorted = levels;
+        const auto loud = sorted.begin() + static_cast<std::ptrdiff_t>(sorted.size() * 95 / 100);
+        std::nth_element(sorted.begin(), loud, sorted.end());
+        if (*loud <= 0.0) {
+            return;
+        }
+        for (std::size_t i = kWindow; i + kWindow <= levels.size(); ++i) {
+            double before = 0.0;
+            double after = 0.0;
+            for (std::size_t k = 0; k < kWindow; ++k) {
+                before += levels[i - 1 - k];
+                after += levels[i + k];
+            }
+            // The level rises for the whole bar, and on this very beat
+            const double barRise = (after - before) / (kWindow * *loud);
+            const double beatRise = (levels[i] - levels[i - 1]) / *loud;
+            if (barRise > 0.0 && beatRise > 0.0) {
+                strength[i] += weight * std::sqrt(barRise * beatRise);
+            }
+        }
+    };
+    addRises(&BeatStat::lowRms, 1.6);
+    addRises(&BeatStat::totalRms, 1.0);
+
+    std::vector<std::size_t> order(beats.size());
+    std::iota(order.begin(), order.end(), std::size_t{0});
+    std::stable_sort(order.begin(), order.end(), [&strength](std::size_t a, std::size_t b) {
+        return strength[a] > strength[b];
+    });
+    std::vector<std::size_t> drops;
+    std::array<double, 4> votes{};
+    double sum = 0.0;
+    for (const std::size_t i : order) {
+        if (drops.size() >= kMaxDrops || strength[i] <= kMinStrength) {
+            break;
+        }
+        const bool close = std::any_of(drops.begin(), drops.end(), [i](std::size_t drop) {
+            return (drop > i ? drop - i : i - drop) < kMinDistance;
+        });
+        if (close) {
+            continue;
+        }
+        drops.push_back(i);
+        votes[i % 4] += strength[i];
+        sum += strength[i];
+    }
+    const auto best = std::max_element(votes.begin(), votes.end());
+    if (drops.size() < kMinDrops || *best < kMinAgreement * sum) {
+        return std::nullopt;
+    }
+    return static_cast<int>(best - votes.begin());
+}
 
 // Choose the best 4/4 downbeat alignment phase (0..3) and phrase alignment step
 // so structural blocks snap dead-on the actual Bar 1 Beat 1 kicks instead of
@@ -610,6 +754,38 @@ std::vector<double> TrackSenseDsp::buildPhraseAnchors(const BeatsPointer& pBeats
     return anchors;
 }
 
+BeatsPointer TrackSenseDsp::alignDownbeats(const BeatsPointer& pBeats) const {
+    const double totalFrames = m_framesProcessed + m_accFrames;
+    if (!pBeats || m_hops.empty() || totalFrames <= 0.0) {
+        return pBeats;
+    }
+    const Bpm bpm = pBeats->getBpmInRange(audio::kStartFramePos, audio::FramePos(totalFrames));
+    if (!bpm.isValid()) {
+        return pBeats;
+    }
+    const std::vector<BeatStat> beatStats = collectBeatStats(m_hops,
+            collectExactBeatFrames(pBeats, totalFrames, m_sampleRate, bpm.value(), 0.0),
+            m_sampleRate,
+            totalFrames);
+    const auto offset = findDownbeatOffsetFromDrops(beatStats);
+    if (!offset) {
+        return pBeats;
+    }
+    const audio::FramePos wanted(beatStats[static_cast<std::size_t>(*offset)].startFrame);
+    const audio::FramePos downbeat = closestDownbeat(*pBeats, wanted);
+    if (!downbeat.isValid()) {
+        return pBeats;
+    }
+    const double beatLength = 60.0 * m_sampleRate / bpm.value();
+    const int beatsToMove = static_cast<int>(std::lround((wanted - downbeat) / beatLength));
+    if (beatsToMove == 0) {
+        return pBeats;
+    }
+    // Only possible with a constant tempo
+    const auto moved = pBeats->tryTranslateBeats(beatsToMove);
+    return moved ? *moved : pBeats;
+}
+
 TrackSenseResult TrackSenseDsp::finalize(const BeatsPointer& pBeats,
         double fallbackBpm,
         double firstSoundFrame) const {
@@ -658,55 +834,8 @@ TrackSenseResult TrackSenseDsp::finalize(const BeatsPointer& pBeats,
         return result;
     }
 
-    std::vector<BeatStat> beatStats;
-    beatStats.reserve(beatFrames.size());
-    std::size_t hopCursor = 0;
-    const double attackWindowFrames = m_sampleRate * 0.14; // first 140 ms of beat = kick attack
-    for (std::size_t b = 0; b < beatFrames.size(); ++b) {
-        const double bStart = beatFrames[b];
-        const double bEnd = (b + 1 < beatFrames.size()) ? beatFrames[b + 1] : result.totalFrames;
-        if (bEnd <= bStart) {
-            continue;
-        }
-        while (hopCursor < m_hops.size() && m_hops[hopCursor].startFrame < bStart) {
-            ++hopCursor;
-        }
-        BeatStat bs;
-        bs.startFrame = bStart;
-        bs.endFrame = bEnd;
-        std::size_t j = hopCursor;
-        std::size_t cnt = 0;
-        std::size_t attackCnt = 0;
-        double sumT = 0.0, sumL = 0.0, sumM = 0.0, sumH = 0.0, sumLF = 0.0, sumHF = 0.0;
-        double sumAttackL = 0.0;
-        while (j < m_hops.size() && m_hops[j].startFrame < bEnd) {
-            const auto& h = m_hops[j];
-            sumT += h.totalRms;
-            sumL += h.lowRms;
-            sumM += h.midRms;
-            sumH += h.highRms;
-            sumLF += h.lowFlux;
-            sumHF += h.highFlux;
-            if (h.startFrame - bStart <= attackWindowFrames) {
-                sumAttackL += h.lowRms + h.lowFlux;
-                ++attackCnt;
-            }
-            ++cnt;
-            ++j;
-        }
-        hopCursor = j;
-        if (cnt > 0) {
-            const double inv = 1.0 / static_cast<double>(cnt);
-            bs.totalRms = sumT * inv;
-            bs.lowRms = sumL * inv;
-            bs.midRms = sumM * inv;
-            bs.highRms = sumH * inv;
-            bs.lowFlux = sumLF * inv;
-            bs.highFlux = sumHF * inv;
-            bs.lowAttack = attackCnt > 0 ? sumAttackL / attackCnt : bs.lowRms;
-        }
-        beatStats.push_back(bs);
-    }
+    const std::vector<BeatStat> beatStats = collectBeatStats(
+            m_hops, beatFrames, m_sampleRate, result.totalFrames);
 
     if (beatStats.empty()) {
         return result;
@@ -715,7 +844,8 @@ TrackSenseResult TrackSenseDsp::finalize(const BeatsPointer& pBeats,
     // 2) Lock Bar 1 Beat 1 phase (0..3) and segment on a fine Downbeat-locked 4-bar
     //    (16-beat) resolution so asymmetrical 4-bar / 12-bar intros and teardowns align
     //    precisely onto the real downbeat kick without losing phrase boundaries.
-    const int downbeatOffset = findBestDownbeatOffset(beatStats);
+    const int downbeatOffset = findDownbeatOffsetFromDrops(beatStats).value_or(
+            findBestDownbeatOffset(beatStats));
     constexpr int kSubPhraseBeats = 16; // 4-bar exact musical unit (16 beats)
 
     // Pick best 4-bar alignment within the bar-locked beat grid using contrast flux

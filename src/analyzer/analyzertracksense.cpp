@@ -8,6 +8,7 @@
 
 #include "analyzer/tracksensestore.h"
 #include "track/cue.h"
+#include "track/downbeat.h"
 #include "track/track.h"
 #include "util/color/rgbcolor.h"
 
@@ -46,7 +47,10 @@ bool AnalyzerTrackSense::initialize(const AnalyzerTrack& track,
     if (!pTrack || !sampleRate.isValid() || channelCount <= 0 || frameLength <= 0) {
         return false;
     }
-    if (analyzer::TrackSenseStore::hasAnalysis(pTrack->getLocation())) {
+    m_pPreviousBeats = pTrack->getBeats();
+    // Without a grid (a new track, or RE-ANALYZE), also to align the new one
+    if (m_pPreviousBeats &&
+            analyzer::TrackSenseStore::hasAnalysis(pTrack->getLocation())) {
         return false;
     }
 
@@ -69,6 +73,14 @@ bool AnalyzerTrackSense::processSamples(const CSAMPLE* pIn, SINT count) {
 void AnalyzerTrackSense::storeResults(TrackPointer pTrack) {
     if (!m_active || !pTrack) {
         return;
+    }
+    // AnalyzerBeats has stored its grid before
+    const BeatsPointer pNewBeats = pTrack->getBeats();
+    if (pNewBeats && pNewBeats != m_pPreviousBeats) {
+        const BeatsPointer pAligned = m_dsp.alignDownbeats(pNewBeats);
+        if (pAligned != pNewBeats) {
+            pTrack->trySetBeats(pAligned);
+        }
     }
     double firstSoundFrame = 0.0;
     if (const CuePointer pN60 = pTrack->findCueByType(CueType::N60dBSound)) {
@@ -119,9 +131,10 @@ void AnalyzerTrackSense::applyStructureToTrack(
             return frame;
         }
         const auto closest = pBeats->findClosestBeat(audio::FramePos(frame));
-        return closest.isValid() ? closest.value() : frame;
+        // The first beat can be just before the start of the track
+        return closest.isValid() ? std::max(0.0, closest.value()) : frame;
     };
-    auto snapMagicCueToGrid = [&pBeats, &snapToGrid, &result](double frame) -> double {
+    auto snapMagicCueToGrid = [&pBeats, &snapToGrid](double frame) -> double {
         if (!pBeats) {
             return frame;
         }
@@ -145,23 +158,19 @@ void AnalyzerTrackSense::applyStructureToTrack(
             return beatCandidate;
         }
 
-        double firstBeat = result.firstBeatFrame;
-        const auto beatsFirstBeat = pBeats->firstBeat();
-        if (beatsFirstBeat.isValid()) {
-            firstBeat = beatsFirstBeat.value();
+        const auto downbeat = closestDownbeat(*pBeats, audio::FramePos(beatCandidate));
+        if (!downbeat.isValid()) {
+            return beatCandidate;
         }
-        if (!std::isfinite(firstBeat) || firstBeat < 0.0) {
-            firstBeat = previousBeat.value();
-        }
-
-        const double barLength = beatLength * 4.0;
-        const double bars = std::round((beatCandidate - firstBeat) / barLength);
-        const double barCandidate = firstBeat + bars * barLength;
+        // The first one can be just before the start of the track
+        const double barCandidate = downbeat.value() > -beatLength / 4
+                ? std::max(0.0, downbeat.value())
+                : downbeat.value();
         if (barCandidate < 0.0) {
             return beatCandidate;
         }
         return std::abs(barCandidate - beatCandidate) <= beatLength * 1.25
-                ? snapToGrid(barCandidate)
+                ? barCandidate
                 : beatCandidate;
     };
 
@@ -258,6 +267,7 @@ void AnalyzerTrackSense::applyStructureToTrack(
 
 void AnalyzerTrackSense::cleanup() {
     m_active = false;
+    m_pPreviousBeats.reset();
 }
 
 } // namespace mixxx

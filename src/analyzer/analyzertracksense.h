@@ -34,6 +34,9 @@ class AnalyzerTrackSense : public Analyzer {
     UserSettingsPointer m_pConfig;
     analyzer::TrackSenseDsp m_dsp;
     bool m_active{false};
+    // The grid before this analysis: one that was there, possibly corrected
+    // by the user, is not changed
+    BeatsPointer m_pPreviousBeats;
 };
 
 } // namespace mixxx

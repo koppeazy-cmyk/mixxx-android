@@ -174,6 +174,13 @@ Popup {
                 enabled: root.editable && undoPossibleProxy.value > 0
                 text: qsTr("UNDO")
             }
+            // [AI-GENERATED] For tracks with a grid that was corrected before
+            // the cues followed it; moves the cues only [AI-GENERATED]
+            GridButton {
+                Layout.columnSpan: 2
+                key: "beats_align_cues"
+                text: qsTr("MOVE CUES TO DOWNBEATS")
+            }
         }
 
         RowLayout {

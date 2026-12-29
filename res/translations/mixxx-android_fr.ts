@@ -481,6 +481,10 @@ Utilisez le mode avancé pour l'afficher</translation>
             <translation>DÉFINIR LE 1ER TEMPS ICI</translation>
         </message>
         <message>
+            <source>MOVE CUES TO DOWNBEATS</source>
+            <translation>CUE SUR LES 1ERS TEMPS</translation>
+        </message>
+        <message>
             <source>EARLIER</source>
             <translation>PLUS TÔT</translation>
         </message>

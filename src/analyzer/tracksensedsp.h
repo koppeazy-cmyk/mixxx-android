@@ -99,6 +99,10 @@ class TrackSenseDsp {
     void initialize(double sampleRate, int channels, double totalFramesHint = 0.0);
     void processSamples(const CSAMPLE* pSamples, int sampleCount);
 
+    /// The grid with its bars starting on the drops of the track, or the same
+    /// grid if it is right already or if the drops are not clear.
+    BeatsPointer alignDownbeats(const BeatsPointer& pBeats) const;
+
     /// Segments accumulated hop features using `pBeats` (or an inferred constant
     /// grid if `pBeats` is null/empty).
     TrackSenseResult finalize(const BeatsPointer& pBeats,

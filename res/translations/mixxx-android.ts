@@ -470,6 +470,10 @@ Use the advanced mode to view them</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>MOVE CUES TO DOWNBEATS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>EARLIER</source>
         <translation type="unfinished"></translation>
     </message>

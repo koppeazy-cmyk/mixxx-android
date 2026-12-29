@@ -481,6 +481,10 @@ Usa el modo avanzado para verla</translation>
             <translation>PRIMER TIEMPO AQUÍ</translation>
         </message>
         <message>
+            <source>MOVE CUES TO DOWNBEATS</source>
+            <translation>CUES A LOS PRIMEROS TIEMPOS</translation>
+        </message>
+        <message>
             <source>EARLIER</source>
             <translation>ANTES</translation>
         </message>

@@ -12,6 +12,7 @@
 #include "analyzer/tracksensedsp.h"
 #include "analyzer/tracksensestore.h"
 #include "track/beats.h"
+#include "track/downbeat.h"
 
 namespace {
 
@@ -188,6 +189,44 @@ TEST(TrackSenseTest, DetectsCompleteEdmTrackStructureAccurately) {
     ASSERT_GE(cues.size(), 5u);
     EXPECT_EQ(cues.front().label, QStringLiteral("Intro"));
     EXPECT_EQ(cues.back().label, QStringLiteral("Outro"));
+}
+
+TEST(TrackSenseTest, AlignsDownbeatsOnDrops) {
+    constexpr double kSampleRate = 44100.0;
+    constexpr double kBpm = 128.0;
+    const double framesPerBeat = (60.0 / kBpm) * kSampleRate;
+    // A kick on every beat, without bass in every second phrase of 8 bars
+    const int totalFrames = static_cast<int>(32 * 12 * framesPerBeat);
+    std::vector<float> pcm(static_cast<std::size_t>(totalFrames) * 2, 0.f);
+    for (int f = 0; f < totalFrames; ++f) {
+        const double beat = f / framesPerBeat;
+        const double beatFrac = beat - std::floor(beat);
+        const bool full = static_cast<int>(beat / 32) % 2 == 1;
+        const auto sample = static_cast<float>((full ? 0.8 : 0.05) *
+                std::sin(kTwoPi * 55.0 * beatFrac * 60.0 / kBpm) * std::exp(-beatFrac * 8.0));
+        pcm[f * 2] = sample;
+        pcm[f * 2 + 1] = sample;
+    }
+    TrackSenseDsp dsp;
+    dsp.initialize(kSampleRate, 2, totalFrames);
+    dsp.processSamples(pcm.data(), static_cast<int>(pcm.size()));
+
+    // Also with a first beat just before the start of the track
+    for (const double early : {0.0, 200.0}) {
+        for (int firstBeat = 0; firstBeat < 4; ++firstBeat) {
+            const auto pBeats = mixxx::Beats::fromConstTempo(
+                    mixxx::audio::SampleRate(static_cast<int>(kSampleRate)),
+                    mixxx::audio::FramePos(std::round(firstBeat * framesPerBeat) - early),
+                    mixxx::Bpm(kBpm));
+            const auto pAligned = dsp.alignDownbeats(pBeats);
+            ASSERT_NE(pAligned, nullptr);
+            const mixxx::audio::FramePos drop(32 * framesPerBeat - early);
+            EXPECT_NEAR(drop.value(),
+                    mixxx::closestDownbeat(*pAligned, drop).value(),
+                    5.0)
+                    << "first beat " << firstBeat << " early " << early;
+        }
+    }
 }
 
 TEST(TrackSenseTest, PersistsAndReloadsViaTrackSenseStore) {
