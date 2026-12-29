@@ -27,10 +27,17 @@ class ClockControl: public EngineControl {
     void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
 
   private:
+    void updateBarPosition(mixxx::audio::FramePos currentPosition);
+
     std::unique_ptr<ControlObject> m_pCOBeatActive;
     // The beat of the bar, 1 to 4, counted from the first downbeat of the
     // beatgrid (0: no beatgrid, or before the first beat)
     std::unique_ptr<ControlObject> m_pCOBeatInBar;
+    // [AI-GENERATED] The position in the bar in beats, 0.0 to 4.0, also before
+    // the first beat and while the deck is stopped (-1.0: no beatgrid). A
+    // single value, as beat_in_bar and beat_distance do not change together.
+    // [AI-GENERATED]
+    std::unique_ptr<ControlObject> m_pCOBarPosition;
 
     // ControlObjects that come from LoopingControl
     std::unique_ptr<ControlProxy> m_pLoopEnabled;
@@ -44,6 +51,11 @@ class ClockControl: public EngineControl {
     mixxx::audio::FramePos m_prevBeatPosition;
     mixxx::audio::FramePos m_nextBeatPosition;
     mixxx::audio::FrameDiff_t m_blinkIntervalFrames;
+
+    // The beat that m_pCOBarPosition is in
+    mixxx::audio::FramePos m_barPrevBeatPosition;
+    mixxx::audio::FramePos m_barNextBeatPosition;
+    int m_barBeatIndex;
 
     enum class StateMachine : int {
         afterBeatDirectionChanged =

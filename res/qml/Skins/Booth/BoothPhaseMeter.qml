@@ -24,9 +24,9 @@ Rectangle {
         required property color laneColor
         // The ticks hang from the line, or stand on it
         property bool ticksBelow: true
-        readonly property bool active: loadedControl.value > 0 && beatInBarControl.value > 0
+        readonly property bool active: loadedControl.value > 0 && barPositionControl.value >= 0
         // Beats since the start of the bar, 0 to 4
-        property real phase: 0
+        readonly property real phase: Math.max(0, barPositionControl.value)
         readonly property string barsLeft: {
             if (loadedControl.value <= 0 || bpmControl.value <= 0) {
                 return "--.-";
@@ -36,30 +36,6 @@ Rectangle {
             return Math.floor(beats / 4) + "." + (beats % 4 + 1);
         }
 
-        function currentPhase() {
-            return (Math.max(1, beatInBarControl.value) - 1 + beatDistanceControl.value) % 4;
-        }
-        // The beat and the distance to it change one after the other, which
-        // looks like a jump by a beat. A jump is only shown if it stays.
-        function updatePhase() {
-            const next = lane.currentPhase();
-            const distance = Math.abs(next - lane.phase);
-            if (Math.min(distance, 4 - distance) > 0.6) {
-                if (!jumpTimer.running) {
-                    jumpTimer.start();
-                }
-                return;
-            }
-            jumpTimer.stop();
-            lane.phase = next;
-        }
-
-        Timer {
-            id: jumpTimer
-
-            interval: 70
-            onTriggered: lane.phase = lane.currentPhase()
-        }
         Mixxx.ControlProxy {
             id: loadedControl
 
@@ -67,20 +43,12 @@ Rectangle {
             key: "track_loaded"
         }
         Mixxx.ControlProxy {
-            id: beatInBarControl
+            id: barPositionControl
 
             group: lane.group
-            key: "beat_in_bar"
-            onValueChanged: lane.updatePhase()
-        }
-        Mixxx.ControlProxy {
-            id: beatDistanceControl
-
-            group: lane.group
-            key: "beat_distance"
+            key: "bar_position"
             // Changes with every audio buffer; this is enough for the screen
             updateInterval: 33
-            onValueChanged: lane.updatePhase()
         }
         Mixxx.ControlProxy {
             id: bpmControl
