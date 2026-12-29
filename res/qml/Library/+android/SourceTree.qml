@@ -182,6 +182,15 @@ Mixxx.LibrarySourceTree {
         },
         Mixxx.TrackListColumn {
             autoHideWidth: 750
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Genre
+            label: qsTr("Genre")
+            preferredWidth: 120
+
+            delegate: DefaultDelegate {
+            }
+        },
+        Mixxx.TrackListColumn {
+            autoHideWidth: 750
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Year
             label: qsTr("Year")
             preferredWidth: 80

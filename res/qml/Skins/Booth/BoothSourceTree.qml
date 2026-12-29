@@ -86,6 +86,16 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
+            autoHideWidth: 700
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Genre
+            label: qsTr("GENRE")
+            preferredWidth: 120
+
+            delegate: TextCell {
+                dim: true
+            }
+        },
+        Mixxx.TrackListColumn {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Bpm
             label: "BPM"
             preferredWidth: 66

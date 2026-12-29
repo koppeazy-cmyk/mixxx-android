@@ -53,6 +53,8 @@ int browseColumn(int column) {
         return COLUMN_TITLE;
     case ColumnCache::COLUMN_LIBRARYTABLE_YEAR:
         return COLUMN_YEAR;
+    case ColumnCache::COLUMN_LIBRARYTABLE_GENRE:
+        return COLUMN_GENRE;
     case ColumnCache::COLUMN_LIBRARYTABLE_BPM:
         return COLUMN_BPM;
     case ColumnCache::COLUMN_LIBRARYTABLE_KEY:
