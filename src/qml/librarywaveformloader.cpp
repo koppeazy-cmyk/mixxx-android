@@ -17,6 +17,7 @@
 #include "track/trackid.h"
 #include "util/db/dbconnectionpooled.h"
 #include "util/db/dbconnectionpooler.h"
+#include "waveform/renderers/vividcolor.h"
 #include "waveform/waveformfactory.h"
 
 namespace {
@@ -144,9 +145,9 @@ QImage renderLibraryWaveform(const Waveform& waveform,
         if (max <= 0.0 || columnHeight <= 0) {
             continue;
         }
-        const QRgb color = qRgb(static_cast<int>(red / max * 255),
-                static_cast<int>(green / max * 255),
-                static_cast<int>(blue / max * 255));
+        const QRgb color = qRgb(static_cast<int>(mixxx::vividComponent(red / max) * 255),
+                static_cast<int>(mixxx::vividComponent(green / max) * 255),
+                static_cast<int>(mixxx::vividComponent(blue / max) * 255));
         for (int y = height - columnHeight; y < height; ++y) {
             reinterpret_cast<QRgb*>(image.scanLine(y))[x] = color;
         }

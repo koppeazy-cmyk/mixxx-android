@@ -331,7 +331,7 @@ void QmlPlayerProxy::rebuildSectionsVariant() {
         map[QStringLiteral("index")] = i;
         map[QStringLiteral("type")] = analyzer::TrackSenseDsp::sectionTypeToString(s.type);
         map[QStringLiteral("label")] = s.label;
-        map[QStringLiteral("color")] = QColor::fromRgb(s.colorRgb);
+        map[QStringLiteral("color")] = vividColor(QColor::fromRgb(s.colorRgb));
         map[QStringLiteral("startFraction")] = std::clamp(s.startFrame / totalFrames, 0.0, 1.0);
         map[QStringLiteral("endFraction")] = std::clamp(s.endFrame / totalFrames, 0.0, 1.0);
         map[QStringLiteral("startSeconds")] = s.startFrame / sr;

@@ -114,6 +114,12 @@ class QmlWaveformOverview : public QQuickPaintedItem {
             Channels channels,
             ConstWaveformPointer pWaveform,
             int completion) const;
+    // [AI-GENERATED] The RGB renderer with both channels in one, as solid bars
+    // of one pixel [AI-GENERATED]
+    void drawRgbBars(QPainter* pPainter,
+            ConstWaveformPointer pWaveform,
+            int completion,
+            double amplitudeScale) const;
     void drawHsv(QPainter* pPainter,
             Channels channels,
             ConstWaveformPointer pWaveform,

@@ -1,5 +1,6 @@
 import "../.." as Skin
 import "../../Deck" as DeckComponent
+import "." as Booth
 import Mixxx 1.0 as Mixxx
 import Mixxx.Controls 1.0 as MixxxControls
 import QtQuick
@@ -549,6 +550,19 @@ Rectangle {
     }
 
     // ---- Overview of the whole track, with its cue points ----
+    Booth.BoothCueMarkers {
+        id: cueMarkers
+
+        readonly property bool shown: root.height >= 80
+
+        anchors.left: overview.left
+        anchors.right: overview.right
+        anchors.top: trackSenseBar.visible ? trackSenseBar.bottom : (root.slim ? titleBar.bottom : info.bottom)
+        anchors.topMargin: 3
+        group: root.group
+        height: shown ? 13 : 0
+        opacity: shown ? 1 : 0
+    }
     MixxxControls.WaveformOverview {
         id: overview
 
@@ -558,12 +572,15 @@ Rectangle {
         anchors.leftMargin: 4
         anchors.right: parent.right
         anchors.rightMargin: 4
-        anchors.top: trackSenseBar.visible ? trackSenseBar.bottom : (root.slim ? titleBar.bottom : info.bottom)
-        anchors.topMargin: trackSenseBar.visible ? 2 : 4
+        anchors.top: cueMarkers.bottom
+        anchors.topMargin: 1
         group: root.group
         playPositionMarkerColor: "#ff0000"
+        // As high as there is room
+        normalized: true
         // In the RGB colors of the waveform palette, standing on the bar below
         renderer: Mixxx.WaveformOverview.Renderer.RGB
+        showCues: !cueMarkers.shown
         showSections: root.slim
         stereo: false
     }
@@ -594,7 +611,7 @@ Rectangle {
         anchors.bottomMargin: 3
         anchors.left: overview.left
         anchors.right: overview.right
-        height: 9
+        height: 14
         visible: !root.slim
 
         Rectangle {
@@ -611,6 +628,38 @@ Rectangle {
                 height: sectionBar.height
                 width: Math.max(2, Math.round((modelData.endFraction - modelData.startFraction) * sectionBar.width) - 1)
                 x: Math.round(modelData.startFraction * sectionBar.width)
+
+                // The name, or a short one in a section that is too narrow
+                Text {
+                    readonly property string fullName: modelData.label.toUpperCase().replace("BUILDUP", "BUILD-UP")
+                    readonly property string shortName: ({
+                            "INTRO": "IN",
+                            "VERSE": "VS",
+                            "BUILD-UP": "UP",
+                            "DROP": "DR",
+                            "BREAK": "BK",
+                            "CHORUS": "CH",
+                            "BRIDGE": "BR",
+                            "OUTRO": "OU"
+                        })[fullName] ?? fullName.slice(0, 2)
+
+                    // The size that the full name fits with
+                    readonly property int fullSize: Math.min(10, Math.floor(10 * (parent.width - 1) / Math.max(1, fullMetrics.width)))
+
+                    anchors.centerIn: parent
+                    color: "#ffffff"
+                    font.bold: true
+                    font.pixelSize: fullSize >= 7 ? fullSize : 8
+                    text: fullSize >= 7 ? fullName : (parent.width >= 11 ? shortName : "")
+
+                    TextMetrics {
+                        id: fullMetrics
+
+                        font.bold: true
+                        font.pixelSize: 10
+                        text: modelData.label.toUpperCase().replace("BUILDUP", "BUILD-UP")
+                    }
+                }
 
                 MouseArea {
                     anchors.fill: parent

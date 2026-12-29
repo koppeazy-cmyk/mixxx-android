@@ -14,6 +14,8 @@ Mixxx.WaveformOverview {
     property bool showAnalyzerStatus: false
     // [AI-GENERATED] The sections of the track at the top; skins that show them elsewhere turn them off [AI-GENERATED]
     property bool showSections: true
+    // [AI-GENERATED] The lines of the hot cues and the main cue; same for them [AI-GENERATED]
+    property bool showCues: true
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property double playerAnalyzerProgress: root.player?.analyzerProgress ?? -1
     readonly property string analyzerStatusText: {
@@ -85,8 +87,10 @@ Mixxx.WaveformOverview {
 
         MixxxControls.WaveformOverviewMarkerLayer {
             anchors.fill: parent
-            cueColor: root.cueMarkerColor
+            cueColor: root.showCues ? root.cueMarkerColor : "transparent"
             cueText: "C"
+            hotcueCount: root.showCues ? 8 : 0
+            showCueLabel: root.showCues
             group: root.group
             introOutroColor: root.introOutroMarkerColor
             introStartText: "IN"

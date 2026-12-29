@@ -5,6 +5,7 @@
 #include "track/track.h"
 #include "util/colorcomponents.h"
 #include "util/math.h"
+#include "waveform/renderers/vividcolor.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
 
@@ -208,9 +209,9 @@ bool WaveformRendererRGB::preprocessInner() {
                 blue = 0.f;
             } else {
                 const float normFactor = 1.f / maxComponent;
-                red *= normFactor;
-                green *= normFactor;
-                blue *= normFactor;
+                red = mixxx::vividComponent(red * normFactor);
+                green = mixxx::vividComponent(green * normFactor);
+                blue = mixxx::vividComponent(blue * normFactor);
             }
 
             // Lines are thin rectangles

@@ -19,6 +19,7 @@
 #include "mixer/basetrackplayer.h"
 #include "qmltrackproxy.h"
 #include "track/track_decl.h"
+#include "waveform/renderers/vividcolor.h"
 
 namespace mixxx {
 namespace qml {
@@ -72,7 +73,7 @@ class QmlPlayerProxy : public QObject {
         return m_phraseState.currentSectionLabel;
     }
     QColor currentSectionColor() const {
-        return m_phraseState.currentSectionColor;
+        return vividColor(m_phraseState.currentSectionColor);
     }
     QString nextSectionLabel() const {
         return m_phraseState.nextSectionLabel;
