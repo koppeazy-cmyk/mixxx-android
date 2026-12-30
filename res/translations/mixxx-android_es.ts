@@ -665,6 +665,42 @@ Usa el modo avanzado para verla</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>Pink</source>
+            <translation>Rosa</translation>
+        </message>
+        <message>
+            <source>Red</source>
+            <translation>Rojo</translation>
+        </message>
+        <message>
+            <source>Orange</source>
+            <translation>Naranja</translation>
+        </message>
+        <message>
+            <source>Yellow</source>
+            <translation>Amarillo</translation>
+        </message>
+        <message>
+            <source>Green</source>
+            <translation>Verde</translation>
+        </message>
+        <message>
+            <source>Turquoise</source>
+            <translation>Turquesa</translation>
+        </message>
+        <message>
+            <source>Blue</source>
+            <translation>Azul</translation>
+        </message>
+        <message>
+            <source>Purple</source>
+            <translation>Morado</translation>
+        </message>
+        <message>
+            <source>COLOR</source>
+            <translation>COLOR</translation>
+        </message>
+        <message>
             <source>GENRE</source>
             <translation>GÉNERO</translation>
         </message>

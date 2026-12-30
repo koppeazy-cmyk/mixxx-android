@@ -144,8 +144,33 @@ Mixxx.LibrarySourceTree {
                 // [AI-GENERATED] A check for the tracks on the tag list [AI-GENERATED]
                 readonly property bool tagged: root.infoTarget?.taggedTracks[(file_url ?? "").toString()] === true
 
+                // [AI-GENERATED] The color the track was given, e.g. in
+                // Rekordbox. Without one it's black. [AI-GENERATED]
+                readonly property string trackColor: {
+                    const code = decoration.toString().slice(-6);
+                    return code === "000000" ? "" : "#" + code;
+                }
+
                 infoKey: "title"
-                leftSpace: titleCell.tagged ? 28 : 10
+                leftSpace: titleCell.tagged ? 28 : (titleCell.trackColor.length > 0 ? 14 : 10)
+
+                Rectangle {
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.topMargin: 1
+                    color: titleCell.trackColor.length > 0 ? titleCell.trackColor : "transparent"
+                    visible: titleCell.trackColor.length > 0
+                    width: 6
+                }
+                Binding {
+                    property: "trackColor"
+                    restoreMode: Binding.RestoreNone
+                    target: root.infoTarget
+                    value: titleCell.trackColor
+                    when: selected && !!root.infoTarget
+                }
 
                 Text {
                     anchors.left: parent.left

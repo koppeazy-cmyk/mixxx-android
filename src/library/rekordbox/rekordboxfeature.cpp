@@ -86,7 +86,8 @@ enum class IDForColor : uint8_t {
 };
 
 constexpr mixxx::RgbColor kColorForIDPink(0xF870F8);
-constexpr mixxx::RgbColor kColorForIDRed(0xF870900);
+// [AI-GENERATED] Was 0xF870900, a digit too many that made it a dark red [AI-GENERATED]
+constexpr mixxx::RgbColor kColorForIDRed(0xF81818);
 constexpr mixxx::RgbColor kColorForIDOrange(0xF8A030);
 constexpr mixxx::RgbColor kColorForIDYellow(0xF8E331);
 constexpr mixxx::RgbColor kColorForIDGreen(0x1EE000);

@@ -54,6 +54,8 @@ Item {
     property string bpm: ""
     property string key: ""
     property string added: ""
+    // [AI-GENERATED] Like "#f8a030", or "" without a color [AI-GENERATED]
+    property string trackColor: ""
 
     // The entry whose entries are listed, as the rows from the top level
     // down, or null. Model indexes of the sources are not kept: opening a
@@ -380,10 +382,45 @@ Item {
             const bpm = parseFloat(value.replace(",", "."));
             return bpm > 0 ? [`bpm:${(bpm - 0.5).toFixed(1)}-${(bpm + 0.5).toFixed(1)}`] : [];
         }
+        case "color":
+            return /^#[0-9a-f]{6}$/.test(value) ? ["color:" + value.slice(1)] : [];
         case "key":
             return value.trim().length > 0 && !/[\s"|]/.test(value.trim()) ? ["key:" + value.trim()] : [];
         }
         return [];
+    }
+    // The colors of Rekordbox (rekordboxfeature.cpp) by name, other ones are
+    // only shown
+    function colorName(color) {
+        switch (color) {
+        case "#f870f8":
+            return qsTr("Pink");
+        case "#f81818":
+            return qsTr("Red");
+        case "#f8a030":
+            return qsTr("Orange");
+        case "#f8e331":
+            return qsTr("Yellow");
+        case "#1ee000":
+            return qsTr("Green");
+        case "#16c0f8":
+            return qsTr("Turquoise");
+        case "#0150f8":
+            return qsTr("Blue");
+        case "#9808f8":
+            return qsTr("Purple");
+        }
+        return "";
+    }
+    // The value of a line of the info panel as it's shown
+    function infoText(field, value) {
+        switch (field) {
+        case "bpm":
+            return value + " BPM";
+        case "color":
+            return root.colorName(value) || qsTr("COLOR");
+        }
+        return value;
     }
     function searchInfo(field, value) {
         root.infoField = field;
@@ -474,6 +511,7 @@ Item {
             root.bpm = "";
             root.key = "";
             root.added = "";
+            root.trackColor = "";
             if (root.searched || searchField.text.length > 0 || trackFilter.active) {
                 root.applySearch();
             }
@@ -661,7 +699,7 @@ Item {
                 elide: Text.ElideMiddle
                 font.bold: true
                 font.pixelSize: root.compact ? 10 : 12
-                text: (root.infoField === "bpm" ? root.infoValue + " BPM" : root.infoValue) + "  ×"
+                text: root.infoText(root.infoField, root.infoValue) + "  ×"
                 width: Math.min(implicitWidth, root.compact ? 120 : 200)
             }
             MouseArea {
@@ -1168,6 +1206,11 @@ Item {
                             "value": root.key
                         },
                         {
+                            "field": "color",
+                            "label": qsTr("COLOR"),
+                            "value": root.trackColor
+                        },
+                        {
                             "field": "",
                             "label": qsTr("ADDED"),
                             "value": root.added
@@ -1208,7 +1251,18 @@ Item {
                             elide: Text.ElideRight
                             font.pixelSize: 14
                             horizontalAlignment: infoRowLabel.text.length > 0 ? Text.AlignRight : Text.AlignLeft
-                            text: infoRow.modelData.value
+                            text: infoRow.modelData.field === "color" ? root.colorName(infoRow.modelData.value) : infoRow.modelData.value
+
+                            Rectangle {
+                                anchors.right: parent.right
+                                anchors.rightMargin: parent.text.length > 0 ? parent.contentWidth + 8 : 0
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: visible ? infoRow.modelData.value : "transparent"
+                                height: 12
+                                radius: 6
+                                visible: infoRow.modelData.field === "color"
+                                width: 12
+                            }
                         }
                         Text {
                             id: infoRowArrow

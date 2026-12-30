@@ -96,7 +96,9 @@ SearchQueryParser::SearchQueryParser(TrackCollection* pTrackCollection, QStringL
                      << "ad" << "added"
                      << "dateadded"
                      << "datetime_added"
-                     << "date_added";
+                     << "date_added"
+                     // [AI-GENERATED] See ColorFilterNode [AI-GENERATED]
+                     << "color";
 
     m_fieldToSqlColumns["a"] << "artist" << "album_artist";
     m_fieldToSqlColumns["artist"] << "artist" << "album_artist";
@@ -129,6 +131,7 @@ SearchQueryParser::SearchQueryParser(TrackCollection* pTrackCollection, QStringL
     m_fieldToSqlColumns["k"] << "key";
     m_fieldToSqlColumns["key"] << "key";
     m_fieldToSqlColumns["key_id"] << "key_id";
+    m_fieldToSqlColumns["color"] << "color";
     m_fieldToSqlColumns["pl"] << "timesplayed";
     m_fieldToSqlColumns["played"] << "timesplayed";
     m_fieldToSqlColumns["lpl"] << "last_played_at";
@@ -285,6 +288,8 @@ void SearchQueryParser::parseTokens(QStringList tokens,
                 } else if (field == "year") {
                     pNode = std::make_unique<YearFilterNode>(
                             m_fieldToSqlColumns[field], argument);
+                } else if (field == "color") {
+                    pNode = std::make_unique<ColorFilterNode>(argument);
                 } else if (field == "datetime_added") {
                     pNode = std::make_unique<DateAddedFilterNode>(argument);
                 } else if (field == "bpm") {
