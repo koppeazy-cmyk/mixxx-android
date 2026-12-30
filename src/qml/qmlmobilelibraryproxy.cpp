@@ -1466,6 +1466,7 @@ void QmlMobileLibraryProxy::ensureAutoDjConnections() {
             &AutoDJProcessor::autoDJError,
             this,
             [this](AutoDJProcessor::AutoDJError err) {
+                m_autoDjQueueWasEmpty = err == AutoDJProcessor::ADJ_QUEUE_EMPTY;
                 switch (err) {
                 case AutoDJProcessor::ADJ_QUEUE_EMPTY:
                     m_autoDjErrorText = tr("Add tracks to the Automix queue first.");
@@ -1486,6 +1487,12 @@ void QmlMobileLibraryProxy::ensureAutoDjConnections() {
                 emit autoDjErrorChanged();
                 emit autoDjChanged();
             });
+    // The error about the empty queue goes once it has tracks
+    connect(this, &QmlMobileLibraryProxy::autoDjQueueChanged, this, [this]() {
+        if (m_autoDjQueueWasEmpty && autoDjQueueCount() > 0) {
+            clearAutoDjError();
+        }
+    });
     if (PlaylistTableModel* pModel = pProcessor->getTableModel()) {
         const auto onQueueModelChanged = [this]() {
             if (m_autoDjOverlayOpen) {
@@ -1615,8 +1622,19 @@ void QmlMobileLibraryProxy::setAutoDjOverlayOpen(bool open) {
     if (open) {
         refreshAutoDjQueue();
     } else {
+        // An error is not shown again the next time
+        clearAutoDjError();
         emit autoDjQueueChanged();
     }
+}
+
+void QmlMobileLibraryProxy::clearAutoDjError() {
+    m_autoDjQueueWasEmpty = false;
+    if (m_autoDjErrorText.isEmpty()) {
+        return;
+    }
+    m_autoDjErrorText.clear();
+    emit autoDjErrorChanged();
 }
 
 int QmlMobileLibraryProxy::autoDjQueueCount() const {
@@ -1689,8 +1707,7 @@ bool QmlMobileLibraryProxy::toggleAutoDj(bool enable) {
         emit autoDjErrorChanged();
         return false;
     }
-    m_autoDjErrorText.clear();
-    emit autoDjErrorChanged();
+    clearAutoDjError();
     const AutoDJProcessor::AutoDJError err = pProcessor->toggleAutoDJ(enable);
     emit autoDjChanged();
     emit autoDjQueueChanged();

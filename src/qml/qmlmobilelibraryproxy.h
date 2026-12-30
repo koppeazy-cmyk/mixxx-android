@@ -346,7 +346,9 @@ class QmlMobileLibraryProxy : public QObject {
     int tagListId() const;
     bool m_tagListConnected = false;
     void ensureAutoDjConnections();
+    void clearAutoDjError();
     QString m_autoDjErrorText;
+    bool m_autoDjQueueWasEmpty = false;
     bool m_autoDjConnected = false;
     bool m_autoDjOverlayOpen = false;
     bool m_backupRunning = false;

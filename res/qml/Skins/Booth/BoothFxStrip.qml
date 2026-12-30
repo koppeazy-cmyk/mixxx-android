@@ -167,16 +167,10 @@ Rectangle {
                 bank.store(slot, effectSlot.effectId);
             }
         }
-        // The names of a player, where the ones of Mixxx are long
-        readonly property var shortNames: ({
-                "org.mixxx.effects.pitchshift": "PITCH",
-                "org.mixxx.effects.reverb": "REVERB",
-                "org.mixxx.effects.tremolo": "TRANS"
-            })
-
         function nameOf(effectId) {
-            if (bank.shortNames[effectId]) {
-                return bank.shortNames[effectId];
+            const playerName = root.fx.playerNames[effectId];
+            if (playerName) {
+                return playerName;
             }
             const model = Mixxx.EffectsManager.visibleEffectsModel;
             for (let row = 0; row < model.rowCount(); ++row) {
