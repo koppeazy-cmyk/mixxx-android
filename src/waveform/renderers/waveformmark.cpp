@@ -757,21 +757,23 @@ QImage WaveformMark::generateMemoryCueImage(float devicePixelRatio) {
 QImage WaveformMark::generateLoopImage(float devicePixelRatio) {
     // As measured on the screen of a player. The tip of the arrow is on the
     // loop in point. Aligned to the bottom, the symbol is below the ticks of
-    // the beats like there, past the edge of the waveform and as large as the
-    // gap allows. Otherwise it's in the waveform, above the letters of the hot
-    // cues.
+    // the beats like there, as large as the gap below the waveform allows. That
+    // is past its edge, where nothing of it is shown: the skin has a strip with
+    // only this mark there, and the waveform itself leaves it out. Otherwise
+    // it's in the waveform, above the letters of the hot cues.
+    constexpr float kStripHeight = 16.f;
     const bool below = m_align & Qt::AlignBottom;
+    const bool leftOut = below && m_breadth > 2.f * kStripHeight;
     const float scale = below ? 0.75f : 1.f;
     const float width = 30.f * scale;
     const float height = 21.f * scale;
     const float tip = below ? 5.5f : 7.5f;
-    const float imageHeight = below ? m_breadth + 13.f : m_breadth;
     const QSize size(static_cast<int>(std::lround(width * devicePixelRatio)),
-            static_cast<int>(std::lround(imageHeight * devicePixelRatio)));
+            static_cast<int>(std::lround(m_breadth * devicePixelRatio)));
     if (size.width() <= 0 || size.height() <= 0) {
         return {};
     }
-    const float top = below ? m_breadth - 3.f : std::max(0.f, m_breadth - height - 20.f);
+    const float top = below ? 0.f : std::max(0.f, m_breadth - height - 20.f);
     m_label.setAreaRect(QRectF(0.f, top, width, height));
     m_linePosition = tip;
     m_offset = -(tip - 0.5f);
@@ -779,6 +781,9 @@ QImage WaveformMark::generateLoopImage(float devicePixelRatio) {
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     image.setDevicePixelRatio(devicePixelRatio);
     image.fill(Qt::transparent);
+    if (leftOut) {
+        return image;
+    }
     QPainter painter(&image);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.translate(tip, top);
