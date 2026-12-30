@@ -30,6 +30,12 @@ class allshader::WaveformRendererRGBGpu final
             ::WaveformRendererSignalBase::Options options =
                     ::WaveformRendererSignalBase::Option::None);
 
+    /// [AI-GENERATED] Two bars like in rekordbox instead of the mixed color of the
+    /// bands, see mixxx::renderPlayerWaveform() [AI-GENERATED]
+    void setTwoBars(bool twoBars) {
+        m_twoBars = twoBars;
+    }
+
     // Pure virtual from WaveformRendererSignalBase, not used
     void onSetup(const QDomNode& node) override;
 
@@ -43,6 +49,7 @@ class allshader::WaveformRendererRGBGpu final
     /// Uploads the waveform data if it changed (analysis in progress)
     bool updateTexture(const ConstWaveformPointer& pWaveform);
 
+    bool m_twoBars{false};
     int m_pixelLength;
     // The waveform data in the texture
     const Waveform* m_pTextureWaveform;

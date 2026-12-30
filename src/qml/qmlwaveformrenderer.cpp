@@ -169,7 +169,14 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
     if (m_position == ::WaveformRendererAbstract::Play &&
             !(options & allshader::WaveformRendererSignalBase::Option::SplitStereoSignal)) {
         // Drawn by the GPU, see WaveformRendererRGBGpu
-        pRenderer.reset(new allshader::WaveformRendererRGBGpu(waveformWidget, options));
+        auto pGpuRenderer = std::make_unique<allshader::WaveformRendererRGBGpu>(
+                waveformWidget, options);
+        pGpuRenderer->setTwoBars(m_twoBars);
+        connect(this,
+                &QmlWaveformRendererRGB::twoBarsChanged,
+                pGpuRenderer.get(),
+                &allshader::WaveformRendererRGBGpu::setTwoBars);
+        pRenderer = std::move(pGpuRenderer);
     } else {
         pRenderer.reset(new allshader::WaveformRendererRGB(
                 waveformWidget, m_position, options));

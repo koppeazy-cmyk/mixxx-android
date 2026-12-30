@@ -207,6 +207,9 @@ class QmlWaveformRendererSignal
 class QmlWaveformRendererRGB
         : public QmlWaveformRendererSignal {
     Q_OBJECT
+    // [AI-GENERATED] Two bars like in rekordbox; the colors aren't used then.
+    // Not with the split stereo signal [AI-GENERATED]
+    Q_PROPERTY(bool twoBars MEMBER m_twoBars NOTIFY twoBarsChanged)
     QML_NAMED_ELEMENT(WaveformRendererRGB)
 
   public:
@@ -216,6 +219,12 @@ class QmlWaveformRendererRGB
     Renderer create(WaveformWidgetRenderer* waveformWidget,
             mixxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
+
+  signals:
+    void twoBarsChanged(bool twoBars);
+
+  private:
+    bool m_twoBars{false};
 };
 
 class QmlWaveformRendererFiltered

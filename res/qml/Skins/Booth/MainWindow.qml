@@ -1380,6 +1380,7 @@ Item {
                         showHud: false
                         layeredBands: true
                         showPlayMarker: false
+                        twoBars: true
                         width: parent.width
                     }
                     Skin.WaveformDisplay {
@@ -1389,6 +1390,7 @@ Item {
                         showHud: false
                         layeredBands: true
                         showPlayMarker: false
+                        twoBars: true
                         width: parent.width
                     }
                 }
