@@ -51,6 +51,8 @@ class QmlWaveformOverview : public QQuickPaintedItem {
         RGB = 1,
         Filtered = 2,
         HSV = 3,
+        // [AI-GENERATED] The bands one over the other, in the height of RGB [AI-GENERATED]
+        ThreeBand = 4,
     };
     Q_ENUM(Renderer)
 

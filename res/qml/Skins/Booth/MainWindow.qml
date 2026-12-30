@@ -247,6 +247,21 @@ Item {
     }
     // TAG TRACK adds the track of the active deck while no list is shown
     readonly property string activeTrackUrl: (root.activeDeck === 2 ? deckPanel2 : deckPanel1).trackUrl
+    // The scale of the WAVE screen: the one of a player is 1100 wide
+    readonly property real px: root.width / 1100
+    // Without the strip the blocks grow together into its room, and the spaces
+    // between them stay: 1 with the strip, 0 without, in between while it moves
+    property real fxStripOpen: fxStripShown ? 1 : 0
+    readonly property real zoom: 1 + (1 - fxStripOpen) * 0.138
+    // The scale of the blocks at the sides of the waveforms
+    readonly property real sidePx: px * zoom
+
+    Behavior on fxStripOpen {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
     // STATUS or BEAT FX below the waveforms, only once its key is pressed;
     // pressed again, it leaves the room to the waveforms
     property bool fxStripShown: false
@@ -707,12 +722,13 @@ Item {
         readonly property var currentTrack: deckPlayer?.currentTrack
         readonly property bool loaded: loadedControl.value > 0
         readonly property var source: root.sourceOf(currentTrack?.trackLocationUrl ?? "")
-        readonly property real rowHeight: Math.max(18, (height - header.height - 2) / 4)
+        readonly property real rowHeight: Math.max(18, (height - header.height) / 4)
+        // The card of a player is 145 x 174 in the scale of its screen
+        readonly property real px: Math.min(width / 145, height / 174)
+        readonly property bool active: root.activeDeck === deckNumber
         // The texts grow with the rows as long as they fit the width
-        readonly property real textUnit: Math.min(rowHeight, width * 0.28)
-        // [AI-GENERATED] The key and the bars stand out, the labels stay small [AI-GENERATED]
-        readonly property int valueSize: Math.max(root.compact ? 11 : 16, Math.round(textUnit * 0.5))
-        readonly property int labelSize: Math.max(root.compact ? 9 : 11, Math.round(textUnit * 0.27))
+        readonly property int valueSize: Math.max(root.compact ? 11 : 14, Math.round(18.5 * px))
+        readonly property int labelSize: Math.max(root.compact ? 9 : 10, Math.round(12 * px))
         // Bars and beats to the next cue
         readonly property string barsLeft: countdown.valid ? (countdown.bars < 10 ? "0" : "") + countdown.bars + "." + countdown.beatInBar : "--.-"
 
@@ -755,12 +771,21 @@ Item {
             group: deckInfo.group
             key: "sync_leader"
         }
+        // The frame stays clear of the card
         Rectangle {
-            anchors.fill: card
-            anchors.margins: -1
-            border.color: root.activeDeck === deckInfo.deckNumber ? "#e8eaed" : "#2a2c30"
+            anchors.bottomMargin: -4 * deckInfo.px
+            anchors.fill: parent
+            anchors.leftMargin: -3 * deckInfo.px
+            anchors.rightMargin: -4 * deckInfo.px
+            anchors.topMargin: -1.5 * deckInfo.px
+            border.color: "#a1a3a1"
             border.width: 1
-            color: "#1a1b1d"
+            color: "transparent"
+            visible: deckInfo.active
+        }
+        Rectangle {
+            anchors.fill: parent
+            color: "#181818"
         }
         MouseArea {
             anchors.fill: parent
@@ -770,11 +795,8 @@ Item {
             id: card
 
             anchors.left: parent.left
-            anchors.leftMargin: 1
             anchors.right: parent.right
-            anchors.rightMargin: 1
             anchors.top: parent.top
-            anchors.topMargin: 1
             height: header.height + rows.height
 
             Rectangle {
@@ -783,24 +805,26 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
-                color: "#303234"
-                height: root.compact ? 18 : Math.round(Math.max(26, Math.min(34, deckInfo.height * 0.15)))
+                color: "#303030"
+                height: root.compact ? 18 : Math.round(26.5 * deckInfo.px)
 
                 Text {
                     anchors.left: parent.left
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 17 * deckInfo.px
                     anchors.verticalCenter: parent.verticalCenter
-                    color: "#b9bcc2"
-                    font.family: "Open Sans"
-                    font.pixelSize: root.compact ? 11 : deckInfo.labelSize
+                    anchors.verticalCenterOffset: -deckInfo.px
+                    color: "#b8bab8"
+                    font.family: "Roboto"
+                    font.letterSpacing: 0.4
+                    font.pixelSize: deckInfo.labelSize
                     text: qsTr("DECK %1").arg(deckInfo.deckNumber)
                 }
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    color: deckInfo.source.color
-                    height: 2
+                    color: "#016982"
+                    height: 2.5 * deckInfo.px
                 }
             }
             Column {
@@ -813,27 +837,28 @@ Item {
                 // Where the track was loaded from
                 InfoRow {
                     height: deckInfo.rowHeight
+                    lit: true
 
                     Booth.BoothIcon {
                         id: sourceIcon
 
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 15 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        height: Math.round(deckInfo.textUnit * 0.46)
+                        height: Math.round(17.5 * deckInfo.px)
                         color: "#ffffff"
                         name: deckInfo.source.icon
                         visible: deckInfo.loaded
                         width: height
                     }
                     Text {
-                        anchors.left: sourceIcon.right
-                        anchors.leftMargin: 7
+                        anchors.left: parent.left
+                        anchors.leftMargin: 38 * deckInfo.px
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
-                        font.family: "Open Sans"
+                        font.family: "Roboto"
                         font.pixelSize: deckInfo.valueSize
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 9
@@ -848,29 +873,29 @@ Item {
                         id: keyIcon
 
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 16 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        border.color: "#d8dadd"
+                        border.color: "#e0e2e0"
                         border.width: 1
                         color: "transparent"
-                        height: Math.round(deckInfo.textUnit * 0.36)
-                        width: Math.round(height * 1.25)
+                        height: Math.round(16.5 * deckInfo.px)
+                        width: Math.round(19 * deckInfo.px)
 
                         Text {
                             anchors.centerIn: parent
                             color: "#d8dadd"
                             font.family: "Open Sans"
-                            font.pixelSize: Math.round(parent.height * 0.66)
+                            font.pixelSize: Math.max(1, Math.round(parent.height * 0.66))
                             text: "b#"
                         }
                     }
                     Text {
-                        anchors.left: keyIcon.right
-                        anchors.leftMargin: 7
+                        anchors.left: parent.left
+                        anchors.leftMargin: 41 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Open Sans"
-                        font.pixelSize: deckInfo.valueSize
+                        font.pixelSize: Math.round(deckInfo.valueSize * 1.15)
                         text: deckInfo.loaded ? (Mixxx.KeyUtils.keyToString(keyControl.value, 3) || "--") : "--"
                     }
                 }
@@ -881,10 +906,11 @@ Item {
                         id: barsValue
 
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 15.5 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        color: leaderControl.value > 0 ? "#ff7a1f" : "#ffffff"
-                        font.family: "Open Sans"
+                        color: leaderControl.value > 0 ? "#ff8000" : "#ffffff"
+                        font.family: "Roboto"
+                        font.letterSpacing: 0.6
                         font.pixelSize: deckInfo.valueSize
                         text: deckInfo.barsLeft
                     }
@@ -893,22 +919,24 @@ Item {
                         anchors.left: barsValue.right
                         anchors.leftMargin: 5
                         color: barsValue.color
-                        font.family: "Open Sans"
-                        font.pixelSize: Math.max(9, Math.round(deckInfo.textUnit * 0.24))
+                        font.family: "Roboto"
+                        font.pixelSize: Math.max(9, Math.round(11.6 * deckInfo.px))
+                        font.weight: Font.Medium
                         text: "Bars"
                     }
                 }
                 // The loop, lit while it plays, and its length in beats
                 InfoRow {
                     height: deckInfo.rowHeight
+                    lined: false
 
                     Booth.BoothIcon {
                         id: loopIcon
 
                         anchors.left: parent.left
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: 16 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        height: Math.round(deckInfo.textUnit * 0.42)
+                        height: Math.round(16 * deckInfo.px)
                         color: loopText.color
                         name: "loop"
                         width: height
@@ -919,8 +947,8 @@ Item {
                         anchors.left: loopIcon.right
                         anchors.leftMargin: 7
                         anchors.verticalCenter: parent.verticalCenter
-                        color: loopControl.value > 0 ? "#ff7a1f" : "#85888e"
-                        font.family: "Open Sans"
+                        color: loopControl.value > 0 ? "#ff8000" : "#707470"
+                        font.family: "Roboto"
                         font.pixelSize: deckInfo.valueSize
                         text: root.beatsText(loopSizeControl.value)
                     }
@@ -930,13 +958,18 @@ Item {
         // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
     }
     // [AI-GENERATED] A row of DeckInfo with a line below it [AI-GENERATED]
-    component InfoRow: Item {
+    component InfoRow: Rectangle {
+        property bool lit: false
+        property bool lined: true
+
+        color: lit ? "#202020" : "#181818"
         width: parent ? parent.width : 0
 
         Rectangle {
             anchors.bottom: parent.bottom
-            color: "#2e3035"
-            height: 1
+            color: "#303030"
+            height: 1.5
+            visible: parent.lined
             width: parent.width
         }
     }
@@ -1200,15 +1233,20 @@ Item {
             // Not drawn under the FX Station when it covers it
             visible: !fxStationLoader.covering
 
+            // [AI-GENERATED] In WAVE, the margins of a player [AI-GENERATED]
+            readonly property bool playerLook: root.viewMode === 1 && !root.compact
+            readonly property int margin: playerLook ? Math.round(8.5 * root.px) : content.gap
+
             anchors.bottom: root.djView ? djView.top : parent.bottom
-            anchors.bottomMargin: content.gap
+            anchors.bottomMargin: margin
             anchors.left: parent.left
-            anchors.leftMargin: content.gap
+            anchors.leftMargin: margin
             anchors.right: parent.right
-            anchors.rightMargin: content.gap
-            height: root.viewMode !== 1 ? (root.compact ? 58 : 84) : Math.round(root.height * (root.compact ? 0.36 : 0.3))
+            anchors.rightMargin: margin
+            // As high as on a player, or more on a screen higher than wide
+            height: playerLook ? Math.round(Math.max(181 * root.sidePx, root.width < root.height ? root.height * 0.2 : 0)) : (root.viewMode !== 1 ? (root.compact ? 58 : 84) : Math.round(root.height * 0.36))
             // [AI-GENERATED] Set apart like the decks on a player [AI-GENERATED]
-            spacing: root.compact ? content.gap : Math.round(root.width * 0.014)
+            spacing: root.compact ? content.gap : Math.round((playerLook ? 17 : 15.4) * root.px)
 
             Booth.BoothDeckPanel {
                 id: deckPanel1
@@ -1216,6 +1254,7 @@ Item {
                 deckNumber: 1
                 group: "[Channel1]"
                 height: parent.height
+                selected: root.activeDeck === 1
                 slim: root.viewMode !== 1
                 tagged: root.taggedTracks[deckPanel1.trackUrl] === true // [AI-GENERATED]
                 width: (parent.width - parent.spacing) / 2
@@ -1226,6 +1265,7 @@ Item {
                 deckNumber: 2
                 group: "[Channel2]"
                 height: parent.height
+                selected: root.activeDeck === 2
                 slim: root.viewMode !== 1
                 tagged: root.taggedTracks[deckPanel2.trackUrl] === true // [AI-GENERATED]
                 width: (parent.width - parent.spacing) / 2
@@ -1255,7 +1295,7 @@ Item {
 
             // [AI-GENERATED] The space between the decks and to the panels below,
             // like on a player [AI-GENERATED]
-            readonly property int deckGap: root.compact ? content.gap : (waveArea.playerLook ? 8 : Math.round(height * 0.04))
+            readonly property int deckGap: root.compact ? content.gap : (waveArea.playerLook ? Math.round(16 * root.px) : Math.round(height * 0.04))
 
             // The FX Station takes its place, or covers it
             visible: !fxStationLoader.active
@@ -1272,9 +1312,10 @@ Item {
 
                 // The strip below the waveforms, while the panel is shown
                 readonly property bool playerLook: root.viewMode === 1 && beatFx.visible
-                // The space around every block of the WAVE screen
-                readonly property int blockGap: playerLook ? middle.deckGap : content.gap
-                readonly property int stripHeight: !playerLook ? 0 : (root.fxStripShown ? fxStrip.height + blockGap * 2 : blockGap) - content.gap
+                // From the edge of the screen, as on a player
+                readonly property int edge: playerLook ? Math.round(8.5 * root.px) : content.gap
+                // The room below the waveforms, with the strip or without
+                readonly property int stripHeight: !playerLook ? 0 : Math.round((12 + 75 * root.fxStripOpen) * root.px) - content.gap
 
                 anchors.bottomMargin: playerLook ? 0 : middle.deckGap - content.gap
                 anchors.fill: parent
@@ -1286,12 +1327,13 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: waveArea.stripHeight
                     anchors.left: parent.left
-                    anchors.leftMargin: content.gap
+                    anchors.leftMargin: waveArea.edge
                     // Level with the waveforms
                     anchors.top: phaseMeter.bottom
+                    anchors.topMargin: waveArea.playerLook ? Math.round(8 * root.px) : 0
                     spacing: middle.deckGap
                     visible: !(root.djView && root.compact)
-                    width: visible ? (root.compact ? 86 : (root.djView ? 124 : 146)) : 0
+                    width: visible ? (root.compact ? 86 : (root.djView ? 124 : Math.round(145 * root.sidePx))) : 0
 
                     DeckInfo {
                         deckNumber: 1
@@ -1311,9 +1353,9 @@ Item {
                     id: phaseMeter
 
                     anchors.left: deckInfos.right
-                    anchors.leftMargin: waveArea.blockGap
+                    anchors.leftMargin: waveArea.edge
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
-                    anchors.rightMargin: waveArea.blockGap
+                    anchors.rightMargin: waveArea.playerLook ? Math.round(7 * root.px) : content.gap
                     anchors.top: parent.top
                     height: visible ? 46 : 0
                     visible: root.viewMode === 1 && !root.compact
@@ -1324,10 +1366,10 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: waveArea.stripHeight
                     anchors.left: deckInfos.right
-                    anchors.leftMargin: waveArea.blockGap
+                    anchors.leftMargin: waveArea.edge
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
-                    anchors.rightMargin: waveArea.blockGap
-                    anchors.top: phaseMeter.bottom
+                    anchors.rightMargin: waveArea.playerLook ? Math.round(7 * root.px) : content.gap
+                    anchors.top: deckInfos.top
                     // [AI-GENERATED] Each waveform stays level with its deck card [AI-GENERATED]
                     spacing: root.compact ? 0 : middle.deckGap
 
@@ -1336,6 +1378,7 @@ Item {
                         height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
+                        layeredBands: true
                         showPlayMarker: false
                         width: parent.width
                     }
@@ -1344,6 +1387,7 @@ Item {
                         height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
+                        layeredBands: true
                         showPlayMarker: false
                         width: parent.width
                     }
@@ -1352,7 +1396,9 @@ Item {
                 // waveforms and the space between them, like on a player [AI-GENERATED]
                 Rectangle {
                     anchors.bottom: waveforms.bottom
+                    anchors.bottomMargin: waveArea.playerLook ? -Math.round(8 * root.px) : 0
                     anchors.top: waveforms.top
+                    anchors.topMargin: waveArea.playerLook ? -Math.round(8 * root.px) : 0
                     color: "#f00000"
                     visible: Mixxx.Config.waveformEnabled && (deckPanel1.loaded || deckPanel2.loaded)
                     width: 2
@@ -1367,11 +1413,11 @@ Item {
                     fullHeight: waveArea.height - phaseMeter.height
                     height: waveArea.playerLook ? implicitHeight : fullHeight
                     anchors.right: parent.right
-                    anchors.rightMargin: content.gap
+                    anchors.rightMargin: waveArea.edge
                     // [AI-GENERATED] Level with the card of deck 1 [AI-GENERATED]
-                    anchors.top: phaseMeter.bottom
+                    anchors.top: deckInfos.top
                     visible: !root.compact && root.itemShown("fx") && root.beatFxPanelShown
-                    width: 180
+                    width: waveArea.playerLook ? Math.round(155 * root.sidePx) : 180
                 }
                 // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
                 // ZOOM/GRID: a long press changes the mode, like on a player.
@@ -1455,10 +1501,20 @@ Item {
                             }
                         }
                     }
-                    Row {
-                        anchors.centerIn: parent
-                        height: 34
+                    // The mark of a long press
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#8a8d8a"
+                        height: 2
                         visible: !zoomKey.adjusting
+                        width: 7 * root.sidePx
+                        x: 29 * root.sidePx
+                    }
+                    Row {
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: Math.round(26 * root.sidePx)
+                        visible: !zoomKey.adjusting
+                        x: 39 * root.sidePx
 
                         Repeater {
                             model: ["ZOOM", "GRID"]
@@ -1470,17 +1526,20 @@ Item {
                                 required property string modelData
                                 readonly property bool lit: zoomKey.grid === (index === 1)
 
-                                border.color: "#2f8fe8"
-                                border.width: lit ? 2 : 0
+                                border.color: "#0074d0"
+                                border.width: lit ? 1 : 0
                                 color: "transparent"
                                 height: parent.height
-                                width: 74
+                                radius: 1.5
+                                width: Math.round(56 * root.sidePx)
 
                                 Text {
                                     anchors.centerIn: parent
-                                    color: modeBox.lit ? "#2f9bff" : "#9a9ea6"
-                                    font.family: "Open Sans"
-                                    font.pixelSize: 14
+                                    color: modeBox.lit ? "#0088f8" : "#8f938f"
+                                    font.family: "Roboto"
+                                    font.letterSpacing: 0.5
+                                    font.pixelSize: Math.round(11.6 * root.sidePx)
+                                    font.weight: modeBox.lit ? Font.Bold : Font.Medium
                                     text: modeBox.modelData
                                 }
                             }
@@ -1537,10 +1596,10 @@ Item {
                     anchors.bottom: waveforms.bottom
                     anchors.left: beatFx.left
                     anchors.right: beatFx.right
-                    border.color: "#8a8d92"
+                    border.color: "#676b67"
                     border.width: 1
                     color: "#000000"
-                    height: 42
+                    height: Math.round(43 * root.sidePx)
                     visible: waveArea.playerLook
 
                     Repeater {
@@ -1553,17 +1612,17 @@ Item {
                             required property string modelData
                             readonly property bool lit: root.fxStripShown && root.fxStripShowsBeatFx === (index === 1)
 
-                            color: lit ? "#85888c" : "#000000"
-                            height: parent.height - 4
-                            width: (parent.width - 4) / 2
-                            x: 2 + index * width
-                            y: 2
+                            color: lit ? "#787c78" : "#000000"
+                            height: parent.height - 6
+                            width: (parent.width - 6) / 2
+                            x: 3 + index * width
+                            y: 3
 
                             Text {
                                 anchors.centerIn: parent
-                                color: stripTab.lit ? "#111111" : "#9a9ea6"
-                                font.family: "Open Sans"
-                                font.pixelSize: 14
+                                color: stripTab.lit ? "#0c0d0c" : "#787c78"
+                                font.family: "Roboto"
+                                font.pixelSize: Math.round(15.8 * root.sidePx)
                                 text: stripTab.modelData
                             }
                             MouseArea {
@@ -1581,15 +1640,20 @@ Item {
                     id: fxStrip
 
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: waveArea.blockGap - content.gap
+                    anchors.bottomMargin: Math.round(6 * root.px) - content.gap
                     anchors.left: parent.left
-                    anchors.leftMargin: content.gap
+                    anchors.leftMargin: waveArea.edge
                     anchors.right: parent.right
-                    anchors.rightMargin: content.gap
+                    anchors.rightMargin: waveArea.edge
                     fx: beatFx
                     height: 73
                     showBeatFx: root.fxStripShowsBeatFx
-                    visible: waveArea.playerLook && root.fxStripShown
+                    opacity: root.fxStripOpen
+                    visible: waveArea.playerLook && (root.fxStripShown || root.fxStripOpen > 0)
+
+                    transform: Translate {
+                        y: (1 - root.fxStripOpen) * 24
+                    }
                 }
                 // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
             }

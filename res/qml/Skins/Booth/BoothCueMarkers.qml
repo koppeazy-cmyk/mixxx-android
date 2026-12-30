@@ -11,6 +11,7 @@ Item {
     id: root
 
     required property string group
+    property bool lettersOnly: false
 
     function mapX(position) {
         return samplesControl.value > 0 ? Math.round(root.width * position / samplesControl.value) : 0;
@@ -43,8 +44,8 @@ Item {
 
             height: Math.round(root.height * 0.62)
             preferredRendererType: Shape.CurveRenderer
-            visible: memoryStatus.value > 0 && memoryPosition.value >= 0
-            width: 11
+            visible: !root.lettersOnly && memoryStatus.value > 0 && memoryPosition.value >= 0
+            width: Math.round(root.height * 0.85)
             x: root.mapX(memoryPosition.value) - width / 2
 
             ShapePath {
@@ -98,14 +99,14 @@ Item {
             color: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 && cueColor.hsvSaturation < 0.75 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
             height: root.height
             visible: statusControl.value > 0 && positionControl.value >= 0
-            width: 13
-            x: Math.min(root.mapX(positionControl.value) - 6, root.width - width + 3)
+            width: height
+            x: Math.min(root.mapX(positionControl.value) - Math.floor(width / 2), root.width - width + 3)
 
             Text {
                 anchors.centerIn: parent
                 color: "#000000"
                 font.bold: true
-                font.pixelSize: 11
+                font.pixelSize: Math.max(1, Math.round(root.height * 0.85))
                 text: "ABCDEFGH".charAt(marker.index)
             }
             Mixxx.ControlProxy {
