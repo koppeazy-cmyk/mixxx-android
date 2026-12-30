@@ -36,6 +36,8 @@ struct PlayerSettings {
     static constexpr const char* kOnAirDisplay = "on_air_display";
     /// Only used by the skin: a time scale or the phrases
     static constexpr const char* kWaveformDivisions = "waveform_divisions";
+    /// Only used by the skin: the waveforms instead of the phase meter
+    static constexpr const char* kPhaseWaveforms = "phase_waveforms";
 
     enum class HotcueAutoLoad {
         Off = 0,
@@ -54,6 +56,7 @@ struct PlayerSettings {
     ControlObject playMode{key(kPlayMode), true, false, true, 1};
     ControlObject onAirDisplay{key(kOnAirDisplay), true, false, true, 1};
     ControlObject waveformDivisions{key(kWaveformDivisions), true, false, true, 1};
+    ControlObject phaseWaveforms{key(kPhaseWaveforms), true, false, true, 0};
 };
 
 /// The closest part of a beat, e.g. a quarter of it with 4 parts, for a
