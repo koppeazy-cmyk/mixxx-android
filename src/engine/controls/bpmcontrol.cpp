@@ -1299,7 +1299,13 @@ void BpmControl::slotBeatsAlignCues(double v) {
     }
     moveCues(pTrack, [&pBeats](mixxx::audio::FramePos position) -> mixxx::audio::FrameDiff_t {
         const auto downbeat = mixxx::closestDownbeat(*pBeats, position);
-        return downbeat.isValid() ? downbeat - position : 0;
+        // About half a bar away, either downbeat would be wrong: the track has
+        // a bar of 2 beats before, and the cue is right. Like in TrackSense.
+        const mixxx::audio::FrameDiff_t beatLength =
+                pBeats->findNthBeat(position, 2) - pBeats->findNthBeat(position, 1);
+        return downbeat.isValid() && std::abs(downbeat - position) <= 1.5 * beatLength
+                ? downbeat - position
+                : 0;
     });
 }
 

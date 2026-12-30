@@ -229,6 +229,46 @@ TEST(TrackSenseTest, AlignsDownbeatsOnDrops) {
     }
 }
 
+TEST(TrackSenseTest, StartsDropsWhereTheLevelComesBack) {
+    constexpr double kSampleRate = 44100.0;
+    constexpr double kBpm = 128.0;
+    const double framesPerBeat = (60.0 / kBpm) * kSampleRate;
+    // The break lasts 9 bars: at most one of the drops can start with a
+    // block of 4 bars
+    const auto isDrop = [](double beat) {
+        return (beat >= 32 && beat < 96) || (beat >= 132 && beat < 196);
+    };
+    const int totalFrames = static_cast<int>(228 * framesPerBeat);
+    std::vector<float> pcm(static_cast<std::size_t>(totalFrames) * 2, 0.f);
+    for (int f = 0; f < totalFrames; ++f) {
+        const double beat = f / framesPerBeat;
+        const double beatFrac = beat - std::floor(beat);
+        const double pad = 0.1 * std::sin(kTwoPi * 440.0 * f / kSampleRate);
+        const double kick = std::sin(kTwoPi * 55.0 * beatFrac * 60.0 / kBpm) *
+                std::exp(-beatFrac * 4.0);
+        const auto sample = static_cast<float>(isDrop(beat) ? 2 * pad + 0.75 * kick : pad);
+        pcm[f * 2] = sample;
+        pcm[f * 2 + 1] = sample;
+    }
+    TrackSenseDsp dsp;
+    dsp.initialize(kSampleRate, 2, totalFrames);
+    dsp.processSamples(pcm.data(), static_cast<int>(pcm.size()));
+    const auto pBeats = mixxx::Beats::fromConstTempo(
+            mixxx::audio::SampleRate(static_cast<int>(kSampleRate)),
+            mixxx::audio::kStartFramePos,
+            mixxx::Bpm(kBpm));
+    const auto result = dsp.finalize(pBeats, kBpm, 0.0);
+    std::vector<double> dropBeats;
+    for (const auto& section : result.sections) {
+        if (section.type == TrackSenseSectionType::Drop) {
+            dropBeats.push_back(section.startFrame / framesPerBeat);
+        }
+    }
+    ASSERT_EQ(2u, dropBeats.size());
+    EXPECT_NEAR(32, dropBeats[0], 0.1);
+    EXPECT_NEAR(132, dropBeats[1], 0.1);
+}
+
 TEST(TrackSenseTest, PersistsAndReloadsViaTrackSenseStore) {
     QTemporaryDir tempDir;
     ASSERT_TRUE(tempDir.isValid());

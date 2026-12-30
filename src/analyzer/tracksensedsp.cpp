@@ -435,23 +435,12 @@ std::vector<BeatStat> collectBeatStats(const std::vector<TrackSenseHopFeature>& 
     return beatStats;
 }
 
-/// Finds which of the 4 beats of a bar is the first one (0..3, from the first
-/// beat of `beats`) from the drops: the kick and the full level come back on
-/// a downbeat. Every one of the clearest drops has a vote, none is trusted
-/// alone. Returns nothing when they disagree or when there are too few.
-std::optional<int> findDownbeatOffsetFromDrops(const std::vector<BeatStat>& beats) {
-    constexpr std::size_t kWindow = 4;     // compared before and after a beat
-    constexpr std::size_t kMaxDrops = 12;
-    constexpr std::size_t kMinDrops = 4;
-    constexpr std::size_t kMinDistance = 8; // between two drops, in beats
-    constexpr double kMinStrength = 0.15;
-    constexpr double kMinAgreement = 0.6;
-    if (beats.size() < 32) {
-        return std::nullopt;
-    }
-
+/// How clearly the level changes on every beat: with `direction` 1 it rises,
+/// like at the start of a drop, with -1 it falls, like at its end
+std::vector<double> levelChanges(const std::vector<BeatStat>& beats, double direction) {
+    constexpr std::size_t kWindow = 4; // compared before and after a beat
     std::vector<double> strength(beats.size(), 0.0);
-    const auto addRises = [&](double BeatStat::*pLevel, double weight) {
+    const auto addChanges = [&](double BeatStat::*pLevel, double weight) {
         std::vector<double> levels;
         levels.reserve(beats.size());
         for (const BeatStat& beat : beats) {
@@ -470,16 +459,89 @@ std::optional<int> findDownbeatOffsetFromDrops(const std::vector<BeatStat>& beat
                 before += levels[i - 1 - k];
                 after += levels[i + k];
             }
-            // The level rises for the whole bar, and on this very beat
-            const double barRise = (after - before) / (kWindow * *loud);
-            const double beatRise = (levels[i] - levels[i - 1]) / *loud;
-            if (barRise > 0.0 && beatRise > 0.0) {
-                strength[i] += weight * std::sqrt(barRise * beatRise);
+            // For the whole bar, and on this very beat
+            const double barChange = direction * (after - before) / (kWindow * *loud);
+            const double beatChange = direction * (levels[i] - levels[i - 1]) / *loud;
+            if (barChange > 0.0 && beatChange > 0.0) {
+                strength[i] += weight * std::sqrt(barChange * beatChange);
             }
         }
     };
-    addRises(&BeatStat::lowRms, 1.6);
-    addRises(&BeatStat::totalRms, 1.0);
+    addChanges(&BeatStat::lowRms, 1.6);
+    addChanges(&BeatStat::totalRms, 1.0);
+    return strength;
+}
+
+/// The sections are found in blocks of 4 bars, but the parts of a track don't
+/// always last a multiple of that. Moves the start of a drop to the beat where
+/// the full level comes back, and its end to the beat where it goes away.
+void alignSectionsToLevels(const std::vector<BeatStat>& beats,
+        std::vector<TrackSenseSection>* pSections) {
+    constexpr std::size_t kSearchBeats = 8;
+    constexpr std::size_t kMinSectionBeats = 4;
+    constexpr double kMinStrength = 0.8;
+    constexpr double kMinGain = 1.5;
+    const auto isFull = [](const TrackSenseSection& section) {
+        return section.type == TrackSenseSectionType::Drop ||
+                section.type == TrackSenseSectionType::Chorus;
+    };
+    const auto beatAt = [&beats](double frame) {
+        const auto it = std::lower_bound(beats.begin(),
+                beats.end(),
+                frame - 1.0,
+                [](const BeatStat& beat, double value) {
+                    return beat.startFrame < value;
+                });
+        return static_cast<std::size_t>(it - beats.begin());
+    };
+    const std::vector<double> rises = levelChanges(beats, 1.0);
+    const std::vector<double> falls = levelChanges(beats, -1.0);
+    for (std::size_t s = 1; s < pSections->size(); ++s) {
+        TrackSenseSection& previous = (*pSections)[s - 1];
+        TrackSenseSection& section = (*pSections)[s];
+        if (isFull(previous) == isFull(section)) {
+            continue;
+        }
+        const std::vector<double>& strength = isFull(section) ? rises : falls;
+        const std::size_t start = beatAt(section.startFrame);
+        const std::size_t first = std::max(start - std::min(start, kSearchBeats),
+                beatAt(previous.startFrame) + kMinSectionBeats);
+        const std::size_t end = std::min({start + kSearchBeats + 1,
+                beatAt(section.endFrame) - std::min(beatAt(section.endFrame), kMinSectionBeats),
+                beats.size()});
+        if (start >= beats.size() || first >= end) {
+            continue;
+        }
+        const auto best = static_cast<std::size_t>(
+                std::max_element(strength.begin() + static_cast<std::ptrdiff_t>(first),
+                        strength.begin() + static_cast<std::ptrdiff_t>(end)) -
+                strength.begin());
+        // One beat away is a pickup or a last kick: the downbeat is right
+        const std::size_t distance = best > start ? best - start : start - best;
+        if (distance < 2 || strength[best] < kMinStrength ||
+                strength[best] < kMinGain * strength[start]) {
+            continue;
+        }
+        section.startFrame = beats[best].startFrame;
+        previous.endFrame = section.startFrame;
+    }
+}
+
+/// Finds which of the 4 beats of a bar is the first one (0..3, from the first
+/// beat of `beats`) from the drops: the kick and the full level come back on
+/// a downbeat. Every one of the clearest drops has a vote, none is trusted
+/// alone. Returns nothing when they disagree or when there are too few.
+std::optional<int> findDownbeatOffsetFromDrops(const std::vector<BeatStat>& beats) {
+    constexpr std::size_t kMaxDrops = 12;
+    constexpr std::size_t kMinDrops = 4;
+    constexpr std::size_t kMinDistance = 8; // between two drops, in beats
+    constexpr double kMinStrength = 0.15;
+    constexpr double kMinAgreement = 0.6;
+    if (beats.size() < 32) {
+        return std::nullopt;
+    }
+
+    const std::vector<double> strength = levelChanges(beats, 1.0);
 
     std::vector<std::size_t> order(beats.size());
     std::iota(order.begin(), order.end(), std::size_t{0});
@@ -1344,6 +1406,7 @@ TrackSenseResult TrackSenseDsp::finalize(const BeatsPointer& pBeats,
     for (std::size_t i = 0; i + 1 < result.sections.size(); ++i) {
         result.sections[i].endFrame = result.sections[i + 1].startFrame;
     }
+    alignSectionsToLevels(beatStats, &result.sections);
     // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 
     return result;
