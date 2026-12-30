@@ -108,8 +108,8 @@ std::optional<TrackSenseResult> TrackSenseStore::fromJson(const QByteArray& byte
         if (sec.label.isEmpty()) {
             sec.label = TrackSenseDsp::defaultLabelForType(sec.type);
         }
-        sec.colorRgb = static_cast<uint32_t>(obj.value(QStringLiteral("c")).toInteger(
-                TrackSenseDsp::defaultColorForType(sec.type)));
+        // Not the stored one: older results have the previous colors
+        sec.colorRgb = TrackSenseDsp::defaultColorForType(sec.type);
         sec.startFrame = obj.value(QStringLiteral("s")).toDouble(0.0);
         sec.endFrame = obj.value(QStringLiteral("e")).toDouble(0.0);
         sec.energy = obj.value(QStringLiteral("n")).toDouble(0.0);

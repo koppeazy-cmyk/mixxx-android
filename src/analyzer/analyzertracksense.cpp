@@ -117,6 +117,42 @@ void AnalyzerTrackSense::clearAiMagicCues(const TrackPointer& pTrack) {
 }
 
 // static
+void AnalyzerTrackSense::recolorAiMagicCues(const TrackPointer& pTrack) {
+    if (!pTrack) {
+        return;
+    }
+    using Type = analyzer::TrackSenseSectionType;
+    struct PreviousColor {
+        uint32_t rgb;
+        Type type;
+    };
+    static constexpr PreviousColor kPreviousColors[] = {
+            {0x3B82F6, Type::Intro},
+            {0x10B981, Type::Verse},
+            {0xF59E0B, Type::Buildup},
+            {0xEF4444, Type::Drop},
+            {0xA855F7, Type::Breakdown},
+            {0x06B6D4, Type::Outro},
+            {0xEC4899, Type::Chorus},
+    };
+    const QList<CuePointer> cues = pTrack->getCuePoints();
+    for (const CuePointer& pCue : cues) {
+        if (!pCue || pCue->getType() != CueType::HotCue ||
+                !isAiMagicCueLabel(pCue->getLabel())) {
+            continue;
+        }
+        const RgbColor color = pCue->getColor();
+        for (const auto& previous : kPreviousColors) {
+            if (color == RgbColor(previous.rgb)) {
+                pCue->setColor(RgbColor(
+                        analyzer::TrackSenseDsp::defaultColorForType(previous.type)));
+                break;
+            }
+        }
+    }
+}
+
+// static
 void AnalyzerTrackSense::applyStructureToTrack(
         const TrackPointer& pTrack,
         const analyzer::TrackSenseResult& result,

@@ -339,6 +339,31 @@ TEST_F(AnalyzerTrackSenseTest, ReanalyzingReplacesOnlyTheCuesOfTheAnalysis) {
     EXPECT_EQ(1, findCue(QStringLiteral("Mine"))->getHotCue());
 }
 
+TEST_F(AnalyzerTrackSenseTest, RecolorsOnlyTheUntouchedCuesOfOlderAnalyses) {
+    const auto pTrack = Track::newTemporary();
+    const auto addCue = [&pTrack](int hotCue, const QString& label, uint32_t rgb) {
+        const CuePointer pCue = pTrack->createAndAddCue(mixxx::CueType::HotCue,
+                hotCue,
+                mixxx::audio::FramePos(hotCue * 44100.0),
+                mixxx::audio::kInvalidFramePos,
+                mixxx::RgbColor(rgb));
+        pCue->setLabel(label);
+        return pCue;
+    };
+    const CuePointer pDrop = addCue(1, QStringLiteral("Drop 2"), 0xEF4444);
+    const CuePointer pRecolored = addCue(2, QStringLiteral("Break"), 0x123456);
+    const CuePointer pMine = addCue(3, QStringLiteral("Mine"), 0xEF4444);
+
+    mixxx::AnalyzerTrackSense::recolorAiMagicCues(pTrack);
+
+    EXPECT_EQ(pDrop->getColor(),
+            mixxx::RgbColor(TrackSenseDsp::defaultColorForType(
+                    TrackSenseSectionType::Drop)));
+    EXPECT_DOUBLE_EQ(pDrop->getPosition().value(), 44100.0);
+    EXPECT_EQ(pRecolored->getColor(), mixxx::RgbColor(0x123456));
+    EXPECT_EQ(pMine->getColor(), mixxx::RgbColor(0xEF4444));
+}
+
 TEST(TrackSenseTest, PersistsAndReloadsViaTrackSenseStore) {
     QTemporaryDir tempDir;
     ASSERT_TRUE(tempDir.isValid());
@@ -367,6 +392,9 @@ TEST(TrackSenseTest, PersistsAndReloadsViaTrackSenseStore) {
     ASSERT_EQ(loaded->sections.size(), 3u);
     EXPECT_EQ(loaded->sections[1].label, QStringLiteral("Drop"));
     EXPECT_DOUBLE_EQ(loaded->sections[1].energy, 0.95);
+    // The color comes from the type, not from the stored result
+    EXPECT_EQ(loaded->sections[1].colorRgb,
+            TrackSenseDsp::defaultColorForType(TrackSenseSectionType::Drop));
 
     TrackSenseStore::remove(location);
     EXPECT_FALSE(TrackSenseStore::hasAnalysis(location));

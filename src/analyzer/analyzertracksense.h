@@ -29,6 +29,9 @@ class AnalyzerTrackSense : public Analyzer {
             bool enableMagicCues,
             bool replaceAiCues = false);
     static void clearAiMagicCues(const TrackPointer& pTrack);
+    /// Gives the cues of an older analysis the current colors of their
+    /// sections. Cues that the user added, renamed or colored stay as they are.
+    static void recolorAiMagicCues(const TrackPointer& pTrack);
 
   private:
     UserSettingsPointer m_pConfig;

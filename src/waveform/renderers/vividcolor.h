@@ -22,9 +22,11 @@ inline T vividComponent(T component) {
 #endif
 }
 
-/// The fully saturated color with the same hue and brightness; greys stay.
+/// The fully saturated color with the same hue and brightness. Greys stay, and
+/// colors that are saturated enough, so that ochre does not get orange.
 inline QColor vividColor(const QColor& color) {
-    if (color.hsvHue() < 0 || color.hsvSaturation() < 40) {
+    if (color.hsvHue() < 0 || color.hsvSaturation() < 40 ||
+            color.hsvSaturation() >= 191) {
         return color;
     }
     return QColor::fromHsv(color.hsvHue(), 255, color.value());

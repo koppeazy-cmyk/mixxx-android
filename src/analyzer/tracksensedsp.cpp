@@ -73,25 +73,27 @@ QString TrackSenseDsp::defaultLabelForType(TrackSenseSectionType type) {
 }
 
 uint32_t TrackSenseDsp::defaultColorForType(TrackSenseSectionType type) {
+    // Similar to the phrases of rekordbox. When one changes, the previous color
+    // goes to AnalyzerTrackSense::recolorAiMagicCues.
     switch (type) {
     case TrackSenseSectionType::Intro:
-        return 0x3B82F6; // blue
+        return 0xE21414; // red
     case TrackSenseSectionType::Verse:
-        return 0x10B981; // emerald
+        return 0x00B9CD; // teal
     case TrackSenseSectionType::Buildup:
-        return 0xF59E0B; // amber
+        return 0x8C32F5; // violet
     case TrackSenseSectionType::Drop:
-        return 0xEF4444; // coral red
+        return 0x00AA14; // green
     case TrackSenseSectionType::Breakdown:
-        return 0xA855F7; // purple
+        return 0xB07C24; // ochre
     case TrackSenseSectionType::Outro:
-        return 0x06B6D4; // cyan
+        return 0x1450E6; // blue
     case TrackSenseSectionType::Chorus:
-        return 0xEC4899; // pink
+        return 0x00AA14; // green, like a drop
     case TrackSenseSectionType::Bridge:
         return 0x84CC16; // lime
     }
-    return 0x10B981;
+    return 0x00B9CD;
 }
 
 QString TrackSenseDsp::sectionTypeToString(TrackSenseSectionType type) {

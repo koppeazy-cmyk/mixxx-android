@@ -66,8 +66,8 @@ Item {
 
             readonly property color cueColor: colorControl.value >= 0 ? "#" + Math.round(colorControl.value).toString(16).padStart(6, "0") : "#ff6a13"
 
-            // Fully saturated, like the sections of the track
-            color: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
+            // Saturated, like the sections of the track: see vividColor()
+            color: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 && cueColor.hsvSaturation < 0.75 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
             height: root.height
             visible: statusControl.value > 0 && positionControl.value >= 0
             width: 13

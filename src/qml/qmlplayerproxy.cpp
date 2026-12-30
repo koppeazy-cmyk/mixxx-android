@@ -296,6 +296,7 @@ void QmlPlayerProxy::refreshTrackSenseState(bool triggerOnDemandIfMissing) {
             m_trackSenseAnalyzing = false;
             emit trackSenseAnalyzingChanged();
         }
+        AnalyzerTrackSense::recolorAiMagicCues(m_pCurrentTrack);
         rebuildSectionsVariant();
         m_lastObservedBar = -1;
         m_lastObservedSection = -1;
