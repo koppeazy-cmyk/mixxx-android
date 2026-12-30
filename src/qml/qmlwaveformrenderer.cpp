@@ -176,11 +176,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
         // Drawn by the GPU, see WaveformRendererRGBGpu
         auto pGpuRenderer = std::make_unique<allshader::WaveformRendererRGBGpu>(
                 waveformWidget, options);
-        pGpuRenderer->setTwoBars(m_twoBars);
+        pGpuRenderer->setPlayerColors(m_playerColors);
         connect(this,
-                &QmlWaveformRendererRGB::twoBarsChanged,
+                &QmlWaveformRendererRGB::playerColorsChanged,
                 pGpuRenderer.get(),
-                &allshader::WaveformRendererRGBGpu::setTwoBars);
+                &allshader::WaveformRendererRGBGpu::setPlayerColors);
         pRenderer = std::move(pGpuRenderer);
     } else {
         pRenderer.reset(new allshader::WaveformRendererRGB(
@@ -336,6 +336,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererMarkRange::create(
                 pMark->visibilityControl(),
                 pMark->durationTextLocation()));
     }
+    pRenderer->setTickUnit(m_tickUnit);
+    connect(this,
+            &QmlWaveformRendererMarkRange::tickUnitChanged,
+            pRenderer.get(),
+            &allshader::WaveformRenderMarkRange::setTickUnit);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 

@@ -1,10 +1,14 @@
 #include "waveform/renderers/allshader/waveformrendermarkrange.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include "rendergraph/geometry.h"
 #include "rendergraph/geometrynode.h"
 #include "rendergraph/material/unicolormaterial.h"
 #include "rendergraph/vertexupdaters/vertexupdater.h"
 #include "skin/legacy/skincontext.h"
+#include "waveform/renderers/allshader/waveformrenderbeat.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 
 using namespace rendergraph;
@@ -40,6 +44,12 @@ void WaveformRenderMarkRange::draw(QPainter* painter, QPaintEvent* event) {
 void WaveformRenderMarkRange::update() {
     GeometryNode* pChild = static_cast<GeometryNode*>(firstChild());
 
+    // [AI-GENERATED] Between the ticks of the beats [AI-GENERATED]
+    const float breadth = static_cast<float>(m_waveformRenderer->getBreadth());
+    const float inset = std::min(breadth / 2.f,
+            WaveformRenderBeat::ticksEnd(
+                    m_tickUnit, m_waveformRenderer->getDevicePixelRatio()));
+
     // Add or reuse child node for the active and visible mark ranges.
     for (const auto& markRange : m_markRanges) {
         // If the mark range is not active we should not draw it.
@@ -71,7 +81,10 @@ void WaveformRenderMarkRange::update() {
         }
 
         QColor color = markRange.enabled() ? markRange.m_activeColor : markRange.m_disabledColor;
-        color.setAlphaF(0.3f);
+        // [AI-GENERATED] A color may have its own opacity [AI-GENERATED]
+        if (color.alpha() == 255) {
+            color.setAlphaF(0.3f);
+        }
 
         // Append a new node if none left, or reuse an existing one.
         if (!pChild) {
@@ -83,9 +96,8 @@ void WaveformRenderMarkRange::update() {
 
         updateNode(pChild,
                 color,
-                {static_cast<float>(startPosition), 0.f},
-                {static_cast<float>(endPosition) + 1.f,
-                        static_cast<float>(m_waveformRenderer->getBreadth())});
+                {static_cast<float>(startPosition), inset},
+                {static_cast<float>(endPosition) + 1.f, breadth - inset});
 
         pChild = static_cast<GeometryNode*>(pChild->nextSibling());
     }

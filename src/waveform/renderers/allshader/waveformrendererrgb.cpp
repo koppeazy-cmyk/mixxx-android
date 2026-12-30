@@ -151,14 +151,12 @@ bool WaveformRendererRGB::preprocessInner() {
         const float fpos = static_cast<float>(pos) * invDevicePixelRatio;
 
         // Find the max values for low, mid, high and all in the waveform data.
-        // - Max of left and right
         uchar u8maxLow[2]{};
         uchar u8maxMid[2]{};
         uchar u8maxHigh[2]{};
+        uchar u8maxAll[2]{};
         for (int chn = 0; chn < 2; chn++) {
-            // In case we don't render individual color per channel, we use only
-            // the first field of the arrays to perform signal max
-            int signalChn = splitLeftRight ? chn : 0;
+            const int signalChn = chn;
             // data is interleaved left / right
             for (int i = visualIndexStart + chn; i < visualIndexStop + chn; i += 2) {
                 const WaveformData& waveformData = data[i];
@@ -166,6 +164,14 @@ bool WaveformRendererRGB::preprocessInner() {
                 u8maxLow[signalChn] = math_max(u8maxLow[signalChn], waveformData.filtered.low);
                 u8maxMid[signalChn] = math_max(u8maxMid[signalChn], waveformData.filtered.mid);
                 u8maxHigh[signalChn] = math_max(u8maxHigh[signalChn], waveformData.filtered.high);
+                u8maxAll[signalChn] = math_max(u8maxAll[signalChn], waveformData.filtered.all);
+            }
+        }
+
+        // [AI-GENERATED] The average of both channels, see bandsHeight() [AI-GENERATED]
+        if (!splitLeftRight) {
+            for (uchar* pMax : {u8maxLow, u8maxMid, u8maxHigh, u8maxAll}) {
+                pMax[0] = static_cast<uchar>((pMax[0] + pMax[1] + 1) / 2);
             }
         }
 
@@ -187,8 +193,9 @@ bool WaveformRendererRGB::preprocessInner() {
             float maxHigh = maxHighU * highGain;
 
             float allUnscaled = maxLowU + maxMidU + maxHighU;
-            // [AI-GENERATED] Not the overall level, see bandsHeight() [AI-GENERATED]
-            const float height = mixxx::bandsHeight(allUnscaled);
+            // [AI-GENERATED] Not only the overall level, see bandsHeight() [AI-GENERATED]
+            const float height = mixxx::bandsHeight(
+                    static_cast<float>(u8maxAll[chn]), maxLowU, maxMidU, maxHighU);
             float eqGain = 1.0f;
             if (allUnscaled > 0.0f) {
                 eqGain = (maxLow + maxMid + maxHigh) / allUnscaled;

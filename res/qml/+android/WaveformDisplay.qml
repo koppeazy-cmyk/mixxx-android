@@ -22,8 +22,9 @@ Item {
     // The bands of the palette 3BAND one over the other, like on a player:
     // low, mid and high from the back to the front. Set by the skin
     property bool layeredBands: false
-    // The palette RGB in two bars like in rekordbox. Set by the skin
-    property bool twoBars: false
+    // The palette RGB in the colors of a player, and the waveform of rekordbox
+    // itself for the tracks of its devices. Set by the skin
+    property bool playerColors: false
     // The ticks of the beats as on a player: the size of a unit of its screen,
     // or 0 for smaller ones further from the edges. Set by the skin
     property real tickUnit: 0
@@ -193,9 +194,13 @@ Item {
         // [AI-GENERATED] No WaveformRendererPreroll: nothing is drawn before
         // the start and after the end of the track [AI-GENERATED]
         Mixxx.WaveformRendererMarkRange {
+            tickUnit: root.tickUnit
+
+            // [AI-GENERATED] Nothing between the intro and outro cues, like on a player [AI-GENERATED]
             // Loop, nothing is left of it once it's off
             Mixxx.WaveformMarkRange {
-                color: '#00b400'
+                // [AI-GENERATED] Orange behind the waveform like on a player: #5e3f23 on black [AI-GENERATED]
+                color: '#66eb9d57'
                 disabledColor: '#FFFFFF'
                 disabledOpacity: 0.6
                 enabledControl: "loop_enabled"
@@ -203,24 +208,6 @@ Item {
                 opacity: 0.7
                 startControl: "loop_start_position"
                 visibilityControl: root.group + ",loop_enabled"
-            }
-            // Intro
-            Mixxx.WaveformMarkRange {
-                color: '#2c5c9a'
-                durationTextColor: '#ffffff'
-                durationTextLocation: 'after'
-                endControl: "intro_end_position"
-                opacity: 0.6
-                startControl: "intro_start_position"
-            }
-            // Outro
-            Mixxx.WaveformMarkRange {
-                color: '#2c5c9a'
-                durationTextColor: '#ffffff'
-                durationTextLocation: 'before'
-                endControl: "outro_end_position"
-                opacity: 0.6
-                startControl: "outro_start_position"
             }
         }
         Mixxx.WaveformRendererFiltered {
@@ -279,7 +266,7 @@ Item {
             ignoreStem: !root.showStemWaveform
             lowColor: root.mixLowColor
             midColor: root.mixMidColor
-            twoBars: root.twoBars && root.activePalette === 1
+            playerColors: root.playerColors && root.activePalette === 1
         }
         Mixxx.WaveformRendererStem {
             enabled: root.showStemWaveform
@@ -324,18 +311,11 @@ Item {
                 textColor: '#1a1a1a'
             }
             Mixxx.WaveformMark {
-                align: 'top|left'
-                color: 'green'
+                align: root.tickUnit > 0 ? 'bottom|left' : 'top|left'
+                color: '#f3722e'
                 control: "loop_start_position"
-                // [AI-GENERATED] The font of the marks has no arrow [AI-GENERATED]
-                text: 'LOOP'
-                textColor: '#FFFFFF'
-                visibilityControl: root.group + ",loop_enabled"
-            }
-            Mixxx.WaveformMark {
-                align: 'bottom|right'
-                color: 'green'
-                control: "loop_end_position"
+                // [AI-GENERATED] Drawn as the arrow of a loop, see WaveformMark::generateLoopImage() [AI-GENERATED]
+                text: ''
                 textColor: '#FFFFFF'
                 visibilityControl: root.group + ",loop_enabled"
             }

@@ -30,10 +30,11 @@ class allshader::WaveformRendererRGBGpu final
             ::WaveformRendererSignalBase::Options options =
                     ::WaveformRendererSignalBase::Option::None);
 
-    /// [AI-GENERATED] Two bars like in rekordbox instead of the mixed color of the
-    /// bands, see mixxx::renderPlayerWaveform() [AI-GENERATED]
-    void setTwoBars(bool twoBars) {
-        m_twoBars = twoBars;
+    /// [AI-GENERATED] The colors of a player instead of the mixed color of the
+    /// bands, and the waveform of rekordbox itself for tracks that have it, see
+    /// Track::getPlayerWaveform() [AI-GENERATED]
+    void setPlayerColors(bool playerColors) {
+        m_playerColors = playerColors;
     }
 
     // Pure virtual from WaveformRendererSignalBase, not used
@@ -48,11 +49,15 @@ class allshader::WaveformRendererRGBGpu final
     void buildGeometry(int pixelLength);
     /// Uploads the waveform data if it changed (analysis in progress)
     bool updateTexture(const ConstWaveformPointer& pWaveform);
+    /// [AI-GENERATED] The same for Track::getPlayerWaveform() [AI-GENERATED]
+    bool updatePlayerTexture(const QByteArray& columns);
 
-    bool m_twoBars{false};
+    bool m_playerColors{false};
     int m_pixelLength;
     // The waveform data in the texture
     const Waveform* m_pTextureWaveform;
+    // [AI-GENERATED] Or this, if it isn't empty [AI-GENERATED]
+    QByteArray m_textureColumns;
     int m_textureCompletion;
     int m_textureDataSize;
     int m_textureWidth;

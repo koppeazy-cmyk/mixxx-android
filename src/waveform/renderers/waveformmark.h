@@ -236,6 +236,8 @@ class WaveformMark {
     QImage generatePadLetterImage(float devicePixelRatio);
     // [AI-GENERATED] A triangle at the top, without a line [AI-GENERATED]
     QImage generateMemoryCueImage(float devicePixelRatio);
+    // [AI-GENERATED] The arrow of a loop like on a player, without a line [AI-GENERATED]
+    QImage generateLoopImage(float devicePixelRatio);
     QImage generateEndImage(float devicePixelRatio);
 
     QColor m_textColor;

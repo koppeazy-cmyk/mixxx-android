@@ -727,6 +727,9 @@ Rectangle {
         anchors.top: cueMarkers.bottom
         anchors.topMargin: root.slim ? 1 : 0
         group: root.group
+        // Orange like on the waveforms
+        loopMarkerColor: "#f3722e"
+        loopRangeOpacity: 0.45
         // Drawn below, higher than the overview
         playPositionMarkerColor: "transparent"
         // As high as there is room

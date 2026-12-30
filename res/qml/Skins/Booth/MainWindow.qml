@@ -1382,7 +1382,7 @@ Item {
                         showPlayMarker: false
                         startZoom: 9
                         tickUnit: root.px
-                        twoBars: true
+                        playerColors: true
                         width: parent.width
                     }
                     Skin.WaveformDisplay {
@@ -1394,7 +1394,7 @@ Item {
                         showPlayMarker: false
                         startZoom: 9
                         tickUnit: root.px
-                        twoBars: true
+                        playerColors: true
                         width: parent.width
                     }
                 }

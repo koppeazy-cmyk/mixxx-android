@@ -47,6 +47,11 @@ class allshader::WaveformRenderBeat final
         m_tickUnit = static_cast<float>(tickUnit);
     }
 
+  public:
+    // [AI-GENERATED] Where the ticks of setTickUnit() end, from the edge of the
+    // waveform. 0 without a unit [AI-GENERATED]
+    static float ticksEnd(float tickUnit, float devicePixelRatio);
+
   private:
     QColor m_color;
     QColor m_downbeatColor;

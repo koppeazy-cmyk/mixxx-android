@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QColor>
+#include <QObject>
 #include <QVector2D>
 
 #include "rendergraph/node.h"
@@ -19,13 +20,20 @@ namespace allshader {
 class WaveformRenderMarkRange;
 } // namespace allshader
 
-class allshader::WaveformRenderMarkRange final : public ::WaveformRendererAbstract,
+class allshader::WaveformRenderMarkRange final : public QObject,
+                                                 public ::WaveformRendererAbstract,
                                                  public rendergraph::Node {
   public:
     explicit WaveformRenderMarkRange(WaveformWidgetRenderer* waveformWidget);
 
     void addRange(WaveformMarkRange&& range) {
         m_markRanges.push_back(std::move(range));
+    }
+
+    // [AI-GENERATED] The ranges stay between the ticks of the beats, see
+    // WaveformRenderBeat::setTickUnit(). 0 for the whole height [AI-GENERATED]
+    void setTickUnit(double tickUnit) {
+        m_tickUnit = static_cast<float>(tickUnit);
     }
 
     // Pure virtual from WaveformRendererAbstract, not used
@@ -42,6 +50,7 @@ class allshader::WaveformRenderMarkRange final : public ::WaveformRendererAbstra
             QVector2D rb);
 
     std::vector<WaveformMarkRange> m_markRanges;
+    float m_tickUnit{0.f};
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRenderMarkRange);
 };

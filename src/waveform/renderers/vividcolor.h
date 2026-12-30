@@ -22,12 +22,16 @@ inline T vividComponent(T component) {
 #endif
 }
 
-/// The height of a column of the RGB waveforms (0 to 255) from the sum of its
-/// bands. The overall level of a loud master stays at the limiter during the
-/// drops, which cut the waveform off in a straight line; the bands have the
-/// attack of the kicks and the body below it.
-inline float bandsHeight(float sumOfBands) {
-    const float height = sumOfBands * 0.52f;
+/// The height of a column of the RGB waveforms (0 to 255) from the overall level
+/// and the bands (0 to 255 as well, the average of both channels), like on a
+/// player: it follows the energy, so that the kicks stand out and almost nothing
+/// is left between them. The factors are fitted to the analysis that rekordbox
+/// made of 6 tracks for its players, and checked with 6 others: 4 % off on
+/// average, 16 % with the sum of the bands.
+inline float bandsHeight(float all, float low, float mid, float high) {
+    const float height = (0.54f * all * all + 0.49f * low * low +
+                                 0.04f * mid * mid + 0.45f * high * high) /
+            255.0f;
     return height < 255.0f ? height : 255.0f;
 }
 

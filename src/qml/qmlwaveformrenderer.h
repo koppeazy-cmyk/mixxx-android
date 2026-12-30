@@ -212,9 +212,9 @@ class QmlWaveformRendererSignal
 class QmlWaveformRendererRGB
         : public QmlWaveformRendererSignal {
     Q_OBJECT
-    // [AI-GENERATED] Two bars like in rekordbox; the colors aren't used then.
+    // [AI-GENERATED] The colors of a player; the ones set here aren't used then.
     // Not with the split stereo signal [AI-GENERATED]
-    Q_PROPERTY(bool twoBars MEMBER m_twoBars NOTIFY twoBarsChanged)
+    Q_PROPERTY(bool playerColors MEMBER m_playerColors NOTIFY playerColorsChanged)
     QML_NAMED_ELEMENT(WaveformRendererRGB)
 
   public:
@@ -226,10 +226,10 @@ class QmlWaveformRendererRGB
             const override;
 
   signals:
-    void twoBarsChanged(bool twoBars);
+    void playerColorsChanged(bool playerColors);
 
   private:
-    bool m_twoBars{false};
+    bool m_playerColors{false};
 };
 
 class QmlWaveformRendererFiltered
@@ -640,6 +640,8 @@ class QmlWaveformRendererMarkRange
         : public QmlWaveformRendererFactory {
     Q_OBJECT
     Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlWaveformMarkRange> ranges READ ranges)
+    // [AI-GENERATED] See allshader::WaveformRenderMarkRange::setTickUnit() [AI-GENERATED]
+    Q_PROPERTY(double tickUnit MEMBER m_tickUnit NOTIFY tickUnitChanged)
     Q_CLASSINFO("DefaultProperty", "ranges")
     QML_NAMED_ELEMENT(WaveformRendererMarkRange)
 
@@ -651,9 +653,12 @@ class QmlWaveformRendererMarkRange
     Renderer create(WaveformWidgetRenderer* waveformWidget,
             mixxx::qml::WaveformRendererSignalBaseOptions options)
             const override;
+  signals:
+    void tickUnitChanged(double);
 
   private:
     QList<mixxx::qml::QmlWaveformMarkRange*> m_ranges;
+    double m_tickUnit{0.0};
 };
 
 class QmlWaveformRendererStem
