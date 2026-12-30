@@ -654,6 +654,10 @@ Use the advanced mode to view them</source>
 <context>
     <name>BoothBrowse</name>
     <message>
+        <source>GENRE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>REMOVE ALL</source>
         <translation type="unfinished"></translation>
     </message>

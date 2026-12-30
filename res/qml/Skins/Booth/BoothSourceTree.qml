@@ -179,6 +179,7 @@ Mixxx.LibrarySourceTree {
 
             delegate: TextCell {
                 dim: true
+                infoKey: "genre"
             }
         },
         Mixxx.TrackListColumn {

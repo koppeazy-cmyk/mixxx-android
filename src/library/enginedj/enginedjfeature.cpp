@@ -79,6 +79,9 @@ void createTables(const QSqlDatabase& database) {
             "CREATE TABLE IF NOT EXISTS %1 ("
             "    id INTEGER PRIMARY KEY AUTOINCREMENT,"
             "    artist TEXT,"
+            // [AI-GENERATED] Stays empty: the search for an artist, e.g.
+            // "artist:Modjo", also reads this column [AI-GENERATED]
+            "    album_artist TEXT,"
             "    title TEXT,"
             "    album TEXT,"
             "    year INTEGER,"

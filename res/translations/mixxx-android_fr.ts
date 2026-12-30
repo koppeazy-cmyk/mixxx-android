@@ -665,6 +665,10 @@ Utilisez le mode avancé pour l'afficher</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>GENRE</source>
+            <translation>GENRE</translation>
+        </message>
+        <message>
             <source>REMOVE ALL</source>
             <translation>TOUT RETIRER</translation>
         </message>

@@ -661,6 +661,10 @@ Usa o modo avançado para a ver</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>GENRE</source>
+            <translation>GÊNERO</translation>
+        </message>
+        <message>
             <source>REMOVE ALL</source>
             <translation>REMOVER TUDO</translation>
         </message>
