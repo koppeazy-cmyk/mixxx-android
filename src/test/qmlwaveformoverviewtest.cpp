@@ -58,13 +58,17 @@ TEST_F(QmlWaveformOverviewTest, LibraryWaveformShowsHotCues) {
     }
     const LibraryWaveformColors colors{Qt::red, Qt::green, Qt::blue};
     const QColor cueColor(0, 170, 20);
-    const QSize size(340, 90);
+    const QSize size(340, 110);
 
     const QImage plain = renderLibraryWaveformWithCues(waveform, size, colors, {}, 1000);
     ASSERT_EQ(plain.size(), size);
-    // The strip of the cues is empty, the waveform is below it
-    EXPECT_EQ(qAlpha(plain.pixel(170, 1)), 0);
-    EXPECT_NE(qAlpha(plain.pixel(170, 89)), 0);
+    // Nothing above and below the waveform, and on its sides
+    EXPECT_EQ(qAlpha(plain.pixel(170, 8)), 0);
+    EXPECT_NE(qAlpha(plain.pixel(170, 80)), 0);
+    EXPECT_EQ(qAlpha(plain.pixel(170, 98)), 0);
+    EXPECT_EQ(qAlpha(plain.pixel(5, 80)), 0);
+    // Darker to the top
+    EXPECT_LT(plain.pixelColor(170, 20).value(), plain.pixelColor(170, 80).value());
 
     // In the middle, at the end and not a pad
     const QImage withCues = renderLibraryWaveformWithCues(waveform,
@@ -72,10 +76,44 @@ TEST_F(QmlWaveformOverviewTest, LibraryWaveformShowsHotCues) {
             colors,
             {{0, 500, cueColor}, {7, 1000, cueColor}, {8, 250, cueColor}},
             1000);
-    EXPECT_EQ(withCues.pixelColor(165, 0), cueColor);
-    EXPECT_EQ(withCues.pixelColor(339, 0), cueColor);
-    EXPECT_EQ(qAlpha(withCues.pixel(85, 0)), 0);
-    EXPECT_EQ(withCues.pixel(170, 89), plain.pixel(170, 89));
+    EXPECT_EQ(withCues.pixelColor(160, 8), cueColor);
+    EXPECT_EQ(withCues.pixelColor(338, 8), cueColor);
+    EXPECT_EQ(qAlpha(withCues.pixel(90, 8)), 0);
+    EXPECT_EQ(withCues.pixel(170, 80), plain.pixel(170, 80));
+
+    // Two at the same position are next to each other, also at the end
+    const QColor otherColor(20, 80, 230);
+    const QImage closeCues = renderLibraryWaveformWithCues(waveform,
+            size,
+            colors,
+            {{0, 500, cueColor},
+                    {1, 500, otherColor},
+                    {2, 1000, cueColor},
+                    {3, 1000, otherColor}},
+            1000);
+    EXPECT_EQ(closeCues.pixelColor(160, 8), cueColor);
+    EXPECT_EQ(closeCues.pixelColor(183, 8), otherColor);
+    EXPECT_EQ(closeCues.pixelColor(296, 8), cueColor);
+    EXPECT_EQ(closeCues.pixelColor(338, 8), otherColor);
+
+    // The sections of the track
+    const QImage withSections = renderLibraryWaveformWithCues(waveform,
+            size,
+            colors,
+            {},
+            1000,
+            {{0.0, 0.5, cueColor}, {0.5, 1.0, otherColor}});
+    EXPECT_EQ(withSections.pixelColor(12, 98), cueColor);
+    EXPECT_EQ(qAlpha(withSections.pixel(169, 98)), 0);
+    EXPECT_EQ(withSections.pixelColor(171, 98), otherColor);
+    EXPECT_EQ(withSections.pixel(170, 80), plain.pixel(170, 80));
+
+    // The bands one over the other, from the low ones at the bottom
+    const QImage layered = renderLibraryWaveformWithCues(
+            waveform, size, colors, {}, 1000, {}, true);
+    EXPECT_EQ(layered.pixelColor(170, 84), colors.low);
+    EXPECT_EQ(layered.pixelColor(170, 65), colors.mid);
+    EXPECT_EQ(layered.pixelColor(170, 20), colors.high);
 
     // Of unknown length
     const QImage unknownLength = renderLibraryWaveformWithCues(

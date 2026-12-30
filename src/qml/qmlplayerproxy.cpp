@@ -630,6 +630,7 @@ void QmlPlayerProxy::scanTrackSense(bool replaceAiCues) {
                     analyzer::TrackSenseStore::save(location, *outcome);
                     AnalyzerTrackSense::applyStructureToTrack(
                             pTrack, *outcome, replaceAiCues || magicCuesOnLoadEnabled(), replaceAiCues);
+                    updateLibraryWaveformSections(*pTrack);
                 }
 
                 const auto waiters = inFlightTrackSenseWaiters().take(location);

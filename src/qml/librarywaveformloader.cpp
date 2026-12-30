@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "analyzer/analyzertracksense.h"
+#include "analyzer/tracksensestore.h"
 #include "engine/engine.h"
 #include "library/dao/analysisdao.h"
 #include "library/library.h"
@@ -43,10 +44,16 @@ QHash<QString, int> s_revisions;
 
 constexpr int kNumCues = 8;
 // The height of the image in dp, the unit of the sizes of the cues
-constexpr double kCueImageHeight = 30.0;
-constexpr double kCueSize = 4.0;
-constexpr double kCueFontSize = 4.3;
-constexpr double kCueStripHeight = 5.0;
+constexpr double kCueImageHeight = 40.0;
+constexpr double kCueTop = 2.5;
+constexpr double kCueSize = 8.0;
+constexpr double kCueFontSize = 7.0;
+constexpr double kWaveformTop = 6.2;
+constexpr double kWaveformBottom = 31.0;
+constexpr double kSectionsTop = 33.5;
+constexpr double kSectionsHeight = 4.3;
+// Half of a cue, for the ones at the start and at the end
+constexpr double kSideMargin = 4.0;
 
 // The hot cues of the loaded tracks that aren't in the database yet
 std::mutex s_unsavedCuesMutex;
@@ -100,8 +107,97 @@ QList<mixxx::qml::LibraryWaveformCue> loadCues(
 struct LibraryWaveformData {
     std::unique_ptr<const Waveform> pWaveform;
     QList<mixxx::qml::LibraryWaveformCue> cues;
+    QList<mixxx::qml::LibraryWaveformSection> sections;
     double trackFrames = 0;
 };
+
+QList<mixxx::qml::LibraryWaveformSection> loadSections(const QString& trackLocation) {
+    QList<mixxx::qml::LibraryWaveformSection> sections;
+    const auto result = mixxx::analyzer::TrackSenseStore::load(trackLocation);
+    if (!result || !result->isValid()) {
+        return sections;
+    }
+    for (const auto& section : result->sections) {
+        // The colors of the sections of the decks
+        sections.append({section.startFrame / result->totalFrames,
+                section.endFrame / result->totalFrames,
+                mixxx::vividColor(QColor::fromRgb(section.colorRgb))});
+    }
+    return sections;
+}
+
+/// What the waveform has at one column of an image
+struct WaveformColumn {
+    // 0.0 to 1.0, relative to the peak of the track
+    double height = 0;
+    double low = 0;
+    double mid = 0;
+    double high = 0;
+};
+
+QList<WaveformColumn> waveformColumns(const Waveform& waveform, int width) {
+    // The channels alternate
+    const int numFrames = waveform.getDataSize() / 2;
+    QList<WaveformColumn> columns;
+    if (numFrames <= 0 || width <= 0) {
+        return columns;
+    }
+    int peak = 1;
+    for (int i = 0; i < numFrames * 2; i += 2) {
+        peak = std::max(peak, waveform.getAll(i) + waveform.getAll(i + 1));
+    }
+    columns.reserve(width);
+    for (int x = 0; x < width; ++x) {
+        const int begin = static_cast<int>(static_cast<qint64>(x) * numFrames / width);
+        const int end = std::max(begin + 1,
+                static_cast<int>(static_cast<qint64>(x + 1) * numFrames / width));
+        int all = 0;
+        WaveformColumn column;
+        for (int frame = begin; frame < end; ++frame) {
+            const int i = frame * 2;
+            all = std::max(all, waveform.getAll(i) + waveform.getAll(i + 1));
+            column.low += waveform.getLow(i) + waveform.getLow(i + 1);
+            column.mid += waveform.getMid(i) + waveform.getMid(i + 1);
+            column.high += waveform.getHigh(i) + waveform.getHigh(i + 1);
+        }
+        column.height = static_cast<double>(all) / peak;
+        columns.append(column);
+    }
+    return columns;
+}
+
+/// The same mix of the colors as in the overview of the decks, invalid for a
+/// column without a signal
+QColor mixedColor(const WaveformColumn& column,
+        const mixxx::qml::LibraryWaveformColors& colors) {
+    const double red = column.low * colors.low.redF() +
+            column.mid * colors.mid.redF() + column.high * colors.high.redF();
+    const double green = column.low * colors.low.greenF() +
+            column.mid * colors.mid.greenF() + column.high * colors.high.greenF();
+    const double blue = column.low * colors.low.blueF() +
+            column.mid * colors.mid.blueF() + column.high * colors.high.blueF();
+    const double max = std::max({red, green, blue});
+    if (max <= 0.0) {
+        return {};
+    }
+    return QColor(static_cast<int>(mixxx::vividComponent(red / max) * 255),
+            static_cast<int>(mixxx::vividComponent(green / max) * 255),
+            static_cast<int>(mixxx::vividComponent(blue / max) * 255));
+}
+
+/// The color at a height of the waveform (0.0 to 1.0) in a column that is
+/// `columnHeight` high: darker to the top, and lighter in the lower part of the
+/// column
+QRgb shadedColor(const QColor& color, double height, double columnHeight) {
+    const double brightness = 0.95 - 0.45 * height;
+    const bool light = height < columnHeight * 0.38;
+    const auto shade = [brightness, light](int component) {
+        const double shaded = component * brightness;
+        return std::min(255,
+                qRound(light ? shaded * 0.85 + component * 0.1 + 38 : shaded));
+    };
+    return qRgb(shade(color.red()), shade(color.green()), shade(color.blue()));
+}
 
 /// Reads the waveform summary of a track in the library and its hot cues,
 /// without a waveform if it isn't in the library or not analyzed yet
@@ -150,6 +246,7 @@ LibraryWaveformData loadWaveformSummary(const UserSettingsPointer& pConfig,
     }
     if (withCues && data.pWaveform) {
         data.cues = loadCues(database, trackId);
+        data.sections = loadSections(trackLocation);
     }
     return data;
 }
@@ -176,56 +273,23 @@ namespace qml {
 QImage renderLibraryWaveform(const Waveform& waveform,
         const QSize& size,
         const LibraryWaveformColors& colors) {
-    // The channels alternate
-    const int numFrames = waveform.getDataSize() / 2;
-    if (numFrames <= 0 || size.isEmpty()) {
+    if (waveform.getDataSize() < 2 || size.isEmpty()) {
         return {};
     }
-    const int width = size.width();
-    const int height = size.height();
-
-    int peak = 1;
-    for (int i = 0; i < numFrames * 2; i += 2) {
-        peak = std::max(peak, waveform.getAll(i) + waveform.getAll(i + 1));
-    }
-
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
     if (image.isNull()) {
         return {};
     }
     image.fill(Qt::transparent);
-    for (int x = 0; x < width; ++x) {
-        const int begin = static_cast<int>(static_cast<qint64>(x) * numFrames / width);
-        const int end = std::max(begin + 1,
-                static_cast<int>(static_cast<qint64>(x + 1) * numFrames / width));
-        int all = 0;
-        double low = 0;
-        double mid = 0;
-        double high = 0;
-        for (int frame = begin; frame < end; ++frame) {
-            const int i = frame * 2;
-            all = std::max(all, waveform.getAll(i) + waveform.getAll(i + 1));
-            low += waveform.getLow(i) + waveform.getLow(i + 1);
-            mid += waveform.getMid(i) + waveform.getMid(i + 1);
-            high += waveform.getHigh(i) + waveform.getHigh(i + 1);
-        }
-        // The same mix of the colors as in the overview of the decks
-        const double red = low * colors.low.redF() + mid * colors.mid.redF() +
-                high * colors.high.redF();
-        const double green = low * colors.low.greenF() + mid * colors.mid.greenF() +
-                high * colors.high.greenF();
-        const double blue = low * colors.low.blueF() + mid * colors.mid.blueF() +
-                high * colors.high.blueF();
-        const double max = std::max({red, green, blue});
-        const int columnHeight = all * height / peak;
-        if (max <= 0.0 || columnHeight <= 0) {
+    const QList<WaveformColumn> columns = waveformColumns(waveform, size.width());
+    for (int x = 0; x < columns.size(); ++x) {
+        const QColor color = mixedColor(columns[x], colors);
+        if (!color.isValid()) {
             continue;
         }
-        const QRgb color = qRgb(static_cast<int>(mixxx::vividComponent(red / max) * 255),
-                static_cast<int>(mixxx::vividComponent(green / max) * 255),
-                static_cast<int>(mixxx::vividComponent(blue / max) * 255));
-        for (int y = height - columnHeight; y < height; ++y) {
-            reinterpret_cast<QRgb*>(image.scanLine(y))[x] = color;
+        const int columnHeight = static_cast<int>(columns[x].height * size.height());
+        for (int y = size.height() - columnHeight; y < size.height(); ++y) {
+            reinterpret_cast<QRgb*>(image.scanLine(y))[x] = color.rgb();
         }
     }
     return image;
@@ -235,12 +299,15 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
         const QSize& size,
         const LibraryWaveformColors& colors,
         const QList<LibraryWaveformCue>& cues,
-        double trackFrames) {
+        double trackFrames,
+        const QList<LibraryWaveformSection>& sections,
+        bool layeredBands) {
     const double scale = size.height() / kCueImageHeight;
-    const int stripHeight = qRound(kCueStripHeight * scale);
-    const QImage waveformImage = renderLibraryWaveform(
-            waveform, QSize(size.width(), size.height() - stripHeight), colors);
-    if (waveformImage.isNull()) {
+    const int left = qRound(kSideMargin * scale);
+    const int width = size.width() - 2 * left;
+    const int top = qRound(kWaveformTop * scale);
+    const int bottom = qRound(kWaveformBottom * scale);
+    if (waveform.getDataSize() < 2 || width <= 0 || bottom <= top) {
         return {};
     }
     QImage image(size, QImage::Format_ARGB32_Premultiplied);
@@ -248,31 +315,88 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
         return {};
     }
     image.fill(Qt::transparent);
-    QPainter painter(&image);
-    painter.drawImage(0, stripHeight, waveformImage);
-    if (trackFrames <= 0) {
-        painter.end();
-        return image;
-    }
-    QFont font(QStringLiteral("Open Sans"));
-    font.setBold(true);
-    font.setPixelSize(std::max(1, qRound(kCueFontSize * scale)));
-    painter.setFont(font);
-    painter.setPen(Qt::black);
-    const int cueSize = qRound(kCueSize * scale);
-    for (const auto& cue : cues) {
-        if (cue.hotCue < 0 || cue.hotCue >= kNumCues || cue.positionFrames < 0) {
+
+    const QList<WaveformColumn> columns = waveformColumns(waveform, width);
+    for (int x = 0; x < columns.size(); ++x) {
+        const WaveformColumn& column = columns[x];
+        const double sum = column.low + column.mid + column.high;
+        const QColor color = mixedColor(column, colors);
+        if (sum <= 0 || !color.isValid()) {
             continue;
         }
-        const int center = qRound(size.width() * cue.positionFrames / trackFrames);
-        const QRect rect(std::clamp(center - cueSize / 2,
-                                 0,
-                                 std::max(0, size.width() - cueSize)),
-                0,
-                cueSize,
-                cueSize);
-        painter.fillRect(rect, cue.color);
-        painter.drawText(rect, Qt::AlignCenter, QString(QChar('A' + cue.hotCue)));
+        const int columnHeight = static_cast<int>(column.height * (bottom - top));
+        for (int y = bottom - columnHeight; y < bottom; ++y) {
+            // Of the middle of the pixel
+            const double height = (bottom - y - 0.5) / (bottom - top);
+            QRgb pixel;
+            if (layeredBands) {
+                const double level = height / column.height * sum;
+                pixel = (level < column.low                      ? colors.low
+                                : level < column.low + column.mid ? colors.mid
+                                                                  : colors.high)
+                                .rgb();
+            } else {
+                pixel = shadedColor(color, height, column.height);
+            }
+            reinterpret_cast<QRgb*>(image.scanLine(y))[left + x] = pixel;
+        }
+    }
+
+    QPainter painter(&image);
+    const int sectionsTop = qRound(kSectionsTop * scale);
+    const int sectionsHeight = qRound(kSectionsHeight * scale);
+    for (const auto& section : sections) {
+        const int start = qRound(std::clamp(section.start, 0.0, 1.0) * width);
+        const int end = qRound(std::clamp(section.end, 0.0, 1.0) * width);
+        // With a thin line up to the next section
+        painter.fillRect(left + start,
+                sectionsTop,
+                std::max(1, end - start - 2),
+                sectionsHeight,
+                section.color);
+    }
+
+    if (trackFrames > 0) {
+        QFont font(QStringLiteral("Open Sans"));
+        font.setBold(true);
+        font.setPixelSize(std::max(1, qRound(kCueFontSize * scale)));
+        painter.setFont(font);
+        painter.setPen(Qt::black);
+        const int cueTop = qRound(kCueTop * scale);
+        const int cueSize = qRound(kCueSize * scale);
+
+        QList<LibraryWaveformCue> sortedCues;
+        for (const auto& cue : cues) {
+            if (cue.hotCue >= 0 && cue.hotCue < kNumCues && cue.positionFrames >= 0) {
+                sortedCues.append(cue);
+            }
+        }
+        std::stable_sort(sortedCues.begin(),
+                sortedCues.end(),
+                [](const auto& lhs, const auto& rhs) {
+                    return lhs.positionFrames < rhs.positionFrames;
+                });
+        // Cues that are close to each other move apart, so that all letters can
+        // be read: to the right, and back from the end of the image
+        QList<int> lefts;
+        int next = 0;
+        for (const auto& cue : std::as_const(sortedCues)) {
+            const int center = left + qRound(width * cue.positionFrames / trackFrames);
+            lefts.append(std::max(center - cueSize / 2, next));
+            next = lefts.last() + cueSize + 1;
+        }
+        int last = size.width() - cueSize;
+        for (qsizetype i = lefts.size() - 1; i >= 0; --i) {
+            lefts[i] = std::min(lefts[i], last);
+            last = lefts[i] - cueSize - 1;
+        }
+        for (qsizetype i = 0; i < sortedCues.size(); ++i) {
+            const QRect rect(lefts[i], cueTop, cueSize, cueSize);
+            painter.fillRect(rect, sortedCues[i].color);
+            painter.drawText(rect,
+                    Qt::AlignCenter,
+                    QString(QChar('A' + sortedCues[i].hotCue)));
+        }
     }
     painter.end();
     return image;
@@ -293,6 +417,11 @@ void invalidateLibraryWaveform(const QString& trackLocation) {
     if (!trackLocation.isEmpty()) {
         ++s_revisions[trackLocation];
     }
+}
+
+void updateLibraryWaveformSections(const Track& track) {
+    invalidateLibraryWaveform(track.getLocation());
+    emit LibraryWaveformNotifier::instance()->waveformChanged(track.getId());
 }
 
 void setUnsavedLibraryWaveformCues(const Track& track) {
@@ -374,7 +503,7 @@ void LibraryWaveformResponse::run() {
         }
     }
 
-    // waveform/<revision>/<location>/<colors>[/cues]
+    // waveform/<revision>/<location>/<colors>[/cues[/layers]]
     const QStringList parts = m_id.split(QChar('/'));
     if (parts.size() >= 3) {
         const QString trackLocation = QString::fromUtf8(QByteArray::fromBase64(
@@ -389,7 +518,9 @@ void LibraryWaveformResponse::run() {
                               m_requestedSize,
                               colors,
                               data.cues,
-                              data.trackFrames)
+                              data.trackFrames,
+                              data.sections,
+                              parts.value(5) == QLatin1String("layers"))
                     : renderLibraryWaveform(*data.pWaveform, m_requestedSize, colors);
             if (!image.isNull()) {
                 m_image = image;
