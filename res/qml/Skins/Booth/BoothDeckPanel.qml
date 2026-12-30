@@ -841,9 +841,9 @@ Rectangle {
                         const name = modelData.label.toUpperCase();
                         const width = text => sectionMetrics.advanceWidth(text);
                         if (beats > 0) {
-                            const long = [fullName + "  " + beats, name + "  " + beats].find(text => width(text) <= room);
-                            if (long) {
-                                return long;
+                            const withBeats = [fullName + "  " + beats, name + "  " + beats].find(text => width(text) <= room);
+                            if (withBeats) {
+                                return withBeats;
                             }
                         }
                         return [fullName, name].find(text => width(text) * smallest <= room) ?? (parent.width >= 11 ? shortName : "");
