@@ -702,6 +702,9 @@ void allshader::WaveformRenderMark::updateMarkImage(WaveformMarkPointer pMark) {
         pGraphics->updateTexture(m_waveformRenderer->getContext(),
                 pMark->generateImage(
                         m_waveformRenderer->getDevicePixelRatio()));
+        // [AI-GENERATED] The graphics are kept, so without this the image was
+        // painted again on every frame [AI-GENERATED]
+        pGraphics->m_obsolete = false;
     }
 }
 void allshader::WaveformRenderMark::updateEndMarkImage(WaveformMarkPointer pMark) {
@@ -717,6 +720,7 @@ void allshader::WaveformRenderMark::updateEndMarkImage(WaveformMarkPointer pMark
         pGraphics->updateTexture(m_waveformRenderer->getContext(),
                 pMark->generateEndImage(
                         m_waveformRenderer->getDevicePixelRatio()));
+        pGraphics->m_obsolete = false;
     }
 }
 
