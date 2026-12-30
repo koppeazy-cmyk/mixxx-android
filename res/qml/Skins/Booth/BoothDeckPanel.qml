@@ -845,7 +845,7 @@ Rectangle {
         FontMetrics {
             id: sectionMetrics
 
-            font.bold: true
+            font.family: "Roboto"
             font.pixelSize: root.slim ? 8 : 9
         }
         Repeater {
@@ -862,45 +862,34 @@ Rectangle {
                 width: Math.max(1, Math.round(modelData.endFraction * sectionBar.width) - x - 0.75)
                 x: Math.round(modelData.startFraction * sectionBar.width)
 
-                // The name with the length in beats, the name or a short one:
-                // the first that fits
+                // The name with the length in beats, in the format of rekordbox:
+                // on the left, and cut off where there is no room
                 Text {
-                    readonly property string fullName: ({
-                            "BREAK": "BREAKDOWN"
+                    readonly property string name: ({
+                            "BREAKDOWN": "BREAK",
+                            "BUILDUP": "UP"
                         })[modelData.label.toUpperCase()] ?? modelData.label.toUpperCase()
-                    readonly property string shortName: ({
-                            "INTRO": "IN",
-                            "VERSE": "VS",
-                            "BUILDUP": "UP",
-                            "DROP": "DR",
-                            "BREAKDOWN": "BK",
-                            "CHORUS": "CH",
-                            "BRIDGE": "BR",
-                            "OUTRO": "OU"
-                        })[fullName] ?? fullName.slice(0, 2)
                     // In whole bars
                     readonly property int beats: 4 * Math.round((modelData.endSeconds - modelData.startSeconds) * fileBpmControl.value / 240)
+                    readonly property real room: parent.width - x - 1
 
-                    readonly property real room: parent.width - 1
-                    // Down to 7 pixels for a name, the length only at full size
-                    readonly property real smallest: 7 / sectionMetrics.font.pixelSize
-                    readonly property string fitting: {
-                        const name = modelData.label.toUpperCase();
-                        const width = text => sectionMetrics.advanceWidth(text);
-                        if (beats > 0) {
-                            const withBeats = [fullName + "  " + beats, name + "  " + beats].find(text => width(text) <= room);
-                            if (withBeats) {
-                                return withBeats;
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#ffffff"
+                    font: sectionMetrics.font
+                    text: {
+                        const fits = text => sectionMetrics.advanceWidth(text) <= room;
+                        const whole = (beats > 0 ? [name + " " + beats, name] : [name]).find(fits);
+                        if (whole) {
+                            return whole;
+                        }
+                        for (let length = name.length - 1; length >= 2; --length) {
+                            if (fits(name.slice(0, length) + "\u2026")) {
+                                return name.slice(0, length) + "\u2026";
                             }
                         }
-                        return [fullName, name].find(text => width(text) * smallest <= room) ?? (parent.width >= 11 ? shortName : "");
+                        return [name.slice(0, 2), name.slice(0, 1)].find(fits) ?? "";
                     }
-
-                    anchors.centerIn: parent
-                    color: "#ffffff"
-                    font.bold: true
-                    font.pixelSize: Math.max(7, Math.min(sectionMetrics.font.pixelSize, Math.floor(sectionMetrics.font.pixelSize * room / Math.max(1, sectionMetrics.advanceWidth(fitting)))))
-                    text: fitting
+                    x: root.slim ? 2 : 2.5
                 }
 
                 MouseArea {
