@@ -25,7 +25,8 @@ Rectangle {
     readonly property bool loaded: trackLoadedControl.value > 0
     readonly property bool playing: playControl.value > 0
     readonly property bool leader: syncLeaderControl.value > 0
-    property bool showElapsed: false
+    // [AI-GENERATED] TrackTime::DisplayMode, 0 is ELAPSED. Set by MY SETTINGS. [AI-GENERATED]
+    property bool showElapsed: Mixxx.Config.controlPositionDisplay === 0
     // [AI-GENERATED] The end of the track is near: the overview and the bar below
     // it blink in the last 30 seconds, faster in the last 15 [AI-GENERATED]
     readonly property real remainingSeconds: durationControl.value * (1 - Math.max(0, Math.min(1, positionControl.value)))

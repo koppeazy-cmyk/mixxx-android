@@ -924,6 +924,8 @@ Item {
             spacing: root.compact ? content.gap : Math.round(root.width * 0.014)
 
             Booth.BoothDeckPanel {
+                id: deckPanel1
+
                 deckNumber: 1
                 group: "[Channel1]"
                 height: parent.height
@@ -931,6 +933,8 @@ Item {
                 width: (parent.width - parent.spacing) / 2
             }
             Booth.BoothDeckPanel {
+                id: deckPanel2
+
                 deckNumber: 2
                 group: "[Channel2]"
                 height: parent.height
@@ -1074,6 +1078,12 @@ Item {
                         anchors.fill: parent
                         compact: root.compact
                         loadTarget: root.loadTarget
+
+                        // [AI-GENERATED] MY SETTINGS of a Rekordbox drive [AI-GENERATED]
+                        onTimeModeLoaded: elapsed => {
+                            deckPanel1.showElapsed = elapsed;
+                            deckPanel2.showElapsed = elapsed;
+                        }
                     }
                 }
             }

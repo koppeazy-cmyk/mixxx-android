@@ -1358,9 +1358,9 @@ Category {
                                 Text { Layout.fillWidth: true; text: qsTr("Pitch slider range"); color: Theme.white; font.pixelSize: 13 }
                                 Skin.ComboBox {
                                     id: sliderRangeInput
-                                    readonly property list<int> values: [4, 6, 8, 10, 16, 24, 50, 90]
+                                    readonly property list<int> values: [4, 6, 8, 10, 16, 24, 50, 90, 100]
                                     Layout.preferredWidth: 200
-                                    model: ["4%", qsTr("6% (semitone)"), "8% (Technics)", "10%", "16%", "24%", "50%", "90%"]
+                                    model: ["4%", qsTr("6% (semitone)"), "8% (Technics)", "10%", "16%", "24%", "50%", "90%", "100% (WIDE)"]
                                     onCurrentIndexChanged: decksTab.dirty = true
                                 }
                             }

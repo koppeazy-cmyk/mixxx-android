@@ -6472,4 +6472,75 @@ Do you want to select an input device?</source>
             <translation>Deja pasar el sonido sin alteraciones</translation>
         </message>
     </context>
+    <context>
+        <name>BoothMySettings</name>
+        <message>
+            <source>TIME</source>
+            <translation>TIEMPO</translation>
+        </message>
+        <message>
+            <source>ELAPSED</source>
+            <translation>TRANSCURRIDO</translation>
+        </message>
+        <message>
+            <source>REMAIN</source>
+            <translation>RESTANTE</translation>
+        </message>
+        <message>
+            <source>FADERS</source>
+            <translation>FADERS</translation>
+        </message>
+        <message>
+            <source>SMOOTH</source>
+            <translation>SUAVE</translation>
+        </message>
+        <message>
+            <source>LINEAR</source>
+            <translation>LINEAL</translation>
+        </message>
+        <message>
+            <source>FAST</source>
+            <translation>RÁPIDO</translation>
+        </message>
+        <message>
+            <source>PHONES</source>
+            <translation>AURICULARES</translation>
+        </message>
+        <message>
+            <source>STEREO</source>
+            <translation>ESTÉREO</translation>
+        </message>
+        <message>
+            <source>WAVEFORM</source>
+            <translation>ONDAS</translation>
+        </message>
+        <message>
+            <source>POSITION</source>
+            <translation>POSICIÓN</translation>
+        </message>
+        <message>
+            <source>CENTER</source>
+            <translation>CENTRO</translation>
+        </message>
+        <message>
+            <source>LEFT</source>
+            <translation>IZQUIERDA</translation>
+        </message>
+        <message>
+            <source>LOADED</source>
+            <translation>CARGADO</translation>
+        </message>
+        <message>
+            <source>Pause the decks first</source>
+            <translation>Pausa los decks primero</translation>
+        </message>
+        <message>
+            <source>No Rekordbox settings on this drive</source>
+            <translation>No hay ajustes de Rekordbox en esta memoria</translation>
+        </message>
+        <message>
+            <source>Loads your Rekordbox settings</source>
+            <translation>Carga tus ajustes de Rekordbox</translation>
+        </message>
+    </context>
 </TS>
