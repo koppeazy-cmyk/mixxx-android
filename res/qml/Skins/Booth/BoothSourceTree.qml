@@ -2,6 +2,7 @@ import "../../Library" as LibraryComponent
 import "../../PlayedTracks"
 import Mixxx 1.0 as Mixxx
 import QtQuick
+import "." as Booth
 
 // The library sources of the booth skin: the same sources as the shared
 // library (Library/SourceTree.qml), with fewer columns and rows drawn like
@@ -27,12 +28,17 @@ Mixxx.LibrarySourceTree {
         }
     }
 
+    // The narrowest list with the GENRE and ADDED columns. The selected row
+    // has LOAD 1 and LOAD 2 in their place.
+    readonly property int loadColumnsWidth: 750
+    readonly property bool rowLoads: root.infoTarget?.rowLoads ?? false
+
     // The default columns with the position after the cover
     function playlistColumns() {
         const columns = [];
         for (let i = 0; i < root.defaultColumns.length; ++i) {
             columns.push(root.defaultColumns[i]);
-            if (i === 0) {
+            if (i === 1) {
                 columns.push(root.positionColumn);
             }
         }
@@ -41,43 +47,21 @@ Mixxx.LibrarySourceTree {
 
     defaultColumns: [
         Mixxx.TrackListColumn {
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
-            preferredWidth: 40
-            role: Mixxx.TrackListColumn.Role.Cover
-
-            delegate: RowCell {
-                id: coverCell
-
-                Image {
-                    anchors.fill: parent
-                    anchors.margins: 3
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectCrop
-                    source: cover_art
-                }
-                Binding {
-                    property: "cover"
-                    restoreMode: Binding.RestoreNone
-                    target: root.infoTarget
-                    value: cover_art
-                    when: selected && !!root.infoTarget
-                }
-            }
-        },
-        Mixxx.TrackListColumn {
             autoHideWidth: 700
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
-            label: qsTr("WAVEFORM")
-            preferredWidth: 130
+            label: "PREVIEW"
+            preferredWidth: 126
 
             delegate: RowCell {
                 id: waveformCell
+
+                highlight: false
 
                 LibraryComponent.TrackWaveform {
                     id: rowWaveform
 
                     anchors.fill: parent
-                    anchors.margins: 4
+                    anchors.margins: 2
                     showCues: true
                     waveform: waveform_art ?? ""
                 }
@@ -133,9 +117,35 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Album
+            preferredWidth: 44
+            role: Mixxx.TrackListColumn.Role.Cover
+
+            delegate: RowCell {
+                id: coverCell
+
+                highlight: false
+
+                Image {
+                    anchors.fill: parent
+                    anchors.bottomMargin: 1
+                    asynchronous: true
+                    fillMode: Image.PreserveAspectCrop
+                    source: cover_art
+                }
+                Binding {
+                    property: "cover"
+                    restoreMode: Binding.RestoreNone
+                    target: root.infoTarget
+                    value: cover_art
+                    when: selected && !!root.infoTarget
+                }
+            }
+        },
+        Mixxx.TrackListColumn {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Title
             fillSpan: 3
-            label: qsTr("TRACK")
+            label: "TRACK"
             role: Mixxx.TrackListColumn.Role.Title
 
             delegate: TextCell {
@@ -152,7 +162,8 @@ Mixxx.LibrarySourceTree {
                 }
 
                 infoKey: "title"
-                leftSpace: titleCell.tagged ? 28 : (titleCell.trackColor.length > 0 ? 14 : 10)
+                leftSpace: 34
+                pixelSize: 17
 
                 Rectangle {
                     anchors.bottom: parent.bottom
@@ -172,9 +183,19 @@ Mixxx.LibrarySourceTree {
                     when: selected && !!root.infoTarget
                 }
 
+                Booth.BoothIcon {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: titleCell.iconColor
+                    height: 21
+                    name: "note"
+                    visible: !titleCell.tagged
+                    width: 21
+                }
                 Text {
                     anchors.left: parent.left
-                    anchors.leftMargin: 8
+                    anchors.leftMargin: 11
                     anchors.verticalCenter: parent.verticalCenter
                     color: "#d4e157"
                     font.bold: true
@@ -188,23 +209,24 @@ Mixxx.LibrarySourceTree {
             autoHideWidth: 560
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Artist
             fillSpan: 2
-            label: qsTr("ARTIST")
+            label: "ARTIST"
             role: Mixxx.TrackListColumn.Role.Artist
 
             delegate: TextCell {
-                dim: true
-                infoKey: "artist"
-            }
-        },
-        Mixxx.TrackListColumn {
-            autoHideWidth: 700
-            columnIdx: Mixxx.TrackListColumn.SQLColumns.Genre
-            label: qsTr("GENRE")
-            preferredWidth: 120
+                id: artistCell
 
-            delegate: TextCell {
-                dim: true
-                infoKey: "genre"
+                infoKey: "artist"
+                leftSpace: 32
+
+                Booth.BoothIcon {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: artistCell.textColor
+                    height: 18
+                    name: "artist"
+                    width: 18
+                }
             }
         },
         Mixxx.TrackListColumn {
@@ -230,13 +252,27 @@ Mixxx.LibrarySourceTree {
             }
         },
         Mixxx.TrackListColumn {
-            autoHideWidth: 760
+            autoHideWidth: root.loadColumnsWidth
+            columnIdx: Mixxx.TrackListColumn.SQLColumns.Genre
+            label: "GENRE"
+            preferredWidth: 120
+
+            delegate: TextCell {
+                deck: 1
+                dim: true
+                infoKey: "genre"
+                leftSpace: 15
+            }
+        },
+        Mixxx.TrackListColumn {
+            autoHideWidth: root.loadColumnsWidth
             columnIdx: Mixxx.TrackListColumn.SQLColumns.DateAdded
-            label: qsTr("ADDED")
-            preferredWidth: 110
+            label: "DATE ADDED"
+            preferredWidth: 118
 
             delegate: TextCell {
                 alignRight: true
+                deck: 2
                 dim: true
                 infoKey: "added"
                 // [AI-GENERATED] Beside the scroll bar, not under it [AI-GENERATED]
@@ -283,9 +319,9 @@ Mixxx.LibrarySourceTree {
     readonly property color loadedColor: "#6a9e1f"
     readonly property color playedColor: "#20d420"
 
-    // A cell of a track row: dark rows, the selected one lit in grey. Tap
-    // selects and offers the decks, double tap loads (see BoothBrowse.loadRow), long press opens
-    // the track menu.
+    // A cell of a track row: dark rows, the selected one lit in blue. Tap
+    // selects, double tap loads (see BoothBrowse.loadSelected), long press
+    // opens the track menu.
     component RowCell: Rectangle {
         id: rowCell
 
@@ -294,8 +330,10 @@ Mixxx.LibrarySourceTree {
         readonly property bool loaded: PlayedTracks.isLoaded(file_url)
         readonly property bool played: PlayedTracks.wasPlayed(file_url)
 
-        // [AI-GENERATED] Grey, so that both greens are clear on the selected row [AI-GENERATED]
-        readonly property color rowColor: selected ? "#34373c" : (row % 2 === 0 ? "#0c0d0f" : "#16181b")
+        // [AI-GENERATED] Not lit for the waveform and the cover [AI-GENERATED]
+        property bool highlight: true
+        readonly property bool lit: selected && rowCell.highlight
+        readonly property color rowColor: rowCell.lit ? "#0a80e2" : (row % 2 === 0 ? "#000000" : "#303031")
 
         function doubleTapped() {
             // [AI-GENERATED] Not the menu of a single tap [AI-GENERATED]
@@ -337,6 +375,7 @@ Mixxx.LibrarySourceTree {
             anchors.right: parent.right
             color: "#000000"
             height: 1
+            visible: !rowCell.lit
         }
     }
     component TextCell: RowCell {
@@ -345,8 +384,16 @@ Mixxx.LibrarySourceTree {
         property bool alignCenter: false
         property bool alignRight: false
         property bool dim: false
-        readonly property color plainColor: textCell.loaded ? root.loadedColor : (textCell.played ? root.playedColor : (selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")))
-        property color textColor: textCell.plainColor
+        readonly property color plainColor: textCell.loaded ? root.loadedColor : (textCell.played ? root.playedColor : (textCell.dim ? "#c4c6ca" : "#ffffff"))
+        // [AI-GENERATED] The greens are hard to read on blue: there only the
+        // icon tells that the track is on a deck or was played [AI-GENERATED]
+        property color textColor: selected ? "#ffffff" : textCell.plainColor
+        readonly property color iconColor: selected && (textCell.loaded || textCell.played) ? "#7dff5a" : textCell.textColor
+        // [AI-GENERATED] The deck whose LOAD takes the place of the text in
+        // the selected row, 0 for none [AI-GENERATED]
+        property int deck: 0
+        readonly property bool loads: textCell.deck > 0 && selected && root.rowLoads
+        property int pixelSize: 16
         // The info panel field this column fills, if any
         property string infoKey: ""
         property int leftSpace: 10
@@ -358,11 +405,42 @@ Mixxx.LibrarySourceTree {
             anchors.rightMargin: textCell.rightSpace
             color: textCell.textColor
             elide: Text.ElideRight
-            font.pixelSize: 15
+            font.pixelSize: textCell.pixelSize
             horizontalAlignment: textCell.alignCenter ? Text.AlignHCenter : (textCell.alignRight ? Text.AlignRight : Text.AlignLeft)
             text: display ?? ""
             verticalAlignment: Text.AlignVCenter
+            visible: !textCell.loads
         }
+        // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+        Loader {
+            active: textCell.loads
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 6
+            // Side by side, and the second one beside the scroll bar
+            anchors.right: parent.right
+            anchors.rightMargin: textCell.deck === 1 ? 3 : 19
+            anchors.top: parent.top
+            anchors.topMargin: 6
+            width: 94
+
+            sourceComponent: Rectangle {
+                color: loadMouse.pressed ? "#9ea2a8" : "#e3e4e6"
+
+                Text {
+                    anchors.centerIn: parent
+                    color: "#111111"
+                    font.pixelSize: 15
+                    text: "LOAD " + textCell.deck
+                }
+                MouseArea {
+                    id: loadMouse
+
+                    anchors.fill: parent
+                    onClicked: tableView.loadSelectedTrack(`[Channel${textCell.deck}]`, false)
+                }
+            }
+        }
+        // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
         Binding {
             property: textCell.infoKey
             restoreMode: Binding.RestoreNone
@@ -384,6 +462,6 @@ Mixxx.LibrarySourceTree {
         infoKey: "key"
         leftSpace: 0
         rightSpace: 0
-        textColor: keyCell.match ? "#000000" : keyCell.plainColor
+        textColor: keyCell.match ? "#000000" : (selected ? "#ffffff" : keyCell.plainColor)
     }
 }
