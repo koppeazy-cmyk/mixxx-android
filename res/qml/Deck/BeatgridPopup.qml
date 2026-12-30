@@ -197,7 +197,8 @@ Popup {
                 onClicked: bpmLockProxy.value = 1
             }
             // Analyzes the track again, e.g. to get the grid lined up with
-            // the kicks by the current analyzer; only while the deck is stopped
+            // the kicks by the current analyzer; only while the deck is stopped.
+            // The cues made by the analysis are made again, too.
             Skin.Button {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 40

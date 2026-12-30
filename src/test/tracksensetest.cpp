@@ -8,11 +8,16 @@
 #include <cstdint>
 #include <vector>
 
+#include "analyzer/analyzertrack.h"
+#include "analyzer/analyzertracksense.h"
 #include "analyzer/tracksensecoordinator.h"
 #include "analyzer/tracksensedsp.h"
 #include "analyzer/tracksensestore.h"
+#include "test/mixxxtest.h"
 #include "track/beats.h"
+#include "track/cue.h"
 #include "track/downbeat.h"
+#include "track/track.h"
 
 namespace {
 
@@ -267,6 +272,71 @@ TEST(TrackSenseTest, StartsDropsWhereTheLevelComesBack) {
     ASSERT_EQ(2u, dropBeats.size());
     EXPECT_NEAR(32, dropBeats[0], 0.1);
     EXPECT_NEAR(132, dropBeats[1], 0.1);
+}
+
+class AnalyzerTrackSenseTest : public MixxxTest {
+};
+
+TEST_F(AnalyzerTrackSenseTest, ReanalyzingReplacesOnlyTheCuesOfTheAnalysis) {
+    QTemporaryDir tempDir;
+    ASSERT_TRUE(tempDir.isValid());
+    TrackSenseStore::setStorageRoot(tempDir.path());
+
+    constexpr double kSampleRate = 44100.0;
+    constexpr double kBpm = 128.0;
+    const mixxx::audio::SampleRate sampleRate(static_cast<int>(kSampleRate));
+    const std::vector<float> pcm = synthesizeStructuredTrack(kSampleRate, kBpm);
+    const auto pBeats = mixxx::Beats::fromConstTempo(
+            sampleRate, mixxx::audio::kStartFramePos, mixxx::Bpm(kBpm));
+    const auto pTrack = Track::newTemporary(QDir(tempDir.path()), QStringLiteral("track.flac"));
+    pTrack->setAudioProperties(mixxx::audio::ChannelCount(2),
+            sampleRate,
+            mixxx::audio::Bitrate(),
+            mixxx::Duration::fromSeconds(120));
+    const auto analyze = [&]() {
+        mixxx::AnalyzerTrackSense analyzer(config());
+        pTrack->trySetBeats(mixxx::BeatsPointer());
+        ASSERT_TRUE(analyzer.initialize(AnalyzerTrack(pTrack),
+                sampleRate,
+                mixxx::audio::ChannelCount(2),
+                static_cast<SINT>(pcm.size() / 2)));
+        analyzer.processSamples(pcm.data(), static_cast<SINT>(pcm.size()));
+        pTrack->trySetBeats(pBeats);
+        analyzer.storeResults(pTrack);
+        analyzer.cleanup();
+    };
+    const auto findCue = [&pTrack](const QString& label) {
+        const auto cues = pTrack->getCuePoints();
+        const auto it = std::find_if(cues.begin(), cues.end(), [&label](const auto& pCue) {
+            return pCue->getType() == mixxx::CueType::HotCue && pCue->getLabel() == label;
+        });
+        return it == cues.end() ? CuePointer() : *it;
+    };
+    const auto addCue = [&pTrack](int hotCue, double seconds, const QString& label) {
+        pTrack->createAndAddCue(mixxx::CueType::HotCue,
+                      hotCue,
+                      mixxx::audio::FramePos(seconds * 44100.0),
+                      mixxx::audio::kInvalidFramePos)
+                ->setLabel(label);
+    };
+
+    // The first analysis leaves the cues that came with the track alone
+    addCue(0, 7.3, QStringLiteral("Drop"));
+    addCue(1, 9.1, QStringLiteral("Mine"));
+    analyze();
+    EXPECT_EQ(nullptr, findCue(QStringLiteral("Intro")));
+    ASSERT_NE(nullptr, findCue(QStringLiteral("Drop")));
+    EXPECT_NEAR(7.3 * kSampleRate, findCue(QStringLiteral("Drop"))->getPosition().value(), 1.0);
+
+    // RE-ANALYZE replaces the ones named like a section, not the others
+    analyze();
+    EXPECT_NE(nullptr, findCue(QStringLiteral("Intro")));
+    if (const CuePointer pDrop = findCue(QStringLiteral("Drop"))) {
+        EXPECT_GT(std::abs(pDrop->getPosition().value() - 7.3 * kSampleRate), kSampleRate);
+    }
+    ASSERT_NE(nullptr, findCue(QStringLiteral("Mine")));
+    EXPECT_NEAR(9.1 * kSampleRate, findCue(QStringLiteral("Mine"))->getPosition().value(), 1.0);
+    EXPECT_EQ(1, findCue(QStringLiteral("Mine"))->getHotCue());
 }
 
 TEST(TrackSenseTest, PersistsAndReloadsViaTrackSenseStore) {

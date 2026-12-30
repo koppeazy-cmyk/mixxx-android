@@ -49,10 +49,11 @@ bool AnalyzerTrackSense::initialize(const AnalyzerTrack& track,
     }
     m_pPreviousBeats = pTrack->getBeats();
     // Without a grid (a new track, or RE-ANALYZE), also to align the new one
-    if (m_pPreviousBeats &&
-            analyzer::TrackSenseStore::hasAnalysis(pTrack->getLocation())) {
+    const bool hasAnalysis = analyzer::TrackSenseStore::hasAnalysis(pTrack->getLocation());
+    if (m_pPreviousBeats && hasAnalysis) {
         return false;
     }
+    m_replaceAiCues = !m_pPreviousBeats && hasAnalysis;
 
     m_dsp.initialize(
             static_cast<double>(sampleRate.value()),
@@ -97,7 +98,7 @@ void AnalyzerTrackSense::storeResults(TrackPointer pTrack) {
     analyzer::TrackSenseStore::save(pTrack->getLocation(), result);
     const bool enableMagicCues =
             m_pConfig && m_pConfig->getValue(kTrackSenseMagicCuesKey, true);
-    applyStructureToTrack(pTrack, result, enableMagicCues, false);
+    applyStructureToTrack(pTrack, result, enableMagicCues, m_replaceAiCues);
 }
 
 // static
@@ -267,6 +268,7 @@ void AnalyzerTrackSense::applyStructureToTrack(
 
 void AnalyzerTrackSense::cleanup() {
     m_active = false;
+    m_replaceAiCues = false;
     m_pPreviousBeats.reset();
 }
 

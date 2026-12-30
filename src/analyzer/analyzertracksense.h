@@ -37,6 +37,9 @@ class AnalyzerTrackSense : public Analyzer {
     // The grid before this analysis: one that was there, possibly corrected
     // by the user, is not changed
     BeatsPointer m_pPreviousBeats;
+    // RE-ANALYZE: the cues of the previous analysis are replaced. Not on the
+    // first analysis, where cues with such names were imported.
+    bool m_replaceAiCues{false};
 };
 
 } // namespace mixxx
