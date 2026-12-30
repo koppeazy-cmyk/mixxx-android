@@ -16,6 +16,7 @@ Image {
             "tracks": `<g transform='translate(1 15) scale(.8)'>${root.note}</g><g transform='translate(13 4) scale(.8)'>${root.note}</g><g transform='translate(25 13) scale(.8)'>${root.note}</g>`,
             "artist": "<ellipse cx='20' cy='12' rx='9' ry='10'/><path d='M4 36Q5 24 15 23M25 23Q35 24 36 36H4'/>",
             "playlist": `<path d='M7 2H26L33 9V38H7Z'/><g transform='translate(13 11) scale(.95)'>${root.note}</g>`,
+            "automatic": "<path d='M7 2H26L33 9V38H7Z'/><path d='M22 11L13 22H20L18 31L27 19H20Z'/>",
             "crates": "<path d='M4 13H36V35H4ZM8 7H32M12 2H28M15 21H25'/>",
             "history": "<path d='M7.500 27.500A16 16 0 1 0 7 13M21 11V21L28 26M5 4L6.500 14L16 12'/>",
             "computer": "<path d='M3 6H14L18 11H37V35H3Z'/>",

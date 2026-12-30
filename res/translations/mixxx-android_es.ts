@@ -673,6 +673,10 @@ Usa el modo avanzado para verla</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>NEW AUTOMATIC LIST</source>
+            <translation>NUEVA LISTA AUTOMÁTICA</translation>
+        </message>
+        <message>
             <source>No stars</source>
             <translation>Sin estrellas</translation>
         </message>
@@ -6620,6 +6624,41 @@ Do you want to select an input device?</source>
         <message>
             <source>System default</source>
             <translation>Idioma de la tableta</translation>
+        </message>
+    </context>
+    <context>
+        <name>BoothListRules</name>
+        <message>
+            <source>last %1 days</source>
+            <translation>últimos %1 días</translation>
+        </message>
+        <message>
+            <source>%1 days</source>
+            <translation>%1 días</translation>
+        </message>
+        <message>
+            <source>ALL</source>
+            <translation>TODOS</translation>
+        </message>
+        <message>
+            <source>Name of the list</source>
+            <translation>Nombre de la lista</translation>
+        </message>
+        <message>
+            <source>DELETE?</source>
+            <translation>¿BORRAR?</translation>
+        </message>
+        <message>
+            <source>No track has a genre</source>
+            <translation>Ninguna pista tiene género</translation>
+        </message>
+        <message>
+            <source>FROM</source>
+            <translation>DE</translation>
+        </message>
+        <message>
+            <source>TO</source>
+            <translation>A</translation>
         </message>
     </context>
 </TS>

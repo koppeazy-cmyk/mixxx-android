@@ -44,9 +44,9 @@ Item {
     property bool utilityOpen: false
     // The key of this screen
     readonly property string screen: root.utilityOpen ? "utility" : root.sourceOpen ? "source" : (root.tagListOpen ? "tags" : (root.searchOpen ? "search" : (root.playlistsOpen ? "playlist" : "browse")))
-    readonly property bool listShown: trackList.visible && !root.streaming && !root.sourceOpen && !root.utilityOpen
+    readonly property bool listShown: !listRules.visible && trackList.visible && !root.streaming && !root.sourceOpen && !root.utilityOpen
     readonly property bool canTag: root.listShown && trackList.hasSelectedTrack
-    readonly property bool canGoBack: root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0 || (root.showTracks ? root.levelIndex !== null : (root.levelHasAll || root.levelPath !== null && root.panelKeys && root.levelPath.length > 1))
+    readonly property bool canGoBack: listRules.visible || root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0 || (root.showTracks ? root.levelIndex !== null : (root.levelHasAll || root.levelPath !== null && root.panelKeys && root.levelPath.length > 1))
     readonly property bool selectedTagged: trackList.selectedTagged
     readonly property alias filter: trackFilter
     readonly property bool samplerTarget: root.loadTarget.startsWith("[Sampler")
@@ -108,6 +108,7 @@ Item {
     // levelIndex, or the invisible root of the sources
     readonly property var listRoot: root.levelIndex ?? root.sidebar?.index(-1, -1)
     // Entries below a top level source can show their own tracks too
+    readonly property real levelRowHeight: root.compact ? 40 : 44
     readonly property bool levelHasAll: root.levelPath !== null && root.levelPath.length > 1
     // The HISTORY folder, while it has a button of its own, or -1
     readonly property int hiddenRow: root.driveCategories.includes("HISTORY") && root.levelIndex !== null && root.levelPath !== null && root.pathIsDrive(root.levelPath) ? root.historyRow(root.levelPath) : -1
@@ -308,6 +309,78 @@ Item {
         return `${root.valueCategory.toLowerCase()}:${plain === value ? "=" : ""}"${plain}"`;
     }
 
+    // ---- Automatic lists ----
+    // Lists of all tracks that match some rules, see BoothListRules.qml. They
+    // are searches that are kept: always up to date, and the same ones for the
+    // tablet and for every drive.
+    property var automaticLists: []
+    // The one whose tracks are shown
+    property var automaticList: null
+    // With the playlists of the tablet or of a drive
+    readonly property bool listsAutomatic: root.levelPath !== null && (root.pathIsDrive(root.levelPath) || (root.levelPath.length === 1 && root.sectionIcon(root.levelPath) === "playlist"))
+    // The rows above the ones of the level have the cursors below 0: all
+    // tracks, then the automatic lists
+    readonly property int automaticRows: root.listsAutomatic ? root.automaticLists.length : 0
+    readonly property int firstCursor: -root.automaticRows - (root.levelHasAll ? 1 : 0)
+
+    function readAutomaticLists() {
+        try {
+            const lists = JSON.parse(Mixxx.MobileLibrary.automaticLists() || "[]");
+            root.automaticLists = lists.filter(list => list.name && Array.isArray(list.genres) && Array.isArray(list.colors));
+        } catch (error) {
+            console.warn("The automatic lists can't be read:", error);
+        }
+    }
+    function writeAutomaticLists(lists) {
+        root.automaticLists = lists.sort((a, b) => a.name.localeCompare(b.name));
+        Mixxx.MobileLibrary.saveAutomaticLists(JSON.stringify(root.automaticLists));
+    }
+    // The searches for its tracks, any of them will do
+    function automaticTerms(list) {
+        const genres = list.genres.reduce((terms, genre) => terms.concat(root.infoTerms("genre", genre)), []);
+        const colors = list.colors.map(color => "color:" + color.slice(1));
+        // Like the tempo is shown, without decimals
+        const tempo = list.bpmMin > 0 ? [`bpm:${list.bpmMin - 0.5}-${list.bpmMax + 0.49}`] : [];
+        const added = [];
+        if (list.days > 0) {
+            const day = new Date();
+            day.setDate(day.getDate() - list.days);
+            added.push("added:>=" + Qt.formatDate(day, "yyyy-MM-dd"));
+        }
+        return root.eachOf([genres, colors, tempo, added]);
+    }
+    // Every combination of one of each list, an empty one is left out
+    function eachOf(lists) {
+        return lists.filter(list => list.length > 0).reduce((terms, list) => terms.reduce((all, term) => all.concat(list.map(other => (term + " " + other).trim())), []), [""]);
+    }
+    function openAutomatic(list) {
+        const path = root.levelPath;
+        // All tracks of the drive or of the tablet
+        root.closeValues();
+        root.activate(root.pathIsDrive(path) ? path : [Math.max(0, root.sectionRow("tracks"))]);
+        root.activeSection = path[0];
+        root.activeLabel = list.name;
+        root.automaticList = list;
+        root.applySearch();
+        root.refreshLevel();
+        root.showTracks = true;
+        root.cursor = root.automaticLists.findIndex(other => other.id === list.id) - root.automaticLists.length;
+    }
+    function editAutomatic(list) {
+        // The values of the drive; the ones of the tablet for Engine DJ too
+        const isRekordbox = root.levelPath !== null && root.pathIsDrive(root.levelPath) && root.sectionIcon(root.levelPath) === "rekordbox";
+        const device = isRekordbox ? root.sidebar.data(root.indexOf(root.levelPath), Qt.DisplayRole) : "";
+        const colors = Mixxx.MobileLibrary.driveValues(device, "COLOR").map(entry => ({
+                    "value": root.colorCode(entry.value),
+                    "count": entry.count
+                }));
+        const known = ["#f870f8", "#f81818", "#f8a030", "#f8e331", "#1ee000", "#16c0f8", "#0150f8", "#9808f8"];
+        listRules.edit(list, Mixxx.MobileLibrary.driveValues(device, "GENRE"), known.map(color => colors.find(entry => entry.value === color) ?? {
+                "value": color,
+                "count": 0
+            }).concat(colors.filter(entry => !known.includes(entry.value))));
+    }
+
     // ---- SOURCE ----
     // The places with tracks, see BoothSource.qml, and the selected one. A
     // drive is known by its folder, its row changes with the other ones.
@@ -474,6 +547,7 @@ Item {
     }
     // The keys of a player
     function show(screen) {
+        listRules.close();
         root.utilityOpen = screen === "utility";
         if (root.utilityOpen) {
             return;
@@ -531,7 +605,7 @@ Item {
     }
     // BACK held: the first level of the list
     function backToTop() {
-        if (root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0) {
+        if (listRules.visible || root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0) {
             root.back();
             return;
         }
@@ -541,7 +615,7 @@ Item {
         root.levelPath = root.levelPath.slice(0, root.pathIsDrive(root.levelPath.slice(0, 2)) ? 2 : 1);
         root.refreshLevel();
         root.showTracks = root.levelIndex === null;
-        root.cursor = root.levelHasAll ? -1 : 0;
+        root.cursor = root.firstCursor;
     }
     function openMenu() {
         if (root.listShown) {
@@ -793,6 +867,10 @@ Item {
         if (root.infoField.length > 0) {
             root.searchInfo("", "");
         }
+        if (root.automaticList !== null) {
+            root.automaticList = null;
+            root.applySearch();
+        }
         // May rebuild the entries below it: no index is used after this
         root.sidebar.activate(index);
     }
@@ -816,7 +894,7 @@ Item {
             root.levelPath = path;
             root.refreshLevel();
             root.showTracks = false;
-            root.cursor = root.levelHasAll ? -1 : 0;
+            root.cursor = root.firstCursor;
             return false;
         }
         root.showTracks = true;
@@ -831,6 +909,10 @@ Item {
         root.showTracks = true;
     }
     function back() {
+        if (listRules.visible) {
+            listRules.close();
+            return;
+        }
         if (root.panelKeys) {
             if (root.utilityOpen) {
                 if (!utility.back()) {
@@ -893,9 +975,13 @@ Item {
             root.cursor = Math.max(0, Math.min(root.driveValues.length - 1, root.cursor + offset));
             valueList.positionViewAtIndex(root.cursor, ListView.Contain);
         } else if (root.showLevel) {
-            root.cursor = Math.max(root.levelHasAll ? -1 : 0, Math.min(levelEntries.count - 1 - (root.hiddenRow >= 0 ? 1 : 0), root.cursor + offset));
+            root.cursor = Math.max(root.firstCursor, Math.min(levelEntries.count - 1 - (root.hiddenRow >= 0 ? 1 : 0), root.cursor + offset));
             if (root.cursor >= 0) {
                 levelList.positionViewAtIndex(root.cursor, ListView.Contain);
+            } else {
+                // The row of the header into view
+                const top = levelList.originY + (root.cursor - root.firstCursor) * root.levelRowHeight;
+                levelList.contentY = Math.max(top + root.levelRowHeight - levelList.height, Math.min(top, levelList.contentY));
             }
         } else {
             root.showTracks = true;
@@ -913,6 +999,11 @@ Item {
         }
         if (root.showLevel) {
             if (root.cursor < 0) {
+                const list = root.automaticLists[root.cursor + root.automaticRows];
+                if (root.automaticRows > 0 && list) {
+                    root.openAutomatic(list);
+                    return true;
+                }
                 root.openAllTracks();
                 return true;
             }
@@ -1031,13 +1122,15 @@ Item {
     // The text of the user together with the line of the info panel
     function searchText() {
         const info = root.infoField.length > 0 && trackFilter.searchable ? root.infoTerms(root.infoField, root.infoValue) : [];
-        if (info.length === 0 && root.valueSearch.length === 0) {
+        if (info.length === 0 && root.valueSearch.length === 0 && root.automaticList === null) {
             return searchField.text;
         }
-        // Together with the value of the menu of the drive
-        const terms = (info.length > 0 ? info : [""]).map(term => (root.valueSearch + " " + term).trim());
+        // Together with the value of the menu of the drive and the rules of
+        // the automatic list
         const parts = searchField.text.split("|").map(part => part.trim()).filter(part => part.length > 0);
-        return (parts.length > 0 ? parts : [""]).map(part => terms.map(term => (part + " " + term).trim()).join(" | ")).join(" | ");
+        const value = root.valueSearch.length > 0 ? [root.valueSearch] : [];
+        const rules = root.automaticList !== null ? root.automaticTerms(root.automaticList) : [];
+        return root.eachOf([parts, value, rules, info]).join(" | ");
     }
     // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 
@@ -1061,7 +1154,7 @@ Item {
     LibraryComponent.Control {
         id: libraryControl
 
-        enabled: root.visible && root.acceptsController
+        enabled: root.visible && root.acceptsController && !listRules.visible
 
         onActivateSidebarItem: {
             if (root.utilityOpen) {
@@ -1131,7 +1224,7 @@ Item {
             root.key = "";
             root.added = "";
             root.trackColor = "";
-            if (root.searched || searchField.text.length > 0 || root.driveValue.length > 0 || trackFilter.active) {
+            if (root.searched || searchField.text.length > 0 || root.driveValue.length > 0 || root.automaticList !== null || trackFilter.active) {
                 root.applySearch();
             }
             Qt.callLater(root.refreshSources); // [AI-GENERATED]
@@ -1140,7 +1233,10 @@ Item {
         target: root.sidebar
     }
 
-    Component.onCompleted: root.activate([0])
+    Component.onCompleted: {
+        root.readAutomaticLists(); // [AI-GENERATED]
+        root.activate([0]);
+    }
 
     // While the sources change no index of them may be used: the list is
     // emptied first and looked up again afterwards
@@ -1281,6 +1377,9 @@ Item {
                     }
                     if (root.hasDriveMenu && root.driveCategory === "TRACK" && !root.tagListOpen && !root.searchOpen) {
                         return "[ TRACK ]";
+                    }
+                    if (root.automaticList !== null && !root.showLevel) {
+                        return "PLAYLIST › " + root.activeLabel;
                     }
                     if (root.showLevel) {
                         const names = [];
@@ -1675,36 +1774,144 @@ Item {
                 }
 
                 // The tracks of the entry itself, e.g. all of a drive
-                header: Rectangle {
-                    color: root.cursor === -1 ? "#0a80e2" : (allMouse.pressed ? "#4a4c50" : "#303031")
-                    height: root.levelHasAll ? (root.compact ? 40 : 44) : 0
-                    visible: root.levelHasAll
+                header: Column {
+                    // From its start again once it has other rows
+                    onHeightChanged: Qt.callLater(levelList.positionViewAtBeginning)
+
                     width: ListView.view.width
 
-                    Booth.BoothIcon {
-                        id: allIcon
+                    Rectangle {
+                        color: root.cursor === root.firstCursor ? "#0a80e2" : (allMouse.pressed ? "#4a4c50" : "#303031")
+                        height: root.levelRowHeight
+                        visible: root.levelHasAll
+                        width: parent.width
 
-                        anchors.left: parent.left
-                        anchors.leftMargin: 10
-                        anchors.verticalCenter: parent.verticalCenter
-                        height: 22
-                        name: "tracks"
-                        width: 22
-                    }
-                    Text {
-                        anchors.left: allIcon.right
-                        anchors.leftMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: "#ffffff"
-                        font.pixelSize: root.compact ? 15 : 17
-                        text: qsTr("ALL TRACKS")
-                    }
-                    MouseArea {
-                        id: allMouse
+                        Booth.BoothIcon {
+                            id: allIcon
 
-                        anchors.fill: parent
-                        onClicked: root.openAllTracks()
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 22
+                            name: "tracks"
+                            width: 22
+                        }
+                        Text {
+                            anchors.left: allIcon.right
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#ffffff"
+                            font.pixelSize: root.compact ? 15 : 17
+                            text: qsTr("ALL TRACKS")
+                        }
+                        MouseArea {
+                            id: allMouse
+
+                            anchors.fill: parent
+                            onClicked: root.openAllTracks()
+                        }
                     }
+                    // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+                    // The lists that fill themselves
+                    Repeater {
+                        model: root.listsAutomatic ? root.automaticLists : []
+
+                        Rectangle {
+                            id: automatic
+
+                            required property int index
+                            required property var modelData
+                            readonly property bool atCursor: root.cursor === automatic.index - root.automaticRows
+                            readonly property string rules: listRules.summary(automatic.modelData)
+
+                            color: automatic.atCursor ? "#0a80e2" : (automaticMouse.pressed ? "#4a4c50" : (index % 2 === 0 ? "#000000" : "#303031"))
+                            height: root.levelRowHeight
+                            width: parent.width
+
+                            Booth.BoothIcon {
+                                id: automaticIcon
+
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: 22
+                                name: "automatic"
+                                width: 22
+                            }
+                            Text {
+                                id: automaticName
+
+                                anchors.left: automaticIcon.right
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: "#ffffff"
+                                elide: Text.ElideRight
+                                font.pixelSize: root.compact ? 15 : 17
+                                text: automatic.modelData.name
+                                width: Math.min(implicitWidth, automatic.width - 60 - automaticEdit.width)
+                            }
+                            // Unless it is its name
+                            Text {
+                                anchors.left: automaticName.right
+                                anchors.leftMargin: 16
+                                anchors.right: automaticEdit.left
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: automatic.atCursor ? "#ffffff" : "#8a8d93"
+                                elide: Text.ElideRight
+                                font.pixelSize: root.compact ? 12 : 14
+                                horizontalAlignment: Text.AlignRight
+                                text: automatic.rules
+                                visible: automatic.rules !== automatic.modelData.name
+                            }
+                            MouseArea {
+                                id: automaticMouse
+
+                                anchors.fill: parent
+                                onClicked: root.openAutomatic(automatic.modelData)
+                            }
+                            HeaderButton {
+                                id: automaticEdit
+
+                                anchors.right: parent.right
+                                border.color: "#6a6d72"
+                                border.width: 1
+                                label: "EDIT"
+
+                                onClicked: root.editAutomatic(automatic.modelData)
+                            }
+                        }
+                    }
+                    Rectangle {
+                        color: newAutomaticMouse.pressed ? "#4a4c50" : "#1d1e20"
+                        height: root.levelRowHeight
+                        visible: root.listsAutomatic
+                        width: parent.width
+
+                        Text {
+                            anchors.horizontalCenter: parent.left
+                            anchors.horizontalCenterOffset: 21
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#ffffff"
+                            font.pixelSize: 24
+                            text: "+"
+                        }
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 44
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#d8dadd"
+                            font.pixelSize: root.compact ? 15 : 17
+                            text: qsTr("NEW AUTOMATIC LIST")
+                        }
+                        MouseArea {
+                            id: newAutomaticMouse
+
+                            anchors.fill: parent
+                            onClicked: root.editAutomatic(null)
+                        }
+                    }
+                    // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
                 }
                 model: DelegateModel {
                     id: levelEntries
@@ -2121,6 +2328,31 @@ Item {
 
         listedUrls: () => trackList.model?.getUrls() ?? []
     }
+    Booth.BoothListRules {
+        id: listRules
+
+        anchors.fill: parent
+        colorName: color => root.colorName(color)
+        compact: root.compact
+        z: 1
+
+        onRemoved: listId => {
+            root.writeAutomaticLists(root.automaticLists.filter(list => list.id !== listId));
+            if (root.automaticList !== null && root.showTracks) {
+                root.back();
+            }
+            root.cursor = root.firstCursor;
+        }
+        onSaved: list => {
+            const wasOpen = root.automaticList !== null && root.showTracks;
+            root.writeAutomaticLists(root.automaticLists.filter(other => other.id !== list.id).concat([list]));
+            if (wasOpen) {
+                root.openAutomatic(list);
+            } else {
+                root.cursor = root.automaticLists.findIndex(other => other.id === list.id) - root.automaticLists.length;
+            }
+        }
+    }
     Booth.BoothUtility {
         id: utility
 
@@ -2218,7 +2450,9 @@ Item {
                 "column": Mixxx.TrackListColumn.SQLColumns.DateAdded
             }
         ]
-        readonly property real rowHeight: Math.min(54, (root.height - header.height - 40) / (choices.length + (listMenu.forTags ? 3 : 1)))
+        readonly property real rowHeight: Math.min(54, (root.height - header.height - 40) / (choices.length + (listMenu.forTags ? 3 : (listMenu.forAutomatic ? 2 : 1))))
+        // The rules of the automatic list too
+        readonly property bool forAutomatic: root.automaticList !== null && root.showTracks
         // TAGLIST MENU above the ways to sort
         readonly property bool forTags: root.panelKeys && root.tagListOpen
         property bool askingClear: false
@@ -2269,6 +2503,15 @@ Item {
                 onClicked: {
                     root.createTagPlaylist();
                     listMenu.close();
+                }
+            }
+            ListMenuRow {
+                label: "EDIT LIST"
+                visible: listMenu.forAutomatic
+
+                onClicked: {
+                    listMenu.close();
+                    root.editAutomatic(root.automaticList);
                 }
             }
             Text {

@@ -98,6 +98,9 @@ void createTables(const QSqlDatabase& database) {
             "    key_id INTEGER,"
             "    rating INTEGER,"
             "    device TEXT,"
+            // [AI-GENERATED] Stays empty: the search for the date, e.g.
+            // "added:2026-12-01", reads this column [AI-GENERATED]
+            "    datetime_added TEXT,"
             "    color INTEGER"
             ")")
                             .arg(kLibraryTable));

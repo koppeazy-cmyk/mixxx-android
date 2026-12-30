@@ -67,6 +67,9 @@ namespace {
 // [AI-GENERATED] The name of the playlist of the tag list [AI-GENERATED]
 const QString kTagListName = QStringLiteral("TAG LIST");
 
+/// [AI-GENERATED] The automatic lists of the booth skin [AI-GENERATED]
+const ConfigKey kAutomaticListsKey(
+        QStringLiteral("[Library]"), QStringLiteral("automatic_lists"));
 const ConfigKey kSidebarVisibleKey(
         QStringLiteral("[Library]"), QStringLiteral("AndroidShowSidebar"));
 
@@ -948,16 +951,25 @@ QVariantList QmlMobileLibraryProxy::driveValues(
             continue;
         }
         QSqlQuery query(pTcm->internalCollection()->database());
+        const QString tracks = device.isEmpty()
+                ? QStringLiteral(
+                          "library INNER JOIN track_locations "
+                          "ON library.location=track_locations.id "
+                          "WHERE mixxx_deleted=0 AND fs_deleted=0")
+                : QStringLiteral("rekordbox_library WHERE device=:device");
         // The table only exists once there was a Rekordbox drive
         if (!query.prepare(QStringLiteral(
-                    "SELECT %1 AS value, COUNT(*) FROM rekordbox_library "
-                    "WHERE device=:device AND %2 GROUP BY value ORDER BY %3")
+                    "SELECT %1 AS value, COUNT(*) FROM %2 "
+                    "AND %3 GROUP BY value ORDER BY %4")
                             .arg(QLatin1String(entry.value),
+                                    tracks,
                                     QLatin1String(entry.condition),
                                     QLatin1String(entry.order)))) {
             return {};
         }
-        query.bindValue(QStringLiteral(":device"), device);
+        if (!device.isEmpty()) {
+            query.bindValue(QStringLiteral(":device"), device);
+        }
         QVariantList values;
         if (query.exec()) {
             while (query.next()) {
@@ -969,6 +981,20 @@ QVariantList QmlMobileLibraryProxy::driveValues(
         return values;
     }
     return {};
+}
+
+QString QmlMobileLibraryProxy::automaticLists() const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    return pConfig ? pConfig->getValueString(kAutomaticListsKey) : QString();
+}
+
+void QmlMobileLibraryProxy::saveAutomaticLists(const QString& lists) const {
+    const UserSettingsPointer pConfig = QmlConfigProxy::get();
+    if (!pConfig) {
+        return;
+    }
+    pConfig->setValue(kAutomaticListsKey, lists);
+    pConfig->save();
 }
 
 void QmlMobileLibraryProxy::saveControl(const QString& group, const QString& key) const {
