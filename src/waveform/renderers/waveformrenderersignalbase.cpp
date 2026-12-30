@@ -165,7 +165,9 @@ void WaveformRendererSignalBase::getGains(float* pAllGain,
         *pAllGain = static_cast<CSAMPLE_GAIN>(
                             m_waveformRenderer->getGain()) *
                 m_allChannelVisualGain;
-        ;
+        if (m_maxGain > 0 && *pAllGain > m_maxGain) {
+            *pAllGain = m_maxGain;
+        }
     }
 
     if (pLowGain || pMidGain || pHighGain) {

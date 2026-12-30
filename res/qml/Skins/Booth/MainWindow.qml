@@ -1380,6 +1380,8 @@ Item {
                         showHud: false
                         layeredBands: true
                         showPlayMarker: false
+                        startZoom: 9
+                        tickUnit: root.px
                         twoBars: true
                         width: parent.width
                     }
@@ -1390,6 +1392,8 @@ Item {
                         showHud: false
                         layeredBands: true
                         showPlayMarker: false
+                        startZoom: 9
+                        tickUnit: root.px
                         twoBars: true
                         width: parent.width
                     }

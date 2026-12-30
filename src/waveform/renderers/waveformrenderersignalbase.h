@@ -47,6 +47,11 @@ class WaveformRendererSignalBase : public QObject, public WaveformRendererAbstra
     void setHighVisualGain(double gain) {
         m_highVisualGain = static_cast<CSAMPLE_GAIN>(gain);
     }
+    // [AI-GENERATED] The highest gain of all channels: with it, a full signal
+    // takes this part of the height. 0 for no limit [AI-GENERATED]
+    void setMaxGain(double gain) {
+        m_maxGain = static_cast<CSAMPLE_GAIN>(gain);
+    }
     virtual void setOptions(WaveformRendererSignalBase::Options) {
     }
 
@@ -56,7 +61,14 @@ class WaveformRendererSignalBase : public QObject, public WaveformRendererAbstra
             float* pMidGain,
             float* highGain);
 
+    // [AI-GENERATED] The height that boosted EQs must not exceed either, for
+    // half of the height of the waveform [AI-GENERATED]
+    float maxHeight(float halfBreadth) const {
+        return m_maxGain > 0 ? m_maxGain * halfBreadth : 1e6f;
+    }
+
   protected:
+    CSAMPLE_GAIN m_maxGain{0};
     std::unique_ptr<ControlProxy> m_pEQEnabled;
     std::unique_ptr<ControlProxy> m_pLowFilterControlObject;
     std::unique_ptr<ControlProxy> m_pMidFilterControlObject;

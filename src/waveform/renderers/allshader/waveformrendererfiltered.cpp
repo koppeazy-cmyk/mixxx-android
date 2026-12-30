@@ -91,6 +91,7 @@ bool WaveformRendererFiltered::preprocessInner() {
     const float halfBreadth = breadth / 2.0f;
 
     const float heightFactor = allGain * halfBreadth / m_maxValue;
+    const float highest = maxHeight(halfBreadth);
 
     // Effective visual frame for x
     double xVisualFrame = qRound(firstVisualFrame / visualIncrementPerPixel) *
@@ -183,9 +184,9 @@ bool WaveformRendererFiltered::preprocessInner() {
 
             vertexUpdater[bandIndex].addRectangle(
                     {fpos - halfPixelSize,
-                            halfBreadth - heightFactor * max[bandIndex][0]},
+                            halfBreadth - std::min(heightFactor * max[bandIndex][0], highest)},
                     {fpos + halfPixelSize,
-                            halfBreadth + heightFactor * max[bandIndex][1]},
+                            halfBreadth + std::min(heightFactor * max[bandIndex][1], highest)},
                     {rgb[bandIndex]});
         }
 

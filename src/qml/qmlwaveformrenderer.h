@@ -118,6 +118,9 @@ class QmlWaveformRendererSignal
     Q_PROPERTY(QColor lowColor MEMBER m_lowColor NOTIFY lowColorChanged REQUIRED)
     Q_PROPERTY(QColor midColor MEMBER m_midColor NOTIFY midColorChanged REQUIRED)
     Q_PROPERTY(QColor highColor MEMBER m_highColor NOTIFY highColorChanged REQUIRED)
+    // [AI-GENERATED] The most that gainAll and the gain of the track may give, as
+    // a part of the height. 0 for no limit [AI-GENERATED]
+    Q_PROPERTY(double maxGain MEMBER m_maxGain NOTIFY maxGainChanged)
     Q_PROPERTY(double gainAll READ gainAll WRITE setGainAll NOTIFY gainAllChanged REQUIRED)
     Q_PROPERTY(double gainLow READ gainLow WRITE setGainLow NOTIFY gainLowChanged REQUIRED)
     Q_PROPERTY(double gainMid READ gainMid WRITE setGainMid NOTIFY gainMidChanged REQUIRED)
@@ -182,6 +185,7 @@ class QmlWaveformRendererSignal
     void lowColorChanged(const QColor&);
     void midColorChanged(const QColor&);
     void highColorChanged(const QColor&);
+    void maxGainChanged(double);
     void gainAllChanged(double);
     void gainLowChanged(double);
     void gainMidChanged(double);
@@ -194,6 +198,7 @@ class QmlWaveformRendererSignal
     QColor m_midColor;
     QColor m_highColor;
 
+    double m_maxGain{0.0};
     double m_gainAll{1.0};
     double m_gainLow{1.0};
     double m_gainMid{1.0};
@@ -384,6 +389,8 @@ class QmlWaveformRendererBeat
     Q_OBJECT
     Q_PROPERTY(QColor color MEMBER m_color NOTIFY colorChanged REQUIRED)
     Q_PROPERTY(QColor downbeatColor MEMBER m_downbeatColor NOTIFY downbeatColorChanged)
+    // [AI-GENERATED] See allshader::WaveformRenderBeat::setTickUnit() [AI-GENERATED]
+    Q_PROPERTY(double tickUnit MEMBER m_tickUnit NOTIFY tickUnitChanged)
     QML_NAMED_ELEMENT(WaveformRendererBeat)
 
   public:
@@ -393,10 +400,12 @@ class QmlWaveformRendererBeat
   signals:
     void colorChanged(const QColor&);
     void downbeatColorChanged(const QColor&);
+    void tickUnitChanged(double);
 
   private:
     QColor m_color;
     QColor m_downbeatColor;
+    double m_tickUnit{0.0};
     ::WaveformRendererAbstract::PositionSource m_position{::WaveformRendererAbstract::Play};
 };
 
@@ -650,6 +659,9 @@ class QmlWaveformRendererMarkRange
 class QmlWaveformRendererStem
         : public QmlWaveformRendererFactory {
     Q_OBJECT
+    // [AI-GENERATED] The most that gainAll and the gain of the track may give, as
+    // a part of the height. 0 for no limit [AI-GENERATED]
+    Q_PROPERTY(double maxGain MEMBER m_maxGain NOTIFY maxGainChanged)
     Q_PROPERTY(double gainAll READ gainAll WRITE setGainAll NOTIFY gainAllChanged)
     Q_PROPERTY(double opacity MEMBER m_opacity NOTIFY opacityChanged)
     Q_PROPERTY(double outlineOpacity MEMBER m_outlineOpacity NOTIFY
@@ -681,6 +693,7 @@ class QmlWaveformRendererStem
 #endif
 
   signals:
+    void maxGainChanged(double);
     void gainAllChanged(double);
     void opacityChanged(double);
     void outlineOpacityChanged(double);
@@ -699,6 +712,7 @@ class QmlWaveformRendererStem
         emit gainAllChanged(value);
     }
 
+    double m_maxGain{0.0};
     double m_gainAll{1.0};
     double m_opacity{0.75};
     double m_outlineOpacity{0.15};

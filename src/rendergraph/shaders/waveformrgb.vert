@@ -29,6 +29,8 @@ layout(std140, binding = 0) uniform buf {
     highp float waveformLength;
     // [AI-GENERATED] 1 for two bars like in rekordbox, else 0 [AI-GENERATED]
     highp float twoBars;
+    // [AI-GENERATED] The limit of the height of a column [AI-GENERATED]
+    highp float maxHeight;
 }
 ubuf;
 
@@ -117,7 +119,8 @@ void main() {
 
     // [AI-GENERATED] From the bands, the same as mixxx::bandsHeight()
     // (vividcolor.h) [AI-GENERATED]
-    highp float height = ubuf.heightFactor * eqGain * min(unscaled * 0.52, 1.0);
+    highp float height =
+            min(ubuf.heightFactor * eqGain * min(unscaled * 0.52, 1.0), ubuf.maxHeight);
     gl_Position = ubuf.matrix *
             vec4(column * ubuf.invDevicePixelRatio + corner.x * ubuf.halfPixelSize,
                     ubuf.halfBreadth + corner.y * height,

@@ -41,10 +41,16 @@ class allshader::WaveformRenderBeat final
     void setDownbeatColor(const QColor& color) {
         m_downbeatColor = color;
     }
+    // [AI-GENERATED] The ruler in the measures of a player: how much a unit of
+    // its screen is here. 0 for a part of the height of the waveform [AI-GENERATED]
+    void setTickUnit(double tickUnit) {
+        m_tickUnit = static_cast<float>(tickUnit);
+    }
 
   private:
     QColor m_color;
     QColor m_downbeatColor;
+    float m_tickUnit{0.f};
     bool m_isSlipRenderer;
 
     bool preprocessInner();

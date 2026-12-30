@@ -43,6 +43,7 @@ enum Uniform {
     kHalfPixelSize,
     kLength,
     kTwoBars,
+    kMaxHeight,
 };
 
 class WaveformRGBGpuMaterial : public Material {
@@ -78,6 +79,7 @@ class WaveformRGBGpuMaterial : public Material {
                 float,
                 float,
                 float,
+                float,
                 float>({"ubuf.matrix",
                 "ubuf.lowColor",
                 "ubuf.midColor",
@@ -96,7 +98,8 @@ class WaveformRGBGpuMaterial : public Material {
                 "ubuf.invDevicePixelRatio",
                 "ubuf.halfPixelSize",
                 "ubuf.waveformLength",
-                "ubuf.twoBars"});
+                "ubuf.twoBars",
+                "ubuf.maxHeight"});
         return set;
     }
 
@@ -287,6 +290,7 @@ bool WaveformRendererRGBGpu::preprocessInner() {
     material.setUniform(kHalfPixelSize, 0.5f / devicePixelRatio);
     material.setUniform(kLength, static_cast<float>(length));
     material.setUniform(kTwoBars, m_twoBars ? 1.f : 0.f);
+    material.setUniform(kMaxHeight, maxHeight(halfBreadth));
     markDirtyMaterial();
     return true;
 }

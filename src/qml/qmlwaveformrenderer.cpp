@@ -130,6 +130,11 @@ void QmlWaveformRendererSignal::setup(
     pRenderer->setLowVisualGain(m_gainLow);
     pRenderer->setMidVisualGain(m_gainMid);
     pRenderer->setHighVisualGain(m_gainHigh);
+    pRenderer->setMaxGain(m_maxGain);
+    connect(this,
+            &QmlWaveformRendererSignal::maxGainChanged,
+            pRenderer,
+            &allshader::WaveformRendererSignalBase::setMaxGain);
     connect(this,
             &QmlWaveformRendererSignal::gainAllChanged,
             pRenderer,
@@ -303,6 +308,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererBeat::create(
             &QmlWaveformRendererBeat::downbeatColorChanged,
             pRenderer.get(),
             &allshader::WaveformRenderBeat::setDownbeatColor);
+    pRenderer->setTickUnit(m_tickUnit);
+    connect(this,
+            &QmlWaveformRendererBeat::tickUnitChanged,
+            pRenderer.get(),
+            &allshader::WaveformRenderBeat::setTickUnit);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 
@@ -336,6 +346,13 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererStem::create(
     // The same settings for the renderer of the GPU and of the CPU
     auto setUp = [this](auto* pRenderer) {
         pRenderer->setAllChannelVisualGain(m_gainAll);
+        pRenderer->setMaxGain(m_maxGain);
+        connect(this,
+                &QmlWaveformRendererStem::maxGainChanged,
+                pRenderer,
+                [pRenderer](double value) {
+                    pRenderer->setMaxGain(value);
+                });
         pRenderer->setOpacity(static_cast<float>(m_opacity));
         pRenderer->setOutlineOpacity(static_cast<float>(m_outlineOpacity));
         pRenderer->setReorderOnChange(m_reorderOnChange);
