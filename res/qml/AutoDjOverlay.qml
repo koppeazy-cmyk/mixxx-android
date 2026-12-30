@@ -259,7 +259,8 @@ Item {
                             required property var modelData
                             readonly property bool selected: Mixxx.MobileLibrary.autoDjTransitionMode === modelData.mode
                             height: 30
-                            width: Math.max(66, modeTxt.implicitWidth + 16)
+                            // [AI-GENERATED] The button writes in bold capitals [AI-GENERATED]
+                            width: Math.max(66, implicitWidth, modeTxt.implicitWidth + 16)
                             backgroundColor: selected ? "#1e5fb4" : "#222938"
                             normalColor: selected ? "#ffffff" : "#90a4ae"
                             font.pixelSize: 11

@@ -999,7 +999,8 @@ Rectangle {
                     }
 
                     StationButton {
-                        Layout.preferredWidth: 68
+                        // [AI-GENERATED] Room for the longer word in French [AI-GENERATED]
+                        Layout.preferredWidth: 100
                         Layout.preferredHeight: 38
                         active: true
                         activeColor: "#69f0ae"
