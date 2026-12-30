@@ -638,6 +638,14 @@ Usa el modo avanzado para verla</translation>
             <source>MASTER</source>
             <translation>MASTER</translation>
         </message>
+        <message>
+            <source>% LEVEL</source>
+            <translation>% NIVEL</translation>
+        </message>
+        <message>
+            <source>% EFFECT</source>
+            <translation>% EFECTO</translation>
+        </message>
     </context>
     <context>
         <name>BoothTrackFilter</name>

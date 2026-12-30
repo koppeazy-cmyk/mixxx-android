@@ -23,6 +23,7 @@ Image {
             "enginedj": "<path d='M12 14V3H28V14M8 14H32V37H8Z'/>",
             "recordings": "<circle cx='20' cy='20' r='16'/><circle cx='20' cy='20' r='8' fill='COLOR'/>",
             "tablet": "<path d='M4 7H36V33H4ZM17 29H23'/>",
+            "loop": "<path d='M10 12H28Q36 12 36 20T28 28H12M10 4V20L2 12Z'/>",
             "search": "<circle cx='16.500' cy='15.500' r='11.500'/><path d='M25 24L36 36'/>",
             "tags": "<path d='M3 8L6 12L12 4M3 21L6 25L12 17M3 34L6 38L12 30M18 9H37M18 22H37M18 35H37'/>"
         })
