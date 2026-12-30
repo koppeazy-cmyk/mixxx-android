@@ -237,6 +237,16 @@ Item {
     readonly property var browser: library.item
     // The deck framed in white in WAVE
     property int activeDeck: 1
+    // The files on the tag list as {url: true}
+    readonly property var taggedTracks: {
+        const tagged = {};
+        for (const url of Mixxx.MobileLibrary.tagListTracks) {
+            tagged[url.toString()] = true;
+        }
+        return tagged;
+    }
+    // TAG TRACK adds the track of the active deck while no list is shown
+    readonly property string activeTrackUrl: (root.activeDeck === 2 ? deckPanel2 : deckPanel1).trackUrl
     // STATUS or BEAT FX below the waveforms
     property bool fxStripShowsBeatFx: true
 
@@ -1146,17 +1156,22 @@ Item {
                         onClicked: root.browser?.back()
                         onPressAndHold: root.browser?.backToTop()
                     }
-                    // On the tag list only a long press takes a track off
+                    // On the tag list only a long press takes a track off. With the
+                    // waveforms it's about the track of the active deck.
                     PanelKey {
-                        readonly property bool removes: root.browser?.tagListOpen ?? false
+                        readonly property bool removes: root.browsing && (root.browser?.tagListOpen ?? false)
 
-                        active: usable && (root.browser?.selectedTagged ?? false)
+                        active: usable && (root.browsing ? root.browser.selectedTagged : root.taggedTracks[root.activeTrackUrl] === true)
                         caption: "TAG TRACK"
                         label: "/ REMOVE"
                         longPressEnabled: removes
-                        usable: root.browsing && (root.browser?.canTag ?? false)
+                        usable: root.browsing ? (root.browser?.canTag ?? false) : (root.activeTrackUrl.length > 0 && !fxStationLoader.covering)
                         onClicked: {
-                            if (!removes) {
+                            if (!root.browsing) {
+                                if (usable) {
+                                    Mixxx.MobileLibrary.toggleTagListUrl(root.activeTrackUrl);
+                                }
+                            } else if (!removes) {
                                 root.browser?.toggleTag();
                             }
                         }
@@ -1200,6 +1215,7 @@ Item {
                 group: "[Channel1]"
                 height: parent.height
                 slim: root.viewMode !== 1
+                tagged: root.taggedTracks[deckPanel1.trackUrl] === true // [AI-GENERATED]
                 width: (parent.width - parent.spacing) / 2
             }
             Booth.BoothDeckPanel {
@@ -1209,6 +1225,7 @@ Item {
                 group: "[Channel2]"
                 height: parent.height
                 slim: root.viewMode !== 1
+                tagged: root.taggedTracks[deckPanel2.trackUrl] === true // [AI-GENERATED]
                 width: (parent.width - parent.spacing) / 2
             }
         }

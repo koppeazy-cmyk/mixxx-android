@@ -603,14 +603,20 @@ bool QmlMobileLibraryProxy::createTagList() {
 
 bool QmlMobileLibraryProxy::toggleTagListTrack(QAbstractItemModel* pTrackList, int row) {
     auto* pModel = qobject_cast<QmlLibraryTrackListModel*>(pTrackList);
-    TrackCollectionManager* pTcm = trackCollectionManager();
-    if (!pModel || !pTcm || row < 0 || row >= pModel->rowCount() || !createTagList()) {
+    if (!pModel || row < 0 || row >= pModel->rowCount()) {
         return false;
     }
-    const QUrl url = pModel->getUrl(row);
+    return toggleTagListUrl(pModel->getUrl(row));
+}
+
+bool QmlMobileLibraryProxy::toggleTagListUrl(const QUrl& url) {
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm || !url.isValid() || url.isEmpty() || !createTagList()) {
+        return false;
+    }
     const int playlistId = tagListId();
     PlaylistDAO& playlistDao = pTcm->internalCollection()->getPlaylistDAO();
-    if (!url.isValid() || playlistDao.isPlaylistLocked(playlistId)) {
+    if (playlistDao.isPlaylistLocked(playlistId)) {
         return false;
     }
     const QSqlDatabase database = pTcm->internalCollection()->database();
