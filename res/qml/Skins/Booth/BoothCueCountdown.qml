@@ -17,7 +17,8 @@ Item {
     // In beats of the track: the tempo of the deck doesn't change their number
     readonly property int beats: root.valid ? Math.max(0, Math.floor(root.secondsPerSample * (root.next.position - root.playSample) * bpmControl.value / 60 + 0.02)) : 0
     readonly property int bars: Math.floor(root.beats / 4)
-    readonly property int beatInBar: root.beats % 4 + 1
+    // 0 to 3: "06.0" is 6 bars, like on a player
+    readonly property int beatInBar: root.beats % 4
 
     readonly property real playSample: Math.max(0, Math.min(1, positionControl.value)) * samplesControl.value
     readonly property real secondsPerSample: samplesControl.value > 0 ? durationControl.value / samplesControl.value : 0
