@@ -46,7 +46,7 @@ Item {
     readonly property string screen: root.utilityOpen ? "utility" : root.sourceOpen ? "source" : (root.tagListOpen ? "tags" : (root.searchOpen ? "search" : (root.playlistsOpen ? "playlist" : "browse")))
     readonly property bool listShown: trackList.visible && !root.streaming && !root.sourceOpen && !root.utilityOpen
     readonly property bool canTag: root.listShown && trackList.hasSelectedTrack
-    readonly property bool canGoBack: root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || (root.showTracks ? root.levelIndex !== null : (root.levelHasAll || root.levelPath !== null && root.panelKeys && root.levelPath.length > 1))
+    readonly property bool canGoBack: root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0 || (root.showTracks ? root.levelIndex !== null : (root.levelHasAll || root.levelPath !== null && root.panelKeys && root.levelPath.length > 1))
     readonly property bool selectedTagged: trackList.selectedTagged
     readonly property alias filter: trackFilter
     readonly property bool samplerTarget: root.loadTarget.startsWith("[Sampler")
@@ -104,11 +104,13 @@ Item {
     property string activeLabel: ""
     // A whole USB drive (Rekordbox or Engine DJ) rather than a playlist
     property bool activeIsDrive: false
-    readonly property bool showLevel: root.levelIndex !== null && !root.showTracks
+    readonly property bool showLevel: root.levelIndex !== null && !root.showTracks && !root.valuesOpen
     // levelIndex, or the invisible root of the sources
     readonly property var listRoot: root.levelIndex ?? root.sidebar?.index(-1, -1)
     // Entries below a top level source can show their own tracks too
     readonly property bool levelHasAll: root.levelPath !== null && root.levelPath.length > 1
+    // The HISTORY folder, while it has a button of its own, or -1
+    readonly property int hiddenRow: root.driveCategories.includes("HISTORY") && root.levelIndex !== null && root.levelPath !== null && root.pathIsDrive(root.levelPath) ? root.historyRow(root.levelPath) : -1
     // The entries listed are drives, which list their playlists once read
     readonly property bool levelIsDrives: {
         if (root.levelPath === null || root.levelPath.length !== 1 || root.levelIndex === null) {
@@ -157,6 +159,155 @@ Item {
             }
         }
     }
+    // ---- The menu of a Rekordbox drive ----
+    // The categories and the ways to sort that the DJ chose for the drive in
+    // Rekordbox take the place of the ones of the app while the drive is the
+    // source, like on a player. See library/rekordbox/rekordboxmenus.h.
+    property var driveMenus: ({})
+    // The ones there are lists for
+    readonly property var driveCategories: root.panelKeys ? (root.driveMenus.categories ?? []).filter(name => root.categoryIcons[name] !== undefined) : []
+    readonly property bool hasDriveMenu: root.driveCategories.length > 0
+    readonly property var categoryIcons: ({
+            "SEARCH": "search",
+            "TRACK": "tracks",
+            "PLAYLIST": "playlist",
+            "HISTORY": "history",
+            "FOLDER": "computer",
+            "GENRE": "genre",
+            "ARTIST": "artist",
+            "ALBUM": "album",
+            "BPM": "bpm",
+            "RATING": "rating",
+            "YEAR": "date",
+            "KEY": "key",
+            "COLOR": "color",
+            "BITRATE": "bitrate",
+            "DATE ADDED": "date"
+        })
+    // The one that is open
+    property string driveCategory: ""
+    // Its values if it has some, e.g. the artists, as {value, count}, and the
+    // one whose tracks are shown
+    property string valueCategory: ""
+    property var driveValues: []
+    property string driveValue: ""
+    readonly property bool valuesOpen: root.valueCategory.length > 0 && root.driveValue.length === 0
+
+    function refreshDriveMenu() {
+        const source = root.currentSource;
+        const menus = source !== null && source.icon === "rekordbox" && source.name.length > 0 ? Mixxx.MobileLibrary.driveMenus(source.name) : {};
+        if (JSON.stringify(menus) !== JSON.stringify(root.driveMenus)) {
+            root.driveMenus = menus;
+        }
+        if (root.valuesOpen && root.driveValues.length === 0 && source !== null) {
+            // The drive wasn't read yet
+            root.driveValues = Mixxx.MobileLibrary.driveValues(source.name, root.valueCategory);
+        }
+    }
+    // The row of the HISTORY folder that is added after the playlists of a
+    // drive, or -1
+    function historyRow(path) {
+        const drive = root.indexOf(path);
+        const row = (drive === null ? 0 : root.sidebar.rowCount(drive)) - 1;
+        const isHistory = row >= 0 && root.sidebar.data(root.sidebar.index(row, 0, drive), Qt.DisplayRole) === "HISTORY" && root.sidebar.hasChildren(root.sidebar.index(row, 0, drive));
+        return isHistory ? row : -1;
+    }
+    function openCategory(name) {
+        const path = root.sourcePath();
+        if (path === null || path.length !== 2) {
+            return;
+        }
+        if (name === "SEARCH") {
+            root.show(root.searchOpen ? "browse" : "search");
+            return;
+        }
+        if (root.searchOpen) {
+            root.closeSearch();
+        }
+        root.playlistsOpen = false;
+        root.closeValues();
+        if (name === "PLAYLIST") {
+            root.open(path);
+        } else if (name === "HISTORY") {
+            const row = root.historyRow(path);
+            root.open(row < 0 ? path : path.concat([row]));
+        } else if (name === "FOLDER") {
+            root.openDriveFolder();
+        } else if (name === "TRACK") {
+            root.openAllOfSource();
+        } else {
+            root.openAllOfSource();
+            root.valueCategory = name;
+            root.driveValues = Mixxx.MobileLibrary.driveValues(root.currentSource.name, name);
+            root.cursor = 0;
+            valueList.positionViewAtBeginning();
+        }
+        root.driveCategory = name;
+    }
+    // The files of the drive if FOLDER lists it, else FOLDER
+    function openDriveFolder() {
+        const section = root.sectionRow("computer");
+        const folder = root.currentSource.drive;
+        root.openSection(section);
+        const index = root.indexOf([section]);
+        for (let row = 0; index !== null && folder.length > 0 && row < root.sidebar.rowCount(index); ++row) {
+            const data = (root.sidebar.data(root.sidebar.index(row, 0, index), Qt.UserRole + 2) ?? "").toString();
+            if (data.replace(/\/+$/, "") === folder.replace(/\/+$/, "")) {
+                root.open([section, row]);
+                return;
+            }
+        }
+    }
+    function closeValues() {
+        root.valueCategory = "";
+        root.driveValue = "";
+        root.driveValues = [];
+    }
+    function openValue(value) {
+        root.driveValue = value;
+        root.applySearch();
+        root.activeLabel = root.valueLabel(root.valueCategory, value);
+    }
+    function valueLabel(category, value) {
+        switch (category) {
+        case "RATING":
+            return value === "0" ? qsTr("No stars") : "★".repeat(parseInt(value));
+        case "COLOR":
+            return root.colorName(root.colorCode(value)) || root.colorCode(value);
+        case "DATE ADDED":
+            return new Date(value + "T12:00:00").toLocaleDateString(Qt.locale(), Locale.ShortFormat);
+        case "BITRATE":
+            return value + " kbps";
+        }
+        return value;
+    }
+    function colorCode(value) {
+        return "#" + parseInt(value).toString(16).padStart(6, "0");
+    }
+    // The search for the tracks with the value, "" for none
+    readonly property string valueSearch: {
+        const value = root.driveValue;
+        if (value.length === 0) {
+            return "";
+        }
+        switch (root.valueCategory) {
+        case "BPM":
+            return `bpm:${parseInt(value) - 0.5}-${parseInt(value) + 0.49}`;
+        case "COLOR":
+            return "color:" + root.colorCode(value).slice(1);
+        case "DATE ADDED":
+            return "added:" + value;
+        case "RATING":
+        case "YEAR":
+        case "BITRATE":
+            return `${root.valueCategory.toLowerCase()}:${value}`;
+        }
+        // The search has no way to write these characters: the longest part
+        // without them is searched
+        const plain = value.split(/["|]/).reduce((longest, part) => part.length > longest.length ? part : longest, "");
+        return `${root.valueCategory.toLowerCase()}:${plain === value ? "=" : ""}"${plain}"`;
+    }
+
     // ---- SOURCE ----
     // The places with tracks, see BoothSource.qml, and the selected one. A
     // drive is known by its folder, its row changes with the other ones.
@@ -230,6 +381,7 @@ Item {
             root.sourceChanged = true;
         }
         root.countSource();
+        root.refreshDriveMenu();
     }
     function countSource() {
         const path = root.sourcePath();
@@ -243,6 +395,10 @@ Item {
             return playlists;
         };
         root.drivePlaylists = isDrive ? count(root.indexOf(path)) : -1;
+        const history = isDrive ? root.historyRow(path) : -1;
+        if (history >= 0) {
+            root.drivePlaylists -= count(root.sidebar.index(history, 0, root.indexOf(path)));
+        }
         if (root.sourceKey === "tracks" && root.sectionIcon([root.activeSection]) === "tracks" && !trackFilter.active && root.searchText().length === 0) {
             root.tabletTracks = root.sidebar.tracklist?.rowCount() ?? -1;
         }
@@ -266,6 +422,8 @@ Item {
         return null;
     }
     function selectSource(key) {
+        root.closeValues();
+        root.driveCategory = "";
         root.sourceKey = key;
         root.sourceChanged = true;
         const path = root.sourcePath();
@@ -288,6 +446,12 @@ Item {
         }
         if (path.length === 2) {
             root.cursor = 0;
+            root.refreshDriveMenu();
+            if (root.hasDriveMenu) {
+                // Playlists first, unless the drive doesn't list them
+                root.openCategory(root.driveCategories.includes("PLAYLIST") ? "PLAYLIST" : root.driveCategories.find(name => name !== "SEARCH") ?? "TRACK");
+                return;
+            }
             root.open(path);
         } else {
             root.openSection(path[0]);
@@ -296,6 +460,7 @@ Item {
     // All tracks of the selected source, for SEARCH
     function openAllOfSource() {
         const path = root.sourcePath();
+        root.closeValues();
         const searchable = path !== null && (path.length === 2 || root.sourceKey === "tracks");
         root.sourceChanged = false;
         root.levelPath = null;
@@ -333,6 +498,7 @@ Item {
             root.closeSearch();
         }
         if (screen === "tags") {
+            root.closeValues();
             root.playlistsOpen = false;
             root.openTagList();
         } else if (screen === "search") {
@@ -344,11 +510,13 @@ Item {
             }
             searchField.forceActiveFocus();
         } else if (screen === "playlist") {
+            root.closeValues();
             root.streaming = false;
             const path = root.sourcePath();
             root.sourceChanged = false;
             if (path !== null && path.length === 2) {
                 root.open(path);
+                root.driveCategory = "PLAYLIST";
             } else {
                 root.openSection(root.sectionRow("playlist"));
             }
@@ -363,7 +531,7 @@ Item {
     }
     // BACK held: the first level of the list
     function backToTop() {
-        if (root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen) {
+        if (root.utilityOpen || root.sourceOpen || root.streaming || root.searchOpen || root.valueCategory.length > 0) {
             root.back();
             return;
         }
@@ -562,7 +730,7 @@ Item {
     }
     // A fresh index for a path, or null if the entry is gone
     function indexOf(path) {
-        if (!root.sidebar) {
+        if (!root.sidebar || path === null) {
             return null;
         }
         let index = root.sidebar.index(-1, -1);
@@ -682,6 +850,23 @@ Item {
                 root.show("browse");
                 return;
             }
+            if (root.valuesOpen) {
+                root.show("source");
+                return;
+            }
+            if (root.driveValue.length > 0) {
+                // The other values, with all of the tracks behind them
+                const value = root.driveValue;
+                root.driveValue = "";
+                root.applySearch();
+                root.cursor = Math.max(0, root.driveValues.findIndex(entry => entry.value === value));
+                return;
+            }
+            // HISTORY has a button of its own
+            if (root.hasDriveMenu && !root.showTracks && root.driveCategory === "HISTORY" && root.levelPath !== null && root.levelPath.length === 3) {
+                root.show("source");
+                return;
+            }
             // Above the playlists of a drive are the drives
             if (!root.showTracks && root.levelPath !== null && root.pathIsDrive(root.levelPath)) {
                 root.show("source");
@@ -704,8 +889,11 @@ Item {
     }
     // The controller's browse knob
     function moveCursor(offset) {
-        if (root.showLevel) {
-            root.cursor = Math.max(root.levelHasAll ? -1 : 0, Math.min(levelEntries.count - 1, root.cursor + offset));
+        if (root.valuesOpen) {
+            root.cursor = Math.max(0, Math.min(root.driveValues.length - 1, root.cursor + offset));
+            valueList.positionViewAtIndex(root.cursor, ListView.Contain);
+        } else if (root.showLevel) {
+            root.cursor = Math.max(root.levelHasAll ? -1 : 0, Math.min(levelEntries.count - 1 - (root.hiddenRow >= 0 ? 1 : 0), root.cursor + offset));
             if (root.cursor >= 0) {
                 levelList.positionViewAtIndex(root.cursor, ListView.Contain);
             }
@@ -713,10 +901,16 @@ Item {
             root.showTracks = true;
             root.levelPath = null;
             root.refreshLevel();
-            root.cursor = Math.max(0, Math.min(sections.count - 1, root.cursor + offset));
+            root.cursor = Math.max(0, Math.min((root.hasDriveMenu ? root.driveCategories.length : sections.count) - 1, root.cursor + offset));
         }
     }
     function activateCursor() {
+        if (root.valuesOpen) {
+            if (root.driveValues.length > 0) {
+                root.openValue(root.driveValues[root.cursor].value);
+            }
+            return true;
+        }
         if (root.showLevel) {
             if (root.cursor < 0) {
                 root.openAllTracks();
@@ -724,9 +918,15 @@ Item {
             }
             return root.openEntry(root.cursor);
         }
+        if (root.hasDriveMenu) {
+            const name = root.driveCategories[root.cursor] ?? "TRACK";
+            root.openCategory(name);
+            return root.showTracks && !root.valuesOpen;
+        }
         return root.openSection(root.cursor);
     }
     function openSection(row) {
+        root.closeValues();
         root.streaming = false;
         root.playlistsOpen = false; // [AI-GENERATED]
         root.cursor = row;
@@ -830,10 +1030,12 @@ Item {
     }
     // The text of the user together with the line of the info panel
     function searchText() {
-        const terms = root.infoField.length > 0 && trackFilter.searchable ? root.infoTerms(root.infoField, root.infoValue) : [];
-        if (terms.length === 0) {
+        const info = root.infoField.length > 0 && trackFilter.searchable ? root.infoTerms(root.infoField, root.infoValue) : [];
+        if (info.length === 0 && root.valueSearch.length === 0) {
             return searchField.text;
         }
+        // Together with the value of the menu of the drive
+        const terms = (info.length > 0 ? info : [""]).map(term => (root.valueSearch + " " + term).trim());
         const parts = searchField.text.split("|").map(part => part.trim()).filter(part => part.length > 0);
         return (parts.length > 0 ? parts : [""]).map(part => terms.map(term => (part + " " + term).trim()).join(" | ")).join(" | ");
     }
@@ -929,7 +1131,7 @@ Item {
             root.key = "";
             root.added = "";
             root.trackColor = "";
-            if (root.searched || searchField.text.length > 0 || trackFilter.active) {
+            if (root.searched || searchField.text.length > 0 || root.driveValue.length > 0 || trackFilter.active) {
                 root.applySearch();
             }
             Qt.callLater(root.refreshSources); // [AI-GENERATED]
@@ -1073,6 +1275,12 @@ Item {
                 text: {
                     if (root.streaming) {
                         return qsTr("STREAMING");
+                    }
+                    if (root.valueCategory.length > 0) {
+                        return root.valuesOpen ? `[ ${root.valueCategory} ]` : root.valueCategory + " › " + root.activeLabel;
+                    }
+                    if (root.hasDriveMenu && root.driveCategory === "TRACK" && !root.tagListOpen && !root.searchOpen) {
+                        return "[ TRACK ]";
                     }
                     if (root.showLevel) {
                         const names = [];
@@ -1343,7 +1551,7 @@ Item {
         Rectangle {
             id: sectionColumn
 
-            readonly property real buttonHeight: Math.min(root.compact ? 52 : 66, height / (sections.count + 2))
+            readonly property real buttonHeight: Math.min(root.compact ? 52 : 66, height / (root.hasDriveMenu ? root.driveCategories.length + 1 : sections.count + 2))
 
             anchors.bottom: parent.bottom
             anchors.left: parent.left
@@ -1362,6 +1570,7 @@ Item {
                     active: root.searchOpen && !root.streaming
                     icon: "search"
                     label: "SEARCH"
+                    visible: !root.hasDriveMenu
 
                     onClicked: {
                         if (root.panelKeys) {
@@ -1380,6 +1589,7 @@ Item {
                     }
                 }
                 Repeater {
+                    // [AI-GENERATED] A Rekordbox drive has its own [AI-GENERATED]
                     model: DelegateModel {
                         id: sections
 
@@ -1394,6 +1604,7 @@ Item {
                             active: root.activeSection === section.index && !root.tagListOpen
                             atCursor: libraryControl.sidebarFocused && !root.showLevel && root.cursor === section.index
                             icon: section.model.icon ?? ""
+                            visible: !root.hasDriveMenu
                             label: root.sectionLabel(section.model.icon, section.model.label)
 
                             onClicked: {
@@ -1407,6 +1618,24 @@ Item {
                     }
                 }
                 // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+                // The categories of a Rekordbox drive
+                Repeater {
+                    model: root.driveCategories
+
+                    SectionButton {
+                        id: category
+
+                        required property int index
+                        required property string modelData
+
+                        active: !root.tagListOpen && (root.searchOpen ? modelData === "SEARCH" : root.driveCategory === modelData)
+                        atCursor: libraryControl.sidebarFocused && !root.showLevel && !root.valuesOpen && root.cursor === category.index
+                        icon: root.categoryIcons[modelData]
+                        label: modelData
+
+                        onClicked: root.openCategory(modelData)
+                    }
+                }
                 // The number of tracks on it is beside the icon
                 SectionButton {
                     active: root.tagListOpen
@@ -1490,8 +1719,9 @@ Item {
                         required property var model
                         required property bool hasModelChildren
 
+                        visible: index !== root.hiddenRow
                         color: root.cursor === index ? "#0a80e2" : (entryMouse.pressed ? "#4a4c50" : (index % 2 === 0 ? "#000000" : "#303031"))
-                        height: root.compact ? 40 : 44
+                        height: index === root.hiddenRow ? 0 : (root.compact ? 40 : 44)
                         width: ListView.view.width
 
                         Booth.BoothIcon {
@@ -1545,6 +1775,7 @@ Item {
             property bool byController: false
 
             onTrackLoading: group => {
+                playMode.trackChosen(trackList.loadingUrl);
                 if (!trackList.byController) {
                     root.touchLoading(group);
                 }
@@ -1579,8 +1810,79 @@ Item {
             model: root.sidebar ? root.sidebar.tracklist : null
             sortNewestFirst: root.activeIsDrive
             sourceName: root.activeLabel
-            visible: !root.showLevel
+            visible: !root.showLevel && !root.valuesOpen
         }
+        // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+        // The values of a category of the drive, e.g. the artists
+        ListView {
+            id: valueList
+
+            anchors.bottom: parent.bottom
+            anchors.left: sectionColumn.right
+            anchors.leftMargin: 3
+            anchors.right: trackList.right
+            anchors.top: parent.top
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            model: root.driveValues
+            visible: root.valuesOpen
+
+            ScrollBar.vertical: ScrollBar {
+            }
+            delegate: Rectangle {
+                id: valueRow
+
+                required property int index
+                required property var modelData
+
+                color: root.cursor === index ? "#0a80e2" : (valueMouse.pressed ? "#4a4c50" : (index % 2 === 0 ? "#000000" : "#303031"))
+                height: root.compact ? 40 : 44
+                width: ListView.view.width
+
+                Booth.BoothIcon {
+                    id: valueIcon
+
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: root.valueCategory === "COLOR" ? root.colorCode(valueRow.modelData.value) : "#ffffff"
+                    height: 22
+                    name: root.categoryIcons[root.valueCategory] ?? ""
+                    width: 22
+                }
+                Text {
+                    anchors.left: valueIcon.right
+                    anchors.leftMargin: 12
+                    anchors.right: valueCount.left
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#ffffff"
+                    elide: Text.ElideRight
+                    font.pixelSize: root.compact ? 15 : 17
+                    text: root.valueLabel(root.valueCategory, valueRow.modelData.value)
+                }
+                Text {
+                    id: valueCount
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: 22
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#c4c6ca"
+                    font.pixelSize: root.compact ? 13 : 15
+                    text: valueRow.modelData.count
+                }
+                MouseArea {
+                    id: valueMouse
+
+                    anchors.fill: parent
+                    onClicked: {
+                        root.cursor = valueRow.index;
+                        root.openValue(valueRow.modelData.value);
+                    }
+                }
+            }
+        }
+        // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 
         // The selected track, like the info panel of a player
         Rectangle {
@@ -1814,6 +2116,11 @@ Item {
             z: -1
         }
     }
+    Booth.BoothPlayMode {
+        id: playMode
+
+        listedUrls: () => trackList.model?.getUrls() ?? []
+    }
     Booth.BoothUtility {
         id: utility
 
@@ -1846,7 +2153,42 @@ Item {
     Popup {
         id: listMenu
 
-        readonly property var choices: [
+        // The ones the DJ chose for a Rekordbox drive, or the ones of the app
+        readonly property var choices: {
+            const chosen = root.hasDriveMenu && !root.tagListOpen ? (root.driveMenus.sorts ?? []).map(name => listMenu.driveChoices.find(choice => choice.label === name)).filter(choice => choice !== undefined) : [];
+            return chosen.length > 0 ? chosen : listMenu.appChoices;
+        }
+        readonly property var driveChoices: listMenu.appChoices.concat([
+            {
+                "label": "ALBUM",
+                "column": Mixxx.TrackListColumn.SQLColumns.Album
+            },
+            {
+                "label": "RATING",
+                "column": Mixxx.TrackListColumn.SQLColumns.Rating
+            },
+            {
+                "label": "COLOR",
+                "column": Mixxx.TrackListColumn.SQLColumns.Color
+            },
+            {
+                "label": "YEAR",
+                "column": Mixxx.TrackListColumn.SQLColumns.Year
+            },
+            {
+                "label": "TIME",
+                "column": Mixxx.TrackListColumn.SQLColumns.Duration
+            },
+            {
+                "label": "BITRATE",
+                "column": Mixxx.TrackListColumn.SQLColumns.Bitrate
+            },
+            {
+                "label": "COMMENTS",
+                "column": Mixxx.TrackListColumn.SQLColumns.Comment
+            }
+        ])
+        readonly property var appChoices: [
             {
                 "label": "DEFAULT",
                 "column": -1
@@ -1885,8 +2227,8 @@ Item {
             if (column < 0) {
                 trackList.applyDefaultSort();
             } else {
-                // The newest first
-                trackList.sortBy(column, column === Mixxx.TrackListColumn.SQLColumns.DateAdded ? Qt.DescendingOrder : Qt.AscendingOrder);
+                // The newest and the best ones first, and the ones with a color
+                trackList.sortBy(column, [Mixxx.TrackListColumn.SQLColumns.DateAdded, Mixxx.TrackListColumn.SQLColumns.Rating, Mixxx.TrackListColumn.SQLColumns.Color].includes(column) ? Qt.DescendingOrder : Qt.AscendingOrder);
             }
             listMenu.close();
         }

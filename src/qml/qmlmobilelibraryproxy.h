@@ -204,6 +204,12 @@ class QmlMobileLibraryProxy : public QObject {
     /// `device` is the name of a Rekordbox drive. driveInfoRead() is emitted
     /// at the end.
     Q_INVOKABLE void readDriveInfo(const QString& path, const QString& device);
+    /// The menus chosen in Rekordbox for the drive named `device`, see
+    /// library/rekordbox/rekordboxmenus.h. Empty until the drive was read.
+    Q_INVOKABLE QVariantMap driveMenus(const QString& device) const;
+    /// The values the tracks of a Rekordbox drive have for a category of
+    /// its menu, e.g. "ARTIST", as a list of {value, count}
+    Q_INVOKABLE QVariantList driveValues(const QString& device, const QString& category) const;
     /// Saves the value of a control that is restored at the next start.
     /// Mixxx only does it on a regular shutdown, which Android skips.
     Q_INVOKABLE void saveControl(const QString& group, const QString& key) const;

@@ -3,11 +3,13 @@
 #include <QtDebug>
 
 #include "control/controlobject.h"
+#include "control/controlproxy.h"
 #include "control/controlpushbutton.h"
 #include "engine/controls/bpmcontrol.h"
 #include "engine/controls/enginecontrol.h"
 #include "engine/controls/ratecontrol.h"
 #include "engine/enginebuffer.h"
+#include "engine/playersettings.h"
 #include "moc_loopingcontrol.cpp"
 #include "preferences/usersettings.h"
 #include "track/track.h"
@@ -123,6 +125,10 @@ LoopingControl::LoopingControl(const QString& group,
             Qt::DirectConnection);
 
     m_pQuantizeEnabled = ControlObject::getControl(ConfigKey(group, "quantize"));
+    m_pQuantizeParts = new ControlProxy(
+            mixxx::PlayerSettings::key(mixxx::PlayerSettings::kQuantizeParts),
+            this,
+            ControlFlag::AllowMissingOrInvalid);
     m_pSlipEnabled = ControlObject::getControl(ConfigKey(group, "slip_enabled"));
 
     // DEPRECATED: Use beatloop_size and beatloop_set instead.
@@ -741,9 +747,10 @@ void LoopingControl::setLoopInToCurrentPosition() {
         if (pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false)) {
             // both beat positions are valid
             mixxx::audio::FramePos closestBeatPosition =
-                    (nextBeatPosition - position > position - prevBeatPosition)
-                    ? prevBeatPosition
-                    : nextBeatPosition;
+                    mixxx::closestPartOfBeat(prevBeatPosition,
+                            nextBeatPosition,
+                            position,
+                            m_pQuantizeParts->get());
             quantizedBeatPosition =
                     (closestBeatPosition > info.trackEndPosition)
                     ? prevBeatPosition
@@ -882,9 +889,10 @@ void LoopingControl::setLoopOutToCurrentPosition() {
         if (pBeats->findPrevNextBeats(position, &prevBeatPosition, &nextBeatPosition, false)) {
             // both beat positions are valid
             const mixxx::audio::FramePos closestBeatPosition =
-                    (nextBeatPosition - position > position - prevBeatPosition)
-                    ? prevBeatPosition
-                    : nextBeatPosition;
+                    mixxx::closestPartOfBeat(prevBeatPosition,
+                            nextBeatPosition,
+                            position,
+                            m_pQuantizeParts->get());
             quantizedBeatPosition =
                     (closestBeatPosition > info.trackEndPosition)
                     ? prevBeatPosition
@@ -1548,10 +1556,10 @@ mixxx::audio::FramePos LoopingControl::findQuantizedBeatloopStart(
     double loopLength = beatLength * beats;
     if (beats >= 1.0) {
         const mixxx::audio::FramePos closestBeatPosition =
-                (nextBeatPosition - currentPosition >
-                        currentPosition - prevBeatPosition)
-                ? prevBeatPosition
-                : nextBeatPosition;
+                mixxx::closestPartOfBeat(prevBeatPosition,
+                        nextBeatPosition,
+                        currentPosition,
+                        m_pQuantizeParts->get());
         return closestBeatPosition;
     }
 

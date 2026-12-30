@@ -126,6 +126,9 @@ class CachingReaderWorker : public EngineWorker {
     void trackLoadFailed(TrackPointer pTrack, const QString& reason);
 
   private:
+    /// Looks for the first sound above AUTO CUE LEVEL [AI-GENERATED]
+    void findAutoCue(const TrackPointer& pTrack);
+
 #ifdef __STEM__
     struct NewTrackRequest {
         TrackPointer track;

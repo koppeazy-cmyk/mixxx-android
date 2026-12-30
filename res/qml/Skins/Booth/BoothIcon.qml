@@ -25,6 +25,14 @@ Image {
             "tablet": "<path d='M4 7H36V33H4ZM17 29H23'/>",
             "loop": "<path d='M10 12H28Q36 12 36 20T28 28H12M10 4V20L2 12Z'/>",
             "search": "<circle cx='16.500' cy='15.500' r='11.500'/><path d='M25 24L36 36'/>",
+            "genre": "<path d='M4 6H18L36 24L23 37L4 19Z'/><circle cx='12' cy='14' r='2.500'/>",
+            "album": "<circle cx='20' cy='20' r='17'/><circle cx='20' cy='20' r='5'/>",
+            "bpm": "<path d='M12 3H28L35 37H5ZM20 28L33 8M8 28H32'/>",
+            "rating": "<path d='M20 3L25 15L38 16L28 24L31 37L20 30L9 37L12 24L2 16L15 15Z'/>",
+            "date": "<path d='M4 8H36V36H4ZM4 16H36M12 3V11M28 3V11'/>",
+            "key": "<path d='M9 4V36M21 4V36M3 15H27M3 26H27M31 6V24M31 15Q38 13 38 18T31 24'/>",
+            "color": "<circle cx='20' cy='20' r='15' fill='COLOR'/>",
+            "bitrate": "<path d='M4 36V26M12 36V18M20 36V6M28 36V14M36 36V24'/>",
             "tags": "<path d='M3 8L6 12L12 4M3 21L6 25L12 17M3 34L6 38L12 30M18 9H37M18 22H37M18 35H37'/>"
         })
 

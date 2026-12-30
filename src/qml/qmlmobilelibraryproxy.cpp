@@ -30,6 +30,7 @@
 #include "library/rekordbox/rekordboxandroid.h"
 #include "library/rekordbox/rekordboxfeature.h"
 #include "library/rekordbox/rekordboxdrivebackup.h"
+#include "library/rekordbox/rekordboxmenus.h"
 #include "library/rekordbox/rekordboxmysettings.h"
 #include "library/rekordbox/rekordboxplaylistcopy.h"
 #include "library/trackcollection.h"
@@ -902,6 +903,66 @@ void QmlMobileLibraryProxy::readDriveInfo(const QString& path, const QString& de
         }
         return info;
     }));
+}
+
+QVariantMap QmlMobileLibraryProxy::driveMenus(const QString& device) const {
+    return mixxx::rekordbox::driveMenus(device);
+}
+
+QVariantList QmlMobileLibraryProxy::driveValues(
+        const QString& device, const QString& category) const {
+    struct Category {
+        const char* name;
+        /// What the tracks are grouped by, and what is left out
+        const char* value;
+        const char* condition;
+        const char* order;
+    };
+    static constexpr Category kCategories[] = {
+            {"GENRE", "genre", "TRIM(genre) <> ''", "value COLLATE NOCASE"},
+            {"ARTIST", "artist", "TRIM(artist) <> ''", "value COLLATE NOCASE"},
+            {"ALBUM", "album", "TRIM(album) <> ''", "value COLLATE NOCASE"},
+            {"BPM", "CAST(ROUND(bpm) AS INTEGER)", "bpm > 0", "value"},
+            {"RATING", "rating", "rating >= 0", "value DESC"},
+            {"YEAR", "year", "year > 0", "value DESC"},
+            {"KEY", "key", "TRIM(key) <> ''", "MIN(key_id)"},
+            {"COLOR", "color", "color > 0", "value"},
+            {"BITRATE", "CAST(bitrate AS INTEGER)", "bitrate > 0", "value DESC"},
+            {"DATE ADDED",
+                    "SUBSTR(datetime_added, 1, 10)",
+                    "datetime_added <> ''",
+                    "value DESC"},
+    };
+    TrackCollectionManager* pTcm = trackCollectionManager();
+    if (!pTcm) {
+        return {};
+    }
+    for (const Category& entry : kCategories) {
+        if (category != QLatin1String(entry.name)) {
+            continue;
+        }
+        QSqlQuery query(pTcm->internalCollection()->database());
+        // The table only exists once there was a Rekordbox drive
+        if (!query.prepare(QStringLiteral(
+                    "SELECT %1 AS value, COUNT(*) FROM rekordbox_library "
+                    "WHERE device=:device AND %2 GROUP BY value ORDER BY %3")
+                            .arg(QLatin1String(entry.value),
+                                    QLatin1String(entry.condition),
+                                    QLatin1String(entry.order)))) {
+            return {};
+        }
+        query.bindValue(QStringLiteral(":device"), device);
+        QVariantList values;
+        if (query.exec()) {
+            while (query.next()) {
+                values.append(QVariantMap{
+                        {QStringLiteral("value"), query.value(0).toString()},
+                        {QStringLiteral("count"), query.value(1).toInt()}});
+            }
+        }
+        return values;
+    }
+    return {};
 }
 
 void QmlMobileLibraryProxy::saveControl(const QString& group, const QString& key) const {

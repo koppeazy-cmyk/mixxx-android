@@ -37,6 +37,11 @@ class QmlLibraryTrackListColumn : public QObject {
         Bitrate = ColumnCache::COLUMN_LIBRARYTABLE_BITRATE,
         DateAdded = ColumnCache::COLUMN_LIBRARYTABLE_DATETIMEADDED,
         Position = ColumnCache::COLUMN_PLAYLISTTRACKSTABLE_POSITION,
+        // [AI-GENERATED] Only sorted by, see sortBySqlColumn() [AI-GENERATED]
+        Rating = ColumnCache::COLUMN_LIBRARYTABLE_RATING,
+        Color = ColumnCache::COLUMN_LIBRARYTABLE_COLOR,
+        Duration = ColumnCache::COLUMN_LIBRARYTABLE_DURATION,
+        Comment = ColumnCache::COLUMN_LIBRARYTABLE_COMMENT,
     };
     Q_ENUM(SQLColumns)
     enum class Role {

@@ -6,6 +6,7 @@
 #include "track/track_decl.h"
 
 class ControlObject;
+class ControlProxy;
 class ControlPushButton;
 
 class QuantizeControl : public EngineControl {
@@ -20,6 +21,9 @@ class QuantizeControl : public EngineControl {
     void trackLoaded(TrackPointer pNewTrack) override;
     void trackBeatsUpdated(mixxx::BeatsPointer pBeats) override;
 
+  private slots:
+    void quantizePartsChanged(double value); // [AI-GENERATED]
+
   private:
     // Update positions of previous and next beats from beatgrid.
     void lookupBeatPositions(mixxx::audio::FramePos position);
@@ -32,6 +36,7 @@ class QuantizeControl : public EngineControl {
     ControlObject* m_pCONextBeat;
     ControlObject* m_pCOPrevBeat;
     ControlObject* m_pCOClosestBeat;
+    ControlProxy* m_pQuantizeParts; // [AI-GENERATED]
 
     // m_pBeats is written from an engine worker thread
     mixxx::BeatsPointer m_pBeats;

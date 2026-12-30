@@ -673,6 +673,10 @@ Usa el modo avanzado para verla</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>No stars</source>
+            <translation>Sin estrellas</translation>
+        </message>
+        <message>
             <source>Pink</source>
             <translation>Rosa</translation>
         </message>

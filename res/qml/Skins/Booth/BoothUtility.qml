@@ -35,11 +35,48 @@ Rectangle {
         },
         {
             "category": "DECK",
+            "label": "QUANTIZE BEAT VALUE (DECK)",
+            "values": ["1/8", "1/4", "1/2", "1"],
+            "get": () => [8, 4, 2, 1].indexOf(quantizeParts.value),
+            "set": index => root.setSaved(quantizeParts, [8, 4, 2, 1][index])
+        },
+        {
+            "category": "DECK",
+            "label": "HOT CUE AUTO LOAD",
+            "values": ["OFF", "rekordbox SETTING", "ON"],
+            // For the tracks that are loaded from now on. The first press of a
+            // pad recalls the hot cue of a track without them.
+            "get": () => [0, 2, 1].indexOf(hotcueAutoLoad.value),
+            "set": index => root.setSaved(hotcueAutoLoad, [0, 2, 1][index])
+        },
+        {
+            "category": "DECK",
             "label": "AUTO CUE LEVEL",
-            "values": ["OFF", "-60dB", "MEMORY", "INTRO", "HOT CUE"],
-            // SeekOnLoadMode
-            "get": () => [1, 2, 0, 3, 4].indexOf(Mixxx.Config.controlCueRecall),
-            "set": index => Mixxx.Config.controlCueRecall = [1, 2, 0, 3, 4][index]
+            "values": ["OFF", "-78dB", "-72dB", "-66dB", "-60dB", "-54dB", "-48dB", "-42dB", "-36dB", "MEMORY", "INTRO", "HOT CUE"],
+            // SeekOnLoadMode, 2 is the first sound above the level
+            "get": () => {
+                if (Mixxx.Config.controlCueRecall === 2) {
+                    return Math.round((autoCueLevel.value + 78) / 6) + 1;
+                }
+                return ({
+                        "0": 9,
+                        "1": 0,
+                        "3": 10,
+                        "4": 11
+                    })[Mixxx.Config.controlCueRecall] ?? -1;
+            },
+            "set": index => {
+                const hasLevel = index >= 1 && index <= 8;
+                root.setSaved(autoCueLevel, hasLevel ? 6 * (index - 1) - 78 : -60);
+                Mixxx.Config.controlCueRecall = hasLevel ? 2 : [0, 3, 4][index - 9] ?? 1;
+            }
+        },
+        {
+            "category": "DECK",
+            "label": "ON AIR DISPLAY",
+            "values": ["OFF", "ON"],
+            "get": () => onAirDisplay.value > 0 ? 1 : 0,
+            "set": index => root.setSaved(onAirDisplay, index)
         },
         {
             "category": "DECK",
@@ -55,11 +92,23 @@ Rectangle {
         {
             "category": "DECK",
             "label": "PLAY MODE",
-            "values": ["SINGLE", "REPEAT"],
-            "get": () => repeat1.value > 0 && repeat2.value > 0 ? 1 : (repeat1.value > 0 || repeat2.value > 0 ? -1 : 0),
+            "values": ["CONTINUE", "SINGLE", "REPEAT", "ALL REPEAT"],
+            // See BoothPlayMode.qml. REPEAT is the one of the decks, which
+            // can also be on for one of them.
+            "get": () => {
+                if (repeat1.value > 0 || repeat2.value > 0) {
+                    return repeat1.value > 0 && repeat2.value > 0 ? 2 : -1;
+                }
+                return playMode.value === 0 || playMode.value === 3 ? playMode.value : 1;
+            },
             "set": index => {
-                repeat1.value = index;
-                repeat2.value = index;
+                root.setSaved(playMode, index);
+                repeat1.value = index === 2 ? 1 : 0;
+                repeat2.value = index === 2 ? 1 : 0;
+                if (index === 0 || index === 3) {
+                    // These turn AUTO CUE off, like on a player
+                    Mixxx.Config.controlCueRecall = 1;
+                }
             }
         },
         {
@@ -71,10 +120,25 @@ Rectangle {
         },
         {
             "category": "DECK",
+            "label": "WAVEFORM DIVISIONS",
+            "values": ["TIME SCALE", "PHRASE"],
+            "get": () => divisions.value > 0 ? 1 : 0,
+            "set": index => root.setSaved(divisions, index)
+        },
+        {
+            "category": "DECK",
             "label": "WAVEFORM COLOR",
             "values": ["WARM", "RGB", "3BAND", "MIXXX", "ENGINE"],
             "get": () => Mixxx.Config.waveformPalette,
             "set": index => Mixxx.Config.waveformPalette = index
+        },
+        {
+            "category": "MIXER",
+            "label": "EQUALIZER CURVE",
+            "values": ["EQUALIZER", "ISOLATOR"],
+            // Down to -26 dB, or to silence
+            "get": () => Mixxx.EffectsManager.eqIsolator ? 1 : 0,
+            "set": index => Mixxx.EffectsManager.eqIsolator = index === 1
         },
         {
             "category": "MIXER",
@@ -105,13 +169,25 @@ Rectangle {
         },
         {
             "category": "GENERAL",
+            "label": "MASTER ATTENUATOR",
+            "values": ["-12dB", "-6dB", "0dB"],
+            "get": () => root.attenuation(mainAttenuator.value),
+            "set": index => root.setSaved(mainAttenuator, Math.pow(10, (index - 2) * 6 / 20))
+        },
+        {
+            "category": "GENERAL",
+            "label": "BOOTH MONITOR ATTENUATOR",
+            "values": ["-12dB", "-6dB", "0dB"],
+            "get": () => root.attenuation(boothAttenuator.value),
+            "set": index => root.setSaved(boothAttenuator, Math.pow(10, (index - 2) * 6 / 20))
+        },
+        {
+            "category": "GENERAL",
             "label": "HEADPHONES MONO SPLIT/STEREO",
             "values": ["STEREO", "MONO SPLIT"],
             "get": () => headSplit.value > 0 ? 1 : 0,
             "set": index => {
-                headSplit.value = index;
-                // Android skips the regular shutdown, which saves it
-                Mixxx.MobileLibrary.saveControl(headSplit.group, headSplit.key);
+                root.setSaved(headSplit, index);
             }
         },
         {
@@ -164,6 +240,15 @@ Rectangle {
         return lines;
     }
 
+    // Android skips the regular shutdown, which saves the controls
+    function setSaved(control, value) {
+        control.value = value;
+        Mixxx.MobileLibrary.saveControl(control.group, control.key);
+    }
+    // -12, -6 or 0 dB
+    function attenuation(gain) {
+        return root.nearest([0.2512, 0.5012, 1], gain, 0.02);
+    }
     function nearest(values, value, tolerance) {
         return values.findIndex(entry => Math.abs(entry - value) < tolerance);
     }
@@ -231,6 +316,51 @@ Rectangle {
 
     onVisibleChanged: root.choosing = false
 
+    component Setting: Mixxx.ControlProxy {
+        group: "[PlayerSettings]"
+    }
+
+    // See src/engine/playersettings.h
+    Setting {
+        id: quantizeParts
+
+        key: "quantize_parts"
+    }
+    Setting {
+        id: hotcueAutoLoad
+
+        key: "hotcue_auto_load"
+    }
+    Setting {
+        id: autoCueLevel
+
+        key: "auto_cue_level"
+    }
+    Setting {
+        id: onAirDisplay
+
+        key: "on_air_display"
+    }
+    Setting {
+        id: playMode
+
+        key: "play_mode"
+    }
+    Setting {
+        id: divisions
+
+        key: "waveform_divisions"
+    }
+    Setting {
+        id: mainAttenuator
+
+        key: "main_attenuator"
+    }
+    Setting {
+        id: boothAttenuator
+
+        key: "booth_attenuator"
+    }
     Mixxx.ControlProxy {
         id: repeat1
 

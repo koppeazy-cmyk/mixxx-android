@@ -37,7 +37,12 @@ Item {
             ["masterTempo", "MASTER TEMPO", onOff],
             ["tempoRange", "TEMPO", ["±6", "±10", "±16", "WIDE"]],
             ["timeMode", qsTr("TIME"), [qsTr("ELAPSED"), qsTr("REMAIN")]],
+            ["quantizeBeatValue", "Q. BEAT", ["1", "1/2", "1/4", "1/8"]],
+            ["hotcueAutoLoad", "A. HOT CUE", ["OFF", "ON", "rekordbox"]],
             ["autoCue", "AUTO CUE", onOff],
+            ["autoCueLevel", "CUE LEVEL", ["-36dB", "-42dB", "-48dB", "-54dB", "-60dB", "-66dB", "-72dB", "-78dB", "MEMORY"]],
+            ["playMode", "PLAY MODE", ["CONTINUE", "SINGLE"]],
+            ["onAirDisplay", "ON AIR", onOff],
             ["loadLock", "LOAD LOCK", onOff],
             ["channelFaderCurve", qsTr("FADERS"), [qsTr("SMOOTH"), qsTr("LINEAR"), qsTr("FAST")]],
             ["crossfaderCurve", "CROSSFADER", ["CONST. POWER", "SLOW CUT", "FAST CUT"]],
@@ -45,6 +50,7 @@ Item {
             ["beatFxQuantize", "BEAT FX Q", onOff],
             ["talkOverLevel", "TALK OVER", ["−24 dB", "−18 dB", "−12 dB", "−6 dB"]],
             ["waveformColor", qsTr("WAVEFORM"), ["", "", "RGB", "3BAND"]],
+            ["waveformDivisions", "DIVISIONS", ["TIME SCALE", "PHRASE"]],
             ["waveformPosition", qsTr("POSITION"), [qsTr("CENTER"), qsTr("LEFT")]]
         ].filter(row => settings[row[0]] !== undefined && row[2][settings[row[0]]].length > 0).map(row => ({
                     "label": row[1],
@@ -95,6 +101,31 @@ Item {
             // SeekOnLoadMode: the first sound, the main cue for the level
             // MEMORY, or the beginning without AUTO CUE
             Mixxx.Config.controlCueRecall = settings.autoCue === 0 ? 1 : (settings.autoCueLevel === 8 ? 0 : 2);
+        }
+        if (has("autoCueLevel")) {
+            root.setSaved(playerSettings.autoCueLevel, settings.autoCueLevel < 8 ? -36 - 6 * settings.autoCueLevel : -60);
+        }
+        if (has("quantizeBeatValue")) {
+            root.setSaved(playerSettings.quantizeParts, Math.pow(2, settings.quantizeBeatValue));
+        }
+        if (has("hotcueAutoLoad")) {
+            root.setSaved(playerSettings.hotcueAutoLoad, settings.hotcueAutoLoad);
+        }
+        if (has("onAirDisplay")) {
+            root.setSaved(playerSettings.onAirDisplay, settings.onAirDisplay);
+        }
+        if (has("waveformDivisions")) {
+            root.setSaved(playerSettings.divisions, settings.waveformDivisions);
+        }
+        if (has("playMode")) {
+            root.setSaved(playerSettings.playMode, settings.playMode);
+            for (let i = 0; i < deckControls.count; ++i) {
+                deckControls.objectAt(i).repeat.value = 0;
+            }
+            if (settings.playMode === 0) {
+                // CONTINUE plays every track from its start
+                Mixxx.Config.controlCueRecall = 1;
+            }
         }
         if (has("loadLock")) {
             // LoadWhenDeckPlaying: reject or allow
@@ -166,6 +197,35 @@ Item {
 
         target: Mixxx.MobileLibrary
     }
+    // The ones of UTILITY, see src/engine/playersettings.h
+    QtObject {
+        id: playerSettings
+
+        readonly property Mixxx.ControlProxy autoCueLevel: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "auto_cue_level"
+        }
+        readonly property Mixxx.ControlProxy quantizeParts: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "quantize_parts"
+        }
+        readonly property Mixxx.ControlProxy hotcueAutoLoad: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "hotcue_auto_load"
+        }
+        readonly property Mixxx.ControlProxy onAirDisplay: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "on_air_display"
+        }
+        readonly property Mixxx.ControlProxy divisions: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "waveform_divisions"
+        }
+        readonly property Mixxx.ControlProxy playMode: Mixxx.ControlProxy {
+            group: "[PlayerSettings]"
+            key: "play_mode"
+        }
+    }
     Mixxx.ControlProxy {
         id: play1
 
@@ -215,6 +275,10 @@ Item {
             readonly property Mixxx.ControlProxy sync: Mixxx.ControlProxy {
                 group: deckControl.group
                 key: "sync_enabled"
+            }
+            readonly property Mixxx.ControlProxy repeat: Mixxx.ControlProxy {
+                group: deckControl.group
+                key: "repeat"
             }
         }
     }

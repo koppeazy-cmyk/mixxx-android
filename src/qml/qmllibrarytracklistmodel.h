@@ -69,6 +69,8 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
     QVariant data(const QModelIndex& index, int role) const override;
     int columnCount(const QModelIndex& index = QModelIndex()) const override;
     Q_INVOKABLE QUrl getUrl(int row) const;
+    /// The addresses of all tracks, in the order of the list [AI-GENERATED]
+    Q_INVOKABLE QList<QUrl> getUrls() const;
     Q_INVOKABLE mixxx::qml::QmlTrackProxy* getTrack(int row) const;
     Q_INVOKABLE TrackModel::Capabilities getCapabilities() const;
     Q_INVOKABLE bool hasCapabilities(TrackModel::Capabilities caps) const;
@@ -78,6 +80,10 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
             Qt::Orientation orientation,
             int role = Qt::DisplayRole) const override;
     Q_INVOKABLE void sort(int column, Qt::SortOrder order) override;
+    /// [AI-GENERATED] Sorts by a TrackListColumn.SQLColumns that may have no
+    /// column in the list. Returns false if these tracks don't have it.
+    /// [AI-GENERATED]
+    Q_INVOKABLE bool sortBySqlColumn(int sqlColumn, Qt::SortOrder order);
 
   private:
     /// Maps a ColumnCache column to the column of the source model

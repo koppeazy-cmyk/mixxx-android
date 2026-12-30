@@ -21,6 +21,9 @@ class QmlEffectsManagerProxy : public QObject {
                     MEMBER m_pQuickChainPresetModel CONSTANT)
     Q_PROPERTY(mixxx::qml::QmlChainPresetModel* standardChainPresetModel
                     MEMBER m_pStandardChainPresetModel CONSTANT)
+    /// The equalizers of the decks cut a band completely, or only down to
+    /// -26 dB [AI-GENERATED]
+    Q_PROPERTY(bool eqIsolator READ eqIsolator WRITE setEqIsolator NOTIFY eqIsolatorChanged)
     QML_NAMED_ELEMENT(EffectsManager)
     QML_SINGLETON
 
@@ -33,10 +36,16 @@ class QmlEffectsManagerProxy : public QObject {
             int unitNumber, int effectNumber) const;
     Q_INVOKABLE mixxx::qml::QmlEffectUnitProxy* getEffectUnit(int unitNumber) const;
 
+    bool eqIsolator() const;
+    void setEqIsolator(bool isolator);
+
     static QmlEffectsManagerProxy* create(QQmlEngine* pQmlEngine, QJSEngine* pJsEngine);
     static void registerEffectsManager(std::shared_ptr<EffectsManager> pEffectsManager) {
         s_pEffectManager = std::move(pEffectsManager);
     }
+
+  signals:
+    void eqIsolatorChanged();
 
   private:
     static inline std::shared_ptr<EffectsManager> s_pEffectManager;
