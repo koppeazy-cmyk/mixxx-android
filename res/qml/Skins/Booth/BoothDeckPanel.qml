@@ -792,6 +792,18 @@ Rectangle {
             anchors.fill: parent
             color: "#141518"
         }
+        Mixxx.ControlProxy {
+            id: fileBpmControl
+
+            group: root.group
+            key: "file_bpm"
+        }
+        FontMetrics {
+            id: sectionMetrics
+
+            font.bold: true
+            font.pixelSize: root.slim ? 8 : 9
+        }
         Repeater {
             model: root.loaded && root.deckPlayer && root.deckPlayer.hasTrackSense ? root.deckPlayer.trackSections : []
 
@@ -803,36 +815,45 @@ Rectangle {
                 width: Math.max(2, Math.round((modelData.endFraction - modelData.startFraction) * sectionBar.width) - 1)
                 x: Math.round(modelData.startFraction * sectionBar.width)
 
-                // The name, or a short one in a section that is too narrow
+                // The name with the length in beats, the name or a short one:
+                // the first that fits
                 Text {
-                    readonly property string fullName: modelData.label.toUpperCase().replace("BUILDUP", "BUILD-UP")
+                    readonly property string fullName: ({
+                            "BREAK": "BREAKDOWN"
+                        })[modelData.label.toUpperCase()] ?? modelData.label.toUpperCase()
                     readonly property string shortName: ({
                             "INTRO": "IN",
                             "VERSE": "VS",
-                            "BUILD-UP": "UP",
+                            "BUILDUP": "UP",
                             "DROP": "DR",
-                            "BREAK": "BK",
+                            "BREAKDOWN": "BK",
                             "CHORUS": "CH",
                             "BRIDGE": "BR",
                             "OUTRO": "OU"
                         })[fullName] ?? fullName.slice(0, 2)
+                    // In whole bars
+                    readonly property int beats: 4 * Math.round((modelData.endSeconds - modelData.startSeconds) * fileBpmControl.value / 240)
 
-                    // The size that the full name fits with
-                    readonly property int fullSize: Math.min(root.slim ? 8 : 10, Math.floor(10 * (parent.width - 1) / Math.max(1, fullMetrics.width)))
+                    readonly property real room: parent.width - 2
+                    // Down to 7 pixels for a name, the length only at full size
+                    readonly property real smallest: 7 / sectionMetrics.font.pixelSize
+                    readonly property string fitting: {
+                        const name = modelData.label.toUpperCase();
+                        const width = text => sectionMetrics.advanceWidth(text);
+                        if (beats > 0) {
+                            const long = [fullName + "  " + beats, name + "  " + beats].find(text => width(text) <= room);
+                            if (long) {
+                                return long;
+                            }
+                        }
+                        return [fullName, name].find(text => width(text) * smallest <= room) ?? (parent.width >= 11 ? shortName : "");
+                    }
 
                     anchors.centerIn: parent
                     color: "#ffffff"
                     font.bold: true
-                    font.pixelSize: fullSize >= 7 ? fullSize : 8
-                    text: fullSize >= 7 ? fullName : (parent.width >= 11 ? shortName : "")
-
-                    TextMetrics {
-                        id: fullMetrics
-
-                        font.bold: true
-                        font.pixelSize: 10
-                        text: modelData.label.toUpperCase().replace("BUILDUP", "BUILD-UP")
-                    }
+                    font.pixelSize: Math.max(7, Math.min(sectionMetrics.font.pixelSize, Math.floor(sectionMetrics.font.pixelSize * room / Math.max(1, sectionMetrics.advanceWidth(fitting)))))
+                    text: fitting
                 }
 
                 MouseArea {

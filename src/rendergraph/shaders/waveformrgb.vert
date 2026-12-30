@@ -88,7 +88,7 @@ void main() {
     highp float maxComponent = max(color.r, max(color.g, color.b));
     // [AI-GENERATED] More saturated, the same as mixxx::vividComponent()
     // (vividcolor.h) [AI-GENERATED]
-    vColor = maxComponent > 0.0 ? pow(max(color / maxComponent, vec3(0.0)), vec3(2.5)) : vec3(0.0);
+    vColor = maxComponent > 0.0 ? pow(max(color / maxComponent, vec3(0.0)), vec3(1.8)) : vec3(0.0);
 
     highp float height = ubuf.heightFactor * eqGain * maxima.a;
     gl_Position = ubuf.matrix *

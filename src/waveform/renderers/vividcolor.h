@@ -10,11 +10,13 @@ namespace mixxx {
 /// Makes the mixed colors of the RGB waveforms more saturated on Android, where
 /// the mix of the three bands is pale otherwise. `component` is a color
 /// component after the division by the largest one (0.0 to 1.0), so the
-/// brightness stays and only the smaller components get darker.
+/// brightness stays and only the smaller components get darker. Low enough for
+/// pink (all bands), violet (low and high), cyan (mid and high) and yellow (low
+/// and mid) to stay visible.
 template<typename T>
 inline T vividComponent(T component) {
 #ifdef Q_OS_ANDROID
-    return component * component * std::sqrt(component);
+    return std::pow(component, static_cast<T>(1.8));
 #else
     return component;
 #endif

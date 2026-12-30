@@ -13,7 +13,7 @@ Image {
     // Low, mid and high, the same palettes as in WaveformOverview
     readonly property var palettes: [
         "2154d7-97632d-d5c2a2",
-        "ff2e2e-22e668-2b92ff",
+        "990c1b-0c9030-2d5aff",
         "1f5eff-ff8c1a-d9f4ff",
         "2b6cff-28e066-ff3344",
         "0068ff-00e858-f5faff"

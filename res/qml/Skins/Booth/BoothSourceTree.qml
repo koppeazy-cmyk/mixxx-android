@@ -214,8 +214,8 @@ Mixxx.LibrarySourceTree {
             tap.onTapped: (eventPoint, button) => {
                 tableView.selectionModel.selectRow(row);
                 // [AI-GENERATED] The choice of the deck, once it can't become
-                // a double tap [AI-GENERATED]
-                if (button === Qt.LeftButton) {
+                // a double tap. A finger has no button. [AI-GENERATED]
+                if (button !== Qt.RightButton) {
                     root.infoTarget?.openLoadMenu(eventPoint.scenePosition);
                 }
             }

@@ -89,7 +89,7 @@ mixxx::qml::LibraryWaveformColors parseColors(const QString& text) {
             return colors;
         }
     }
-    return {QColor(255, 46, 46), QColor(34, 230, 104), QColor(43, 146, 255)};
+    return {QColor(153, 12, 27), QColor(12, 144, 48), QColor(45, 90, 255)};
 }
 
 } // namespace
