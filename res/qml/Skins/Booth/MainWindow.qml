@@ -505,6 +505,9 @@ Item {
         readonly property real rowHeight: Math.max(18, (height - header.height - 2) / 4)
         // The texts grow with the rows as long as they fit the width
         readonly property real textUnit: Math.min(rowHeight, width * 0.28)
+        // [AI-GENERATED] The key and the bars stand out, the labels stay small [AI-GENERATED]
+        readonly property int valueSize: Math.max(root.compact ? 11 : 16, Math.round(textUnit * 0.5))
+        readonly property int labelSize: Math.max(root.compact ? 9 : 11, Math.round(textUnit * 0.27))
         // Bars and beats to the end of the track, as a player counts down to
         // the next memory cue
         readonly property string barsLeft: {
@@ -604,14 +607,14 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     color: "#b9bcc2"
                     font.family: "Open Sans"
-                    font.pixelSize: root.compact ? 11 : Math.round(header.height * 0.46)
+                    font.pixelSize: root.compact ? 11 : deckInfo.labelSize
                     text: qsTr("DECK %1").arg(deckInfo.deckNumber)
                 }
                 Rectangle {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    color: "#0f7fa6"
+                    color: deckInfo.deckNumber === 1 ? "#1f6fd1" : "#e8650f"
                     height: 2
                 }
             }
@@ -635,7 +638,7 @@ Item {
                         border.color: "#d8dadd"
                         border.width: 1
                         color: "transparent"
-                        height: Math.round(deckInfo.textUnit * 0.42)
+                        height: Math.round(deckInfo.textUnit * 0.36)
                         width: Math.round(height * 1.25)
 
                         Text {
@@ -652,7 +655,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.textUnit * 0.56)
+                        font.pixelSize: deckInfo.valueSize
                         text: deckInfo.loaded ? (Mixxx.KeyUtils.keyToString(keyControl.value, 3) || "--") : "--"
                     }
                 }
@@ -667,7 +670,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ff2d2d"
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.textUnit * 0.52)
+                        font.pixelSize: deckInfo.valueSize
                         text: deckInfo.barsLeft
                     }
                     Text {
@@ -676,7 +679,7 @@ Item {
                         anchors.leftMargin: 5
                         color: barsValue.color
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.textUnit * 0.34)
+                        font.pixelSize: Math.max(9, Math.round(deckInfo.textUnit * 0.24))
                         text: qsTr("Bars")
                     }
                 }
@@ -706,7 +709,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             color: toggleRow.on ? "#f84417" : "#8a8e96"
                             font.family: "Open Sans"
-                            font.pixelSize: Math.round(deckInfo.textUnit * 0.42)
+                            font.pixelSize: deckInfo.labelSize
                             text: toggleRow.modelData.label
                         }
                         MouseArea {
@@ -941,7 +944,8 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: content.gap
             height: root.viewMode !== 1 ? (root.compact ? 58 : 84) : Math.round(root.height * (root.compact ? 0.36 : 0.3))
-            spacing: content.gap
+            // [AI-GENERATED] Set apart like the decks on a player [AI-GENERATED]
+            spacing: root.compact ? content.gap : Math.round(root.width * 0.014)
 
             Booth.BoothDeckPanel {
                 deckNumber: 1
@@ -980,6 +984,10 @@ Item {
         Item {
             id: middle
 
+            // [AI-GENERATED] The space between the decks and to the panels below,
+            // like on a player [AI-GENERATED]
+            readonly property int deckGap: root.compact ? content.gap : Math.round(height * 0.04)
+
             // The FX Station takes its place, or covers it
             visible: !fxStationLoader.active
 
@@ -991,6 +999,7 @@ Item {
             anchors.topMargin: content.gap
 
             Item {
+                anchors.bottomMargin: middle.deckGap - content.gap
                 anchors.fill: parent
                 visible: !root.browsing && !root.xyView
 
@@ -1002,7 +1011,7 @@ Item {
                     anchors.leftMargin: content.gap
                     // Level with the waveforms
                     anchors.top: phaseMeter.bottom
-                    spacing: content.gap
+                    spacing: middle.deckGap
                     visible: !(root.djView && root.compact)
                     width: visible ? (root.compact ? 86 : (root.djView ? 124 : 146)) : 0
 
@@ -1038,17 +1047,19 @@ Item {
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
                     anchors.rightMargin: content.gap
                     anchors.top: phaseMeter.bottom
+                    // [AI-GENERATED] Each waveform stays level with its deck card [AI-GENERATED]
+                    spacing: root.compact ? 0 : middle.deckGap
 
                     Skin.WaveformDisplay {
                         group: "[Channel1]"
-                        height: parent.height / 2
+                        height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
                         width: parent.width
                     }
                     Skin.WaveformDisplay {
                         group: "[Channel2]"
-                        height: parent.height / 2
+                        height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
                         width: parent.width

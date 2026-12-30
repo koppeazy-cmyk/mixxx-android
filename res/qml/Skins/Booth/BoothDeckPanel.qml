@@ -132,14 +132,15 @@ Rectangle {
 
         required property string label
         property bool on: false
-        property color onColor: "#ff6a13"
+        // [AI-GENERATED] The red of QUANTIZE [AI-GENERATED]
+        property color onColor: "#f84417"
         signal clicked
         signal pressAndHold
 
         border.color: on ? onColor : "#8a8d93"
         border.width: 1
         color: "transparent"
-        height: Math.round(root.unit * 1.8)
+        height: (info.height - chips.spacing) / 2
         width: Math.round(root.unit * 6.6)
 
         Text {
@@ -308,12 +309,10 @@ Rectangle {
 
             anchors.left: parent.left
             anchors.top: parent.top
-            // From the top to the bottom of the BPM box
-            spacing: parent.height - 2 * tempoChip.height
+            // [AI-GENERATED] Close together; both fill the height of the BPM box [AI-GENERATED]
+            spacing: Math.round(root.unit * 0.45)
 
             Chip {
-                id: tempoChip
-
                 label: qsTr("MASTER TEMPO")
                 on: keylockControl.value > 0
                 onClicked: keylockControl.value = keylockControl.value > 0 ? 0 : 1
@@ -446,15 +445,17 @@ Rectangle {
             anchors.right: parent.right
             anchors.top: parent.top
             border.color: root.leader ? "#ff6a13" : "#d8dadd"
-            border.width: root.leader ? 2 : 1
+            border.width: 1
             color: "transparent"
             width: Math.max(Math.round(root.unit * 6.2), bpmCaption.implicitWidth + masterText.implicitWidth + 12)
 
             Row {
+                id: bpmHeader
+
                 anchors.left: parent.left
-                anchors.leftMargin: 2
+                anchors.leftMargin: 1
                 anchors.top: parent.top
-                anchors.topMargin: 2
+                anchors.topMargin: 1
 
                 Caption {
                     id: bpmCaption
@@ -462,6 +463,7 @@ Rectangle {
                     color: "#ffffff"
                     font.bold: true
                     font.family: "Open Sans"
+                    font.pixelSize: masterText.font.pixelSize
                     leftPadding: 5
                     rightPadding: 5
                     text: "BPM"
@@ -470,7 +472,7 @@ Rectangle {
                     color: "#ff6a13"
                     height: bpmCaption.implicitHeight
                     visible: root.leader
-                    width: Math.max(masterText.implicitWidth + 8, bpmBox.width - bpmCaption.implicitWidth - 4)
+                    width: Math.max(masterText.implicitWidth + 8, bpmBox.width - bpmCaption.implicitWidth - 2)
 
                     Text {
                         id: masterText
@@ -479,15 +481,19 @@ Rectangle {
                         color: "#000000"
                         font.bold: true
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(root.unit * 0.95)
+                        font.pixelSize: Math.round(root.unit * 0.8)
                         text: qsTr("MASTER")
                     }
                 }
             }
+            // [AI-GENERATED] The digits, 0.714 of the font size high, are centered
+            // in the room below the header [AI-GENERATED]
             Row {
-                anchors.bottom: parent.bottom
+                readonly property real headerBottom: bpmHeader.y + bpmHeader.height
+
                 anchors.right: parent.right
-                anchors.rightMargin: 5
+                anchors.rightMargin: Math.round(root.unit * 0.55)
+                y: Math.round((headerBottom + bpmBox.height + bpmWhole.font.pixelSize * 0.714) / 2 - bpmWhole.baselineOffset)
 
                 Text {
                     id: bpmWhole
@@ -495,16 +501,14 @@ Rectangle {
                     color: root.leader ? "#ff6a13" : (root.loaded ? "#ffffff" : "#5c6068")
                     font.family: "Open Sans"
                     font.letterSpacing: -0.5
-                    font.pixelSize: Math.round(root.unit * 2.7)
-                    font.weight: Font.DemiBold
+                    font.pixelSize: Math.round(root.unit * 2.25)
                     text: root.loaded ? Math.floor(bpmControl.value) : "--"
                 }
                 Text {
                     anchors.baseline: bpmWhole.baseline
                     color: bpmWhole.color
                     font.family: "Open Sans"
-                    font.pixelSize: Math.round(root.unit * 1.6)
-                    font.weight: Font.DemiBold
+                    font.pixelSize: Math.round(root.unit * 1.3)
                     text: root.loaded ? "." + Math.floor((bpmControl.value % 1) * 10) : ".-"
                 }
             }
@@ -529,7 +533,7 @@ Rectangle {
 
         // The height of the capitals and digits of Open Sans, in font sizes
         readonly property real capHeight: 0.714
-        readonly property int labelSize: Math.round(root.unit * 0.48)
+        readonly property int labelSize: Math.round(root.unit * 0.62)
         readonly property int valueSize: Math.round(root.unit * 1.3)
         readonly property real labelHeight: labelSize * capHeight
         readonly property real valueHeight: valueSize * capHeight
@@ -651,7 +655,8 @@ Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: 4
         anchors.top: info.bottom
-        anchors.topMargin: 3
+        // [AI-GENERATED] Room below the times [AI-GENERATED]
+        anchors.topMargin: Math.round(root.unit * 0.45)
         compact: true
         group: root.group
         showPhraseMeter: false
