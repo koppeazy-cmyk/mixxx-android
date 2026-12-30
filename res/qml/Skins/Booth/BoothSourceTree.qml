@@ -1,4 +1,5 @@
 import "../../Library" as LibraryComponent
+import "../../PlayedTracks"
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
@@ -174,15 +175,26 @@ Mixxx.LibrarySourceTree {
         feature: Mixxx.LibraryFeatureSource.Feature.Recordings
     }
 
-    // A cell of a track row: dark rows, the selected one lit in blue. Tap
+    // [AI-GENERATED] A track on a deck is written in a pale olive green, one
+    // that was played already in vivid green [AI-GENERATED]
+    readonly property color loadedColor: "#6a9e1f"
+    readonly property color playedColor: "#20d420"
+
+    // A cell of a track row: dark rows, the selected one lit in grey. Tap
     // selects, double tap loads (see BoothBrowse.loadRow), long press opens
     // the track menu.
     component RowCell: Rectangle {
         id: rowCell
 
         readonly property var caps: capabilities
+        // [AI-GENERATED] See PlayedTracks.qml [AI-GENERATED]
+        readonly property bool loaded: PlayedTracks.isLoaded(file_url)
+        readonly property bool played: PlayedTracks.wasPlayed(file_url)
 
-        color: selected ? "#1e5fb4" : (row % 2 === 0 ? "#0c0d0f" : "#16181b")
+        // [AI-GENERATED] Grey, so that both greens are clear on the selected row [AI-GENERATED]
+        readonly property color rowColor: selected ? "#34373c" : (row % 2 === 0 ? "#0c0d0f" : "#16181b")
+
+        color: rowCell.rowColor
         implicitHeight: 40
 
         LibraryComponent.Track {
@@ -214,7 +226,8 @@ Mixxx.LibrarySourceTree {
 
         property bool alignRight: false
         property bool dim: false
-        property color textColor: selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")
+        readonly property color plainColor: textCell.loaded ? root.loadedColor : (textCell.played ? root.playedColor : (selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")))
+        property color textColor: textCell.plainColor
         // The info panel field this column fills, if any
         property string infoKey: ""
 
@@ -237,15 +250,15 @@ Mixxx.LibrarySourceTree {
             when: selected && !!root.infoTarget && textCell.infoKey.length > 0
         }
     }
-    // Bright green for the key of a deck, dark green for a harmonic match
+    // [AI-GENERATED] Bright green for the keys that mix with a deck: the same
+    // key or a harmonic match [AI-GENERATED]
     component KeyCell: TextCell {
         id: keyCell
 
-        readonly property int match: root.keyMatches.level(display)
+        readonly property bool match: root.keyMatches.level(display) > 0
 
-        alignRight: true
-        color: match === 2 ? "#00c853" : (match === 1 ? "#1b7a3d" : (selected ? "#1e5fb4" : (row % 2 === 0 ? "#0c0d0f" : "#16181b")))
+        color: keyCell.match ? "#00ff00" : keyCell.rowColor
         infoKey: "key"
-        textColor: match === 2 ? "#000000" : (match === 1 || selected ? "#ffffff" : "#e6e8eb")
+        textColor: keyCell.match ? "#000000" : keyCell.plainColor
     }
 }
