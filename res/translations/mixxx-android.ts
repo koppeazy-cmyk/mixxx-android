@@ -4510,6 +4510,10 @@ Aborting the operation to avoid library inconsistencies</source>
 </context>
 <context>
     <name>TrackList</name>
+        <message>
+            <source>No headphone output is set</source>
+            <translation type="unfinished"></translation>
+        </message>
     <message>
         <source>Select a track to load</source>
         <translation type="unfinished"></translation>

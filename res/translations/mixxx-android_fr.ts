@@ -4665,6 +4665,10 @@ Abandon de l'opération pour éviter toute incohérence dans la bibliothèque</t
     <context>
         <name>TrackList</name>
         <message>
+            <source>No headphone output is set</source>
+            <translation>Aucune sortie casque n'est réglée</translation>
+        </message>
+        <message>
             <source>Select a track to load</source>
             <translation>Sélectionnez une piste à charger</translation>
         </message>

@@ -117,10 +117,7 @@ void AnalyzerTrackSense::clearAiMagicCues(const TrackPointer& pTrack) {
 }
 
 // static
-void AnalyzerTrackSense::recolorAiMagicCues(const TrackPointer& pTrack) {
-    if (!pTrack) {
-        return;
-    }
+RgbColor AnalyzerTrackSense::currentAiMagicCueColor(RgbColor color, const QString& label) {
     using Type = analyzer::TrackSenseSectionType;
     struct PreviousColor {
         uint32_t rgb;
@@ -135,19 +132,31 @@ void AnalyzerTrackSense::recolorAiMagicCues(const TrackPointer& pTrack) {
             {0x06B6D4, Type::Outro},
             {0xEC4899, Type::Chorus},
     };
+    if (!isAiMagicCueLabel(label)) {
+        return color;
+    }
+    for (const auto& previous : kPreviousColors) {
+        if (color == RgbColor(previous.rgb)) {
+            return RgbColor(analyzer::TrackSenseDsp::defaultColorForType(previous.type));
+        }
+    }
+    return color;
+}
+
+// static
+void AnalyzerTrackSense::recolorAiMagicCues(const TrackPointer& pTrack) {
+    if (!pTrack) {
+        return;
+    }
     const QList<CuePointer> cues = pTrack->getCuePoints();
     for (const CuePointer& pCue : cues) {
-        if (!pCue || pCue->getType() != CueType::HotCue ||
-                !isAiMagicCueLabel(pCue->getLabel())) {
+        if (!pCue || pCue->getType() != CueType::HotCue) {
             continue;
         }
         const RgbColor color = pCue->getColor();
-        for (const auto& previous : kPreviousColors) {
-            if (color == RgbColor(previous.rgb)) {
-                pCue->setColor(RgbColor(
-                        analyzer::TrackSenseDsp::defaultColorForType(previous.type)));
-                break;
-            }
+        const RgbColor currentColor = currentAiMagicCueColor(color, pCue->getLabel());
+        if (color != currentColor) {
+            pCue->setColor(currentColor);
         }
     }
 }

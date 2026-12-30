@@ -5,6 +5,7 @@
 #include "library/trackmodel.h"
 #include "qml/qmllibrarytracklistcolumn.h"
 #include "qml/qmltrackproxy.h"
+#include "track/trackid.h"
 
 namespace mixxx {
 namespace qml {
@@ -81,6 +82,8 @@ class QmlLibraryTrackListModel : public QIdentityProxyModel {
   private:
     /// Maps a ColumnCache column to the column of the source model
     int sourceColumn(int column) const;
+    /// The waveform of the track has a new URL
+    void updateWaveformArt(TrackId trackId);
 
     std::vector<parented_ptr<QmlLibraryTrackListColumn>> m_columns;
 

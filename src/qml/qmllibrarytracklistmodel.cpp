@@ -126,22 +126,27 @@ QmlLibraryTrackListModel::QmlLibraryTrackListModel(
                 OverviewCache::instance(),
                 &OverviewCache::overviewChanged,
                 this,
-                [this](TrackId trackId) {
-                    const auto* const pTrackModel =
-                            dynamic_cast<TrackModel*>(sourceModel());
-                    if (!pTrackModel || !trackId.isValid() || m_columns.empty()) {
-                        return;
-                    }
-                    const QVector<int> rows = pTrackModel->getTrackRows(trackId);
-                    for (const int row : rows) {
-                        if (row >= 0 && row < rowCount()) {
-                            emit dataChanged(index(row, 0),
-                                    index(row, columnCount() - 1),
-                                    {WaveformArt});
-                        }
-                    }
-                },
+                &QmlLibraryTrackListModel::updateWaveformArt,
                 Qt::QueuedConnection);
+    }
+    connect(LibraryWaveformNotifier::instance(),
+            &LibraryWaveformNotifier::waveformChanged,
+            this,
+            &QmlLibraryTrackListModel::updateWaveformArt);
+}
+
+void QmlLibraryTrackListModel::updateWaveformArt(TrackId trackId) {
+    const auto* const pTrackModel = dynamic_cast<TrackModel*>(sourceModel());
+    if (!pTrackModel || !trackId.isValid() || m_columns.empty()) {
+        return;
+    }
+    const QVector<int> rows = pTrackModel->getTrackRows(trackId);
+    for (const int row : rows) {
+        if (row >= 0 && row < rowCount()) {
+            emit dataChanged(index(row, 0),
+                    index(row, columnCount() - 1),
+                    {WaveformArt});
+        }
     }
 }
 

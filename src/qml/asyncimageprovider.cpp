@@ -100,6 +100,12 @@ AsyncImageProvider::AsyncImageProvider(
           m_pConfig(std::move(pConfig)) {
     m_waveformPool.setMaxThreadCount(1);
     m_waveformPool.setThreadPriority(QThread::LowPriority);
+    if (m_pConfig) {
+        connect(&m_pTrackCollectionManager->internalCollection()->getTrackDAO(),
+                &TrackDAO::trackClean,
+                this,
+                &clearUnsavedLibraryWaveformCues);
+    }
     if (m_pConfig && OverviewCache::isCreated()) {
         connect(OverviewCache::instance(),
                 &OverviewCache::overviewChanged,

@@ -4,6 +4,7 @@
 #include "analyzer/analyzer.h"
 #include "analyzer/tracksensedsp.h"
 #include "preferences/usersettings.h"
+#include "util/color/rgbcolor.h"
 
 namespace mixxx {
 
@@ -32,6 +33,8 @@ class AnalyzerTrackSense : public Analyzer {
     /// Gives the cues of an older analysis the current colors of their
     /// sections. Cues that the user added, renamed or colored stay as they are.
     static void recolorAiMagicCues(const TrackPointer& pTrack);
+    /// The color that recolorAiMagicCues() gives to a hot cue
+    static RgbColor currentAiMagicCueColor(RgbColor color, const QString& label);
 
   private:
     UserSettingsPointer m_pConfig;

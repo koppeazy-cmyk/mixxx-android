@@ -9,6 +9,8 @@ Image {
 
     // The waveform_art of the row
     required property url waveform
+    // The hot cues above the waveform
+    property bool showCues: false
 
     // Low, mid and high, the same palettes as in WaveformOverview
     readonly property var palettes: [
@@ -22,7 +24,7 @@ Image {
 
     asynchronous: true
     fillMode: Image.Stretch
-    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors : ""
+    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors + (root.showCues ? "/cues" : "") : ""
     // About the pixels of the column on a tablet. Fixed, so resizing the column
     // doesn't draw it again.
     sourceSize.height: 90

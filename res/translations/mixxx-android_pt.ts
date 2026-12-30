@@ -4661,6 +4661,10 @@ A cancelar a operação para evitar inconsistências na biblioteca</translation>
     <context>
         <name>TrackList</name>
         <message>
+            <source>No headphone output is set</source>
+            <translation>Nenhuma saída de fones configurada</translation>
+        </message>
+        <message>
             <source>Select a track to load</source>
             <translation>Seleciona uma faixa para carregar</translation>
         </message>

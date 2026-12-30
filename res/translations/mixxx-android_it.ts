@@ -4661,6 +4661,10 @@ Operazione annullata per evitare incoerenze nella libreria</translation>
     <context>
         <name>TrackList</name>
         <message>
+            <source>No headphone output is set</source>
+            <translation>Nessuna uscita cuffie impostata</translation>
+        </message>
+        <message>
             <source>Select a track to load</source>
             <translation>Seleziona una traccia da caricare</translation>
         </message>
