@@ -170,14 +170,18 @@ Mixxx.LibrarySourceTree {
             preferredWidth: 66
 
             delegate: TextCell {
-                alignRight: true
+                // [AI-GENERATED] Centered under the text of the header, which
+                // starts 15 from the left of the column [AI-GENERATED]
+                alignCenter: true
                 infoKey: "bpm"
+                leftSpace: 5
+                rightSpace: 15
             }
         },
         Mixxx.TrackListColumn {
             columnIdx: Mixxx.TrackListColumn.SQLColumns.Key
-            label: qsTr("KEY")
-            preferredWidth: 58
+            label: "KEY"
+            preferredWidth: 50
 
             delegate: KeyCell {
             }
@@ -186,12 +190,14 @@ Mixxx.LibrarySourceTree {
             autoHideWidth: 760
             columnIdx: Mixxx.TrackListColumn.SQLColumns.DateAdded
             label: qsTr("ADDED")
-            preferredWidth: 96
+            preferredWidth: 110
 
             delegate: TextCell {
                 alignRight: true
                 dim: true
                 infoKey: "added"
+                // [AI-GENERATED] Beside the scroll bar, not under it [AI-GENERATED]
+                rightSpace: 19
             }
         }
     ]
@@ -293,21 +299,24 @@ Mixxx.LibrarySourceTree {
     component TextCell: RowCell {
         id: textCell
 
+        property bool alignCenter: false
         property bool alignRight: false
         property bool dim: false
         readonly property color plainColor: textCell.loaded ? root.loadedColor : (textCell.played ? root.playedColor : (selected ? "#ffffff" : (textCell.dim ? "#9a9ea6" : "#e6e8eb")))
         property color textColor: textCell.plainColor
         // The info panel field this column fills, if any
         property string infoKey: ""
+        property int leftSpace: 10
+        property int rightSpace: 10
 
         Text {
             anchors.fill: parent
-            anchors.leftMargin: 10
-            anchors.rightMargin: 10
+            anchors.leftMargin: textCell.leftSpace
+            anchors.rightMargin: textCell.rightSpace
             color: textCell.textColor
             elide: Text.ElideRight
             font.pixelSize: 15
-            horizontalAlignment: textCell.alignRight ? Text.AlignRight : Text.AlignLeft
+            horizontalAlignment: textCell.alignCenter ? Text.AlignHCenter : (textCell.alignRight ? Text.AlignRight : Text.AlignLeft)
             text: display ?? ""
             verticalAlignment: Text.AlignVCenter
         }
@@ -326,8 +335,12 @@ Mixxx.LibrarySourceTree {
 
         readonly property bool match: root.keyMatches.level(display) > 0
 
+        // [AI-GENERATED] Centered under the header, as the BPM [AI-GENERATED]
+        alignCenter: true
         color: keyCell.match ? "#00ff00" : keyCell.rowColor
         infoKey: "key"
+        leftSpace: 0
+        rightSpace: 0
         textColor: keyCell.match ? "#000000" : keyCell.plainColor
     }
 }
