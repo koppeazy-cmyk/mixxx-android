@@ -17,6 +17,8 @@ Image {
     readonly property bool layered: root.showCues && Mixxx.Config.waveformPalette === 2
     // RGB in two bars like in rekordbox
     readonly property bool player: root.showCues && Mixxx.Config.waveformPalette === 1
+    // The same in blue
+    readonly property bool blue: root.showCues && Mixxx.Config.waveformPalette === 5
 
     // Low, mid and high, the same palettes as in WaveformOverview
     readonly property var palettes: [
@@ -24,13 +26,14 @@ Image {
         "990c1b-0c9030-2d5aff",
         "1f5eff-ff8c1a-d9f4ff",
         "2b6cff-28e066-ff3344",
-        "0068ff-00e858-f5faff"
+        "0068ff-00e858-f5faff",
+        "006890-00a8e8-c8e0e8"
     ]
     readonly property string colors: root.layered ? "0054e0-f8a000-f8f0d8" : root.palettes[Mixxx.Config.waveformPalette] ?? root.palettes[1]
 
     asynchronous: true
     fillMode: Image.Stretch
-    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors + (root.showCues ? "/cues" : "") + (root.layered ? "/layers" : (root.player ? "/player" : "")) : ""
+    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors + (root.showCues ? "/cues" : "") + (root.layered ? "/layers" : (root.player ? "/player" : (root.blue ? "/blue" : ""))) : ""
     // About the pixels of the column on a tablet. Fixed, so resizing the column
     // doesn't draw it again.
     sourceSize.height: root.showCues ? 110 : 90

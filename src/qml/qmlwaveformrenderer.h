@@ -212,9 +212,9 @@ class QmlWaveformRendererSignal
 class QmlWaveformRendererRGB
         : public QmlWaveformRendererSignal {
     Q_OBJECT
-    // [AI-GENERATED] The colors of a player; the ones set here aren't used then.
-    // Not with the split stereo signal [AI-GENERATED]
-    Q_PROPERTY(bool playerColors MEMBER m_playerColors NOTIFY playerColorsChanged)
+    // [AI-GENERATED] The looks of a player: 1 RGB, 2 three bands, 3 blue; the colors
+    // set here aren't used then. Not with the split stereo signal [AI-GENERATED]
+    Q_PROPERTY(int playerStyle MEMBER m_playerStyle NOTIFY playerStyleChanged)
     QML_NAMED_ELEMENT(WaveformRendererRGB)
 
   public:
@@ -226,10 +226,10 @@ class QmlWaveformRendererRGB
             const override;
 
   signals:
-    void playerColorsChanged(bool playerColors);
+    void playerStyleChanged(int playerStyle);
 
   private:
-    bool m_playerColors{false};
+    int m_playerStyle{0};
 };
 
 class QmlWaveformRendererFiltered

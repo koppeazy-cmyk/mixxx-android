@@ -123,6 +123,12 @@ TEST_F(QmlWaveformOverviewTest, LibraryWaveformShowsHotCues) {
     EXPECT_EQ(qAlpha(player.pixel(5, 80)), 0);
     EXPECT_GE(player.pixelColor(170, 80).value(), 250);
 
+    // [AI-GENERATED] The same in blue [AI-GENERATED]
+    const QImage blue = renderLibraryWaveformWithCues(
+            waveform, size, colors, {}, 1000, {}, LibraryWaveformStyle::Blue);
+    EXPECT_EQ(qAlpha(blue.pixel(170, 20)), 255);
+    EXPECT_GT(blue.pixelColor(170, 80).blue(), blue.pixelColor(170, 80).red());
+
     // Of unknown length
     const QImage unknownLength = renderLibraryWaveformWithCues(
             waveform, size, colors, {{0, 500, cueColor}}, 0);
@@ -178,6 +184,8 @@ TEST_F(QmlWaveformOverviewTest, RendersAvailableSummaryWithoutAnalyzerProgress) 
     const QImage player = paintOverview(&overview);
     ASSERT_TRUE(hasPaintedPixels(player));
     EXPECT_TRUE(imagesDiffer(mono, player));
+    overview.setRenderer(QmlWaveformOverview::Renderer::PlayerBlue);
+    EXPECT_TRUE(imagesDiffer(player, paintOverview(&overview)));
     overview.setRenderer(QmlWaveformOverview::Renderer::HSV);
 
     overview.setNormalized(true);

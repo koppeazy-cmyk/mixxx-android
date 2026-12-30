@@ -176,11 +176,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
         // Drawn by the GPU, see WaveformRendererRGBGpu
         auto pGpuRenderer = std::make_unique<allshader::WaveformRendererRGBGpu>(
                 waveformWidget, options);
-        pGpuRenderer->setPlayerColors(m_playerColors);
+        pGpuRenderer->setPlayerStyle(m_playerStyle);
         connect(this,
-                &QmlWaveformRendererRGB::playerColorsChanged,
+                &QmlWaveformRendererRGB::playerStyleChanged,
                 pGpuRenderer.get(),
-                &allshader::WaveformRendererRGBGpu::setPlayerColors);
+                &allshader::WaveformRendererRGBGpu::setPlayerStyle);
         pRenderer = std::move(pGpuRenderer);
     } else {
         pRenderer.reset(new allshader::WaveformRendererRGB(

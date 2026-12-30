@@ -56,6 +56,8 @@ class QmlWaveformOverview : public QQuickPaintedItem {
         // [AI-GENERATED] Two bars like in rekordbox, see renderPlayerWaveform().
         // Without stereo only, always scaled to the peak of the track [AI-GENERATED]
         Player = 5,
+        // [AI-GENERATED] The same in blue, see kPlayerBlues [AI-GENERATED]
+        PlayerBlue = 6,
     };
     Q_ENUM(Renderer)
 

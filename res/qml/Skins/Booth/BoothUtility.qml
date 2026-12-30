@@ -128,9 +128,10 @@ Rectangle {
         {
             "category": "DECK",
             "label": "WAVEFORM COLOR",
-            "values": ["WARM", "RGB", "3BAND", "MIXXX", "ENGINE"],
-            "get": () => Mixxx.Config.waveformPalette,
-            "set": index => Mixxx.Config.waveformPalette = index
+            // The ones of the players first
+            "values": ["RGB", "3BAND", "BLUE", "WARM", "MIXXX", "ENGINE"],
+            "get": () => [1, 2, 5, 0, 3, 4].indexOf(Mixxx.Config.waveformPalette),
+            "set": index => Mixxx.Config.waveformPalette = [1, 2, 5, 0, 3, 4][index]
         },
         {
             "category": "MIXER",

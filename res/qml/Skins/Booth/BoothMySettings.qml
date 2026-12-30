@@ -49,7 +49,7 @@ Item {
             ["headphonesMonoSplit", qsTr("PHONES"), [qsTr("STEREO"), "MONO SPLIT"]],
             ["beatFxQuantize", "BEAT FX Q", onOff],
             ["talkOverLevel", "TALK OVER", ["−24 dB", "−18 dB", "−12 dB", "−6 dB"]],
-            ["waveformColor", qsTr("WAVEFORM"), ["", "", "RGB", "3BAND"]],
+            ["waveformColor", qsTr("WAVEFORM"), ["BLUE", "", "RGB", "3BAND"]],
             ["waveformDivisions", "DIVISIONS", ["TIME SCALE", "PHRASE"]],
             ["waveformPosition", qsTr("POSITION"), [qsTr("CENTER"), qsTr("LEFT")]]
         ].filter(row => settings[row[0]] !== undefined && row[2][settings[row[0]]].length > 0).map(row => ({
@@ -157,9 +157,9 @@ Item {
             // The gain of the music while talking
             duckStrength.value = Math.pow(10, [-24, -18, -12, -6][settings.talkOverLevel] / 20);
         }
-        if (settings.waveformColor === 2 || settings.waveformColor === 3) {
-            // The palettes RGB Pro and RGB Club
-            Mixxx.Config.waveformPalette = settings.waveformColor === 2 ? 1 : 2;
+        if (settings.waveformColor === 0 || settings.waveformColor === 2 || settings.waveformColor === 3) {
+            // The palettes BLUE, RGB Pro and RGB Club
+            Mixxx.Config.waveformPalette = [5, 1, 1, 2][settings.waveformColor];
         }
         if (has("waveformPosition")) {
             Mixxx.Config.waveformPlayMarkerPosition = settings.waveformPosition === 0 ? 0.5 : 0.25;

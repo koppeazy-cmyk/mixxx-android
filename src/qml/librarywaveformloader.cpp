@@ -317,8 +317,10 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
     }
     image.fill(Qt::transparent);
 
-    // The two bars of `Player` are drawn below
-    const QList<WaveformColumn> columns = style == LibraryWaveformStyle::Player
+    // Their two bars are drawn below
+    const bool player = style == LibraryWaveformStyle::Player ||
+            style == LibraryWaveformStyle::Blue;
+    const QList<WaveformColumn> columns = player
             ? QList<WaveformColumn>()
             : waveformColumns(waveform, width);
     for (int x = 0; x < columns.size(); ++x) {
@@ -347,12 +349,13 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
     }
 
     QPainter painter(&image);
-    if (style == LibraryWaveformStyle::Player) {
+    if (player) {
         painter.drawImage(left,
                 top,
                 renderPlayerWaveform(waveform,
                         QSize(width, bottom - top),
-                        waveform.getDataSize()));
+                        waveform.getDataSize(),
+                        style == LibraryWaveformStyle::Blue));
     }
     const int sectionsTop = qRound(kSectionsTop * scale);
     const int sectionsHeight = qRound(kSectionsHeight * scale);
@@ -527,6 +530,8 @@ void LibraryWaveformResponse::run() {
             const QString styleName = parts.value(5);
             const LibraryWaveformStyle style = styleName == QLatin1String("player")
                     ? LibraryWaveformStyle::Player
+                    : styleName == QLatin1String("blue")
+                    ? LibraryWaveformStyle::Blue
                     : styleName == QLatin1String("layers")
                     ? LibraryWaveformStyle::Layers
                     : LibraryWaveformStyle::Mixed;
