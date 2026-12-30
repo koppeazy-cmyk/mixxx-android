@@ -508,18 +508,14 @@ Item {
         // [AI-GENERATED] The key and the bars stand out, the labels stay small [AI-GENERATED]
         readonly property int valueSize: Math.max(root.compact ? 11 : 16, Math.round(textUnit * 0.5))
         readonly property int labelSize: Math.max(root.compact ? 9 : 11, Math.round(textUnit * 0.27))
-        // Bars and beats to the end of the track, as a player counts down to
-        // the next memory cue
-        readonly property string barsLeft: {
-            if (!loaded || bpmControl.value <= 0) {
-                return "--.-";
-            }
-            const seconds = durationControl.value * (1 - Math.max(0, Math.min(1, positionControl.value)));
-            const beats = Math.floor(seconds * bpmControl.value / 60);
-            const bars = Math.floor(beats / 4);
-            return (bars < 10 ? "0" : "") + bars + "." + (beats % 4 + 1);
-        }
+        // Bars and beats to the next cue
+        readonly property string barsLeft: countdown.valid ? (countdown.bars < 10 ? "0" : "") + countdown.bars + "." + countdown.beatInBar : "--.-"
 
+        Booth.BoothCueCountdown {
+            id: countdown
+
+            group: deckInfo.group
+        }
         Mixxx.ControlProxy {
             id: loadedControl
 
@@ -531,26 +527,6 @@ Item {
 
             group: deckInfo.group
             key: "visual_key"
-        }
-        Mixxx.ControlProxy {
-            id: bpmControl
-
-            group: deckInfo.group
-            key: "bpm"
-        }
-        Mixxx.ControlProxy {
-            id: durationControl
-
-            group: deckInfo.group
-            key: "duration"
-        }
-        Mixxx.ControlProxy {
-            id: positionControl
-
-            group: deckInfo.group
-            key: "playposition"
-            // Changes with every audio buffer; this is enough for the screen
-            updateInterval: 100
         }
         Mixxx.ControlProxy {
             id: quantizeControl

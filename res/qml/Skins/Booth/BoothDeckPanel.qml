@@ -26,6 +26,11 @@ Rectangle {
     readonly property bool playing: playControl.value > 0
     readonly property bool leader: syncLeaderControl.value > 0
     property bool showElapsed: false
+    // [AI-GENERATED] The end of the track is near: the overview and the bar below
+    // it blink in the last 30 seconds, faster in the last 15 [AI-GENERATED]
+    readonly property real remainingSeconds: durationControl.value * (1 - Math.max(0, Math.min(1, positionControl.value)))
+    readonly property bool nearEnd: root.loaded && root.playing && repeatControl.value <= 0 && durationControl.value > 0 && root.remainingSeconds < 30
+    property bool blinkedOff: false
     readonly property real seconds: {
         const position = Math.max(0, Math.min(1, positionControl.value)) * durationControl.value;
         return root.showElapsed ? position : durationControl.value - position;
@@ -40,6 +45,16 @@ Rectangle {
     color: "#000000"
     border.color: root.playing ? "#d8dadd" : "#2a2c30"
     border.width: 1
+
+    onNearEndChanged: root.blinkedOff = false
+
+    Timer {
+        interval: root.remainingSeconds < 15 ? 200 : 500
+        repeat: true
+        running: root.nearEnd
+
+        onTriggered: root.blinkedOff = !root.blinkedOff
+    }
 
     Mixxx.ControlProxy {
         id: trackLoadedControl
@@ -724,12 +739,24 @@ Rectangle {
         playPositionMarkerColor: "transparent"
         // As high as there is room
         normalized: true
+        opacity: root.nearEnd && root.blinkedOff ? 0.15 : 1
         // In the RGB colors of the waveform palette, standing on the bar below
         renderer: Mixxx.WaveformOverview.Renderer.RGB
         showCues: !cueMarkers.shown
         // In the bar below
         showSections: false
         stereo: false
+    }
+    // [AI-GENERATED] The part of the overview that was played is darker, except
+    // when all of it blinks near the end [AI-GENERATED]
+    Rectangle {
+        anchors.bottom: overview.bottom
+        anchors.left: overview.left
+        anchors.top: overview.top
+        color: "#000000"
+        opacity: 0.5
+        visible: root.loaded && !root.nearEnd
+        width: Math.round(overview.width * Math.max(0, Math.min(1, markerControl.value)))
     }
     // The play position, over the cue points, the overview and the sections.
     // A thin red line, like on the players. The thin black edges keep it visible on a
@@ -802,7 +829,8 @@ Rectangle {
             key: "track_samples"
         }
     }
-    // Played (grey) and still to play (white)
+    // Played (grey) and still to play (white), the other way around with the
+    // elapsed time
     Rectangle {
         id: progressBar
 
@@ -811,14 +839,16 @@ Rectangle {
         anchors.bottomMargin: 3
         anchors.left: overview.left
         anchors.right: overview.right
-        color: root.loaded ? "#ffffff" : "#2a2c30"
+        color: root.loaded ? (root.showElapsed && !root.nearEnd ? "#5c6068" : "#ffffff") : "#2a2c30"
         height: 3
+        opacity: root.nearEnd && root.blinkedOff ? 0.15 : 1
         visible: !root.slim
 
         Rectangle {
-            color: "#5c6068"
+            color: root.showElapsed ? "#ffffff" : "#5c6068"
             height: parent.height
-            visible: root.loaded
+            // [AI-GENERATED] The whole bar blinks: little of it is left near the end [AI-GENERATED]
+            visible: root.loaded && !root.nearEnd
             width: Math.round(parent.width * Math.max(0, Math.min(1, positionControl.value)))
         }
     }
