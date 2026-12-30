@@ -61,11 +61,21 @@ Rectangle {
     // of BoothFxStrip.qml and the controller play. As high as its rows.
     property bool playerLook: false
     readonly property real beatTime: beatTimeControl.value
-    readonly property bool showsAmount: playerLook && beatTime <= 0 && (slot?.loaded ?? false)
+    readonly property bool showsAmount: beatTime <= 0 && (slot?.loaded ?? false)
     readonly property real amount: metaControl.value
 
     function setAmount(amount) {
         metaControl.value = amount;
+    }
+    // The arrows: a longer or shorter time, or 5 % more or less
+    function step(up) {
+        if (showsAmount) {
+            setAmount(Math.min(1, Math.max(0, (Math.round(metaControl.value * 20) + (up ? 1 : -1)) / 20)));
+            return;
+        }
+        const control = up ? beatTimeUp : beatTimeDown;
+        control.value = 1;
+        control.value = 0;
     }
     function setEffectOn(on) {
         enabledControl.value = on ? 1 : 0;
@@ -438,24 +448,18 @@ Rectangle {
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         anchors.top: parent.top
-                        visible: beatTimeControl.value > 0 && !root.playerLook
+                        visible: (beatTimeControl.value > 0 || root.showsAmount) && !root.playerLook
                         width: 24
-                        onClicked: {
-                            beatTimeDown.value = 1;
-                            beatTimeDown.value = 0;
-                        }
+                        onClicked: root.step(false)
                     }
                     Arrow {
                         anchors.bottom: parent.bottom
                         anchors.right: parent.right
                         anchors.top: parent.top
                         pointsRight: true
-                        visible: beatTimeControl.value > 0 && !root.playerLook
+                        visible: (beatTimeControl.value > 0 || root.showsAmount) && !root.playerLook
                         width: 24
-                        onClicked: {
-                            beatTimeUp.value = 1;
-                            beatTimeUp.value = 0;
-                        }
+                        onClicked: root.step(true)
                     }
                 }
                 // Rounds the time to the beats, for the effects that can

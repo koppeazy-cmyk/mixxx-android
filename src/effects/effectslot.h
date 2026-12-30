@@ -165,6 +165,10 @@ class EffectSlot : public QObject {
 
     // [AI-GENERATED] The next longer or shorter time in beats [AI-GENERATED]
     void stepBeatTime(bool longer);
+    // [AI-GENERATED] BEAT FX: the amount (metaknob) that an effect has when it
+    // is selected [AI-GENERATED]
+    double amountWhenSelected() const;
+    bool isBeatFx() const;
     EffectParameterPointer findParameter(
             EffectParameterType type, const QString& parameterId) const;
 
@@ -201,6 +205,9 @@ class EffectSlot : public QObject {
     std::unique_ptr<ControlObject> m_pControlBeatTime;
     std::unique_ptr<ControlPushButton> m_pControlBeatTimeUp;
     std::unique_ptr<ControlPushButton> m_pControlBeatTimeDown;
+
+    // [AI-GENERATED] The last amount of each effect, by id [AI-GENERATED]
+    QHash<QString, double> m_amounts;
 
     SoftTakeover m_metaknobSoftTakeover;
 

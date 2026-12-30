@@ -1,6 +1,7 @@
 #include "effects/effectslot.h"
 
 #include <QDebug>
+#include <cmath>
 
 #include "control/controlencoder.h"
 #include "control/controlpushbutton.h"
@@ -193,6 +194,28 @@ EffectParameterPointer EffectSlot::findParameter(
     return {};
 }
 
+// The slots of BEAT FX, which has no knob for the metaknob: it is only shown
+// for the effects without a time in beats
+bool EffectSlot::isBeatFx() const {
+    return m_group.startsWith(QLatin1String("[EffectRack1_EffectUnit1_"));
+}
+
+double EffectSlot::amountWhenSelected() const {
+    // Always heard, as the amount of the effects that follow the beats is not
+    // shown: 0 would silence them without a reason to see
+    constexpr double kBeatEffectAmount = 0.75;
+    constexpr double kOtherEffectAmount = 0.5;
+    if (!mixxx::beattime::parameterId(id()).isEmpty()) {
+        return kBeatEffectAmount;
+    }
+    const auto it = m_amounts.constFind(id());
+    if (it != m_amounts.constEnd()) {
+        return it.value();
+    }
+    const double amount = m_pManifest->metaknobDefault();
+    return amount > 0 ? amount : kOtherEffectAmount;
+}
+
 void EffectSlot::updateBeatTime() {
     double beats = 0;
     const auto pTime = findParameter(
@@ -214,6 +237,14 @@ void EffectSlot::stepBeatTime(bool longer) {
     const auto pTime = findParameter(
             EffectParameterType::Knob, mixxx::beattime::parameterId(id()));
     if (!pTime) {
+        // BEAT < > change the amount of the effects without a time, e.g. of
+        // the reverb, in steps of 5 %
+        if (isLoaded() && isBeatFx()) {
+            const double steps = std::round(m_pControlMetaParameter->get() * 20);
+            const double amount = math_clamp((steps + (longer ? 1 : -1)) / 20, 0.0, 1.0);
+            m_pControlMetaParameter->set(amount);
+            slotEffectMetaParameter(amount, true);
+        }
         return;
     }
     const auto pQuantize = findParameter(
@@ -462,7 +493,18 @@ void EffectSlot::loadEffectInner(const EffectManifestPointer pManifest,
             // with slotEffectMetaParameter. This allows presets to intentionally
             // save parameters in a state inconsistent with the metaknob.
             m_pControlMetaParameter->set(pEffectPreset->metaParameter());
+            // [AI-GENERATED] Restored at 0 from the last session [AI-GENERATED]
+            if (isBeatFx() && pEffectPreset->metaParameter() <= 0 &&
+                    !mixxx::beattime::parameterId(id()).isEmpty()) {
+                m_pControlMetaParameter->set(amountWhenSelected());
+                slotEffectMetaParameter(m_pControlMetaParameter->get(), true);
+            }
         } else {
+            // [AI-GENERATED] Not the amount of the effect before, which could
+            // be 0 [AI-GENERATED]
+            if (isBeatFx()) {
+                m_pControlMetaParameter->set(amountWhenSelected());
+            }
             slotEffectMetaParameter(m_pControlMetaParameter->get(), true);
         }
     } else {
@@ -507,6 +549,8 @@ void EffectSlot::unloadEffect() {
         parameterList.clear();
     }
 
+    // [AI-GENERATED] For the next time it is selected [AI-GENERATED]
+    m_amounts.insert(id(), m_pControlMetaParameter->get());
     m_pControlMetaParameter->setDefaultValue(0.0);
 
     m_pManifest.clear();
