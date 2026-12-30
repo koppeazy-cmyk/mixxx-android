@@ -90,7 +90,9 @@ void main() {
     // (vividcolor.h) [AI-GENERATED]
     vColor = maxComponent > 0.0 ? pow(max(color / maxComponent, vec3(0.0)), vec3(1.8)) : vec3(0.0);
 
-    highp float height = ubuf.heightFactor * eqGain * maxima.a;
+    // [AI-GENERATED] From the bands, the same as mixxx::bandsHeight()
+    // (vividcolor.h) [AI-GENERATED]
+    highp float height = ubuf.heightFactor * eqGain * min(unscaled * 0.52, 1.0);
     gl_Position = ubuf.matrix *
             vec4(column * ubuf.invDevicePixelRatio + corner.x * ubuf.halfPixelSize,
                     ubuf.halfBreadth + corner.y * height,

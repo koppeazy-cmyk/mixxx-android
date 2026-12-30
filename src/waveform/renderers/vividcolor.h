@@ -22,6 +22,15 @@ inline T vividComponent(T component) {
 #endif
 }
 
+/// The height of a column of the RGB waveforms (0 to 255) from the sum of its
+/// bands. The overall level of a loud master stays at the limiter during the
+/// drops, which cut the waveform off in a straight line; the bands have the
+/// attack of the kicks and the body below it.
+inline float bandsHeight(float sumOfBands) {
+    const float height = sumOfBands * 0.52f;
+    return height < 255.0f ? height : 255.0f;
+}
+
 /// The fully saturated color with the same hue and brightness. Greys stay, and
 /// colors that are saturated enough, so that ochre does not get orange.
 inline QColor vividColor(const QColor& color) {

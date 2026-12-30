@@ -155,8 +155,6 @@ bool WaveformRendererRGB::preprocessInner() {
         uchar u8maxLow[2]{};
         uchar u8maxMid[2]{};
         uchar u8maxHigh[2]{};
-        // - Per channel
-        uchar u8maxAllChn[2]{};
         for (int chn = 0; chn < 2; chn++) {
             // In case we don't render individual color per channel, we use only
             // the first field of the arrays to perform signal max
@@ -168,11 +166,8 @@ bool WaveformRendererRGB::preprocessInner() {
                 u8maxLow[signalChn] = math_max(u8maxLow[signalChn], waveformData.filtered.low);
                 u8maxMid[signalChn] = math_max(u8maxMid[signalChn], waveformData.filtered.mid);
                 u8maxHigh[signalChn] = math_max(u8maxHigh[signalChn], waveformData.filtered.high);
-                u8maxAllChn[signalChn] = math_max(
-                        u8maxAllChn[signalChn], waveformData.filtered.all);
             }
         }
-        float maxAllChn[2]{static_cast<float>(u8maxAllChn[0]), static_cast<float>(u8maxAllChn[1])};
 
         // In case we don't render individual color per channel, all the
         // signal information is in the first field of each array. If
@@ -192,6 +187,8 @@ bool WaveformRendererRGB::preprocessInner() {
             float maxHigh = maxHighU * highGain;
 
             float allUnscaled = maxLowU + maxMidU + maxHighU;
+            // [AI-GENERATED] Not the overall level, see bandsHeight() [AI-GENERATED]
+            const float height = mixxx::bandsHeight(allUnscaled);
             float eqGain = 1.0f;
             if (allUnscaled > 0.0f) {
                 eqGain = (maxLow + maxMid + maxHigh) / allUnscaled;
@@ -222,12 +219,12 @@ bool WaveformRendererRGB::preprocessInner() {
                         {fpos - halfPixelSize,
                                 halfBreadth -
                                         heightFactorAbs * eqGain *
-                                                maxAllChn[chn]},
+                                                height},
                         {fpos + halfPixelSize,
                                 m_isSlipRenderer ? halfBreadth
                                                  : halfBreadth +
                                                 heightFactorAbs * eqGain *
-                                                        maxAllChn[chn]},
+                                                        height},
                         {red, green, blue});
             } else {
                 // note: heightFactor is the same for left and right,
@@ -235,7 +232,7 @@ bool WaveformRendererRGB::preprocessInner() {
                 vertexUpdater.addRectangle({fpos - halfPixelSize,
                                                    halfBreadth},
                         {fpos + halfPixelSize,
-                                halfBreadth + heightFactor[chn] * eqGain * maxAllChn[chn]},
+                                halfBreadth + heightFactor[chn] * eqGain * height},
                         {red,
                                 green,
                                 blue});
