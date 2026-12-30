@@ -6607,4 +6607,11 @@ Queres selecionar um dispositivo de entrada?</translation>
             <translation>Carrega suas configurações do Rekordbox</translation>
         </message>
     </context>
+    <context>
+        <name>BoothUtility</name>
+        <message>
+            <source>System default</source>
+            <translation>Idioma do tablet</translation>
+        </message>
+    </context>
 </TS>

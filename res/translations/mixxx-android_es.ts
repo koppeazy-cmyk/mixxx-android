@@ -6611,4 +6611,11 @@ Do you want to select an input device?</source>
             <translation>Carga tus ajustes de Rekordbox</translation>
         </message>
     </context>
+    <context>
+        <name>BoothUtility</name>
+        <message>
+            <source>System default</source>
+            <translation>Idioma de la tableta</translation>
+        </message>
+    </context>
 </TS>

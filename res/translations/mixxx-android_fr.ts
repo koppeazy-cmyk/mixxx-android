@@ -6611,4 +6611,11 @@ Voulez-vous en sélectionner un ?</translation>
             <translation>Charge tes réglages Rekordbox</translation>
         </message>
     </context>
+    <context>
+        <name>BoothUtility</name>
+        <message>
+            <source>System default</source>
+            <translation>Langue de la tablette</translation>
+        </message>
+    </context>
 </TS>

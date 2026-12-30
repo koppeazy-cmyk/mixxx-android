@@ -277,6 +277,25 @@ Item {
     function togglePanel(panel) {
         fxStationLoader.panel = fxStationLoader.panel === panel ? "" : panel;
     }
+    // MENU held: a second time, or a press on MENU or BACK, returns to the
+    // screen it was opened from
+    property bool utilityFromBrowser: false
+
+    function toggleUtility() {
+        if (root.browsing && root.browser?.screen === "utility") {
+            if (root.utilityFromBrowser) {
+                root.browser.utilityOpen = false;
+            } else {
+                root.showPlayView();
+            }
+            return;
+        }
+        root.utilityFromBrowser = root.browsing && root.loadTarget.length === 0;
+        fxStationLoader.panel = "";
+        root.loadTarget = "";
+        root.viewMode = 2;
+        root.browser?.show("utility");
+    }
     // SOURCE, BROWSE, TAG LIST, PLAYLIST and SEARCH
     function pressScreenKey(screen) {
         root.returnToSamplers = false;
@@ -311,6 +330,9 @@ Item {
 
             required property int index
             readonly property string group: `[Channel${index + 1}]`
+            // A var keeps the player: the target alone would let it be
+            // garbage collected
+            readonly property var player: Mixxx.PlayerManager.getPlayer(group)
 
             Connections {
                 function onTrackChanged() {
@@ -324,7 +346,7 @@ Item {
                 }
 
                 ignoreUnknownSignals: true
-                target: Mixxx.PlayerManager.getPlayer(touchedDeckWatch.group)
+                target: touchedDeckWatch.player
             }
         }
     }
@@ -992,13 +1014,16 @@ Item {
                         onClicked: root.pressScreenKey("search")
                     }
                     PanelKey {
+                        readonly property bool inUtility: root.browsing && root.browser?.screen === "utility"
+
+                        active: inUtility
                         caption: "— UTILITY"
                         captionUsable: true
                         label: "MENU"
                         longPressEnabled: true
-                        usable: !root.browsing || (root.browser?.listShown ?? false)
-                        onClicked: root.browsing ? root.browser?.openMenu() : deckMenu.open()
-                        onPressAndHold: settingsPopup.open()
+                        usable: !root.browsing || inUtility || (root.browser?.listShown ?? false)
+                        onClicked: inUtility ? root.toggleUtility() : (root.browsing ? root.browser?.openMenu() : deckMenu.open())
+                        onPressAndHold: root.toggleUtility()
                     }
                 }
 
@@ -1556,6 +1581,9 @@ Item {
                             touchedDeckTimeout.restart();
                         }
 
+                        onAllSettingsRequested: settingsPopup.open()
+                        onUtilityClosed: root.toggleUtility()
+
                         // [AI-GENERATED] MY SETTINGS of a Rekordbox drive [AI-GENERATED]
                         onTimeModeLoaded: elapsed => {
                             deckPanel1.showElapsed = elapsed;
@@ -1749,7 +1777,7 @@ Item {
                 xfaderDisabledControl.value = xfaderDisabledControl.value > 0 ? 0 : 1;
                 break;
             case "utility":
-                settingsPopup.open();
+                root.toggleUtility();
                 break;
             }
         }
