@@ -9,6 +9,8 @@ Item {
     id: root
 
     required property string group
+    // Counts down to this part of the track (0 to 1) instead, or -1
+    property real target: -1
 
     // The letter of the cue counted down to, empty for a memory cue and the end
     // of the track
@@ -25,6 +27,12 @@ Item {
     readonly property var next: {
         let position = samplesControl.value;
         let letter = "";
+        if (root.target >= 0) {
+            return {
+                "position": root.target * samplesControl.value,
+                "letter": ""
+            };
+        }
         for (let i = 0; i < cues.count; ++i) {
             const cue = cues.itemAt(i);
             // Not the cue the deck stands on

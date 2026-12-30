@@ -20,6 +20,9 @@ Rectangle {
     // wide, in the middle, with the bars in 107 of them before it
     readonly property real unit: Math.min(height / 64, width / (736 + 2 * 107))
     readonly property real rulerWidth: 736 * unit
+    // The deck of a Touch Cue, or 0, and the part of the track that is touched
+    property int touchedDeck: 0
+    property real touchedPosition: 0
     readonly property bool waveforms: waveformsControl.value > 0
     readonly property real beatWidth: 75 * unit
 
@@ -64,6 +67,7 @@ Rectangle {
             id: countdown
 
             group: lane.group
+            target: root.touchedDeck === (lane.upper ? 1 : 2) ? root.touchedPosition : -1
         }
         Mixxx.ControlProxy {
             id: loadedControl
