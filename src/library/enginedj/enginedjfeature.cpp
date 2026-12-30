@@ -32,6 +32,7 @@
 #include "moc_enginedjfeature.cpp"
 #include "track/beats.h"
 #include "track/cue.h"
+#include "track/keyutils.h"
 #include "track/track.h"
 #include "util/assert.h"
 #include "util/color/rgbcolor.h"
@@ -89,6 +90,9 @@ void createTables(const QSqlDatabase& database) {
             "    bitrate TEXT,"
             "    bpm FLOAT,"
             "    key TEXT,"
+            // [AI-GENERATED] The search for a key, e.g. "key:8A", compares this
+            // number like in the table of the library [AI-GENERATED]
+            "    key_id INTEGER,"
             "    rating INTEGER,"
             "    device TEXT,"
             "    color INTEGER"
@@ -558,9 +562,11 @@ class DeviceParser {
               m_insertPlaylistTrack(database) {
         m_insertTrack.prepare(QStringLiteral(
                 "INSERT INTO %1 (artist, title, album, year, genre, tracknumber,"
-                " location, comment, duration, bitrate, bpm, key, rating, device)"
+                " location, comment, duration, bitrate, bpm, key, key_id,"
+                " rating, device)"
                 " VALUES (:artist, :title, :album, :year, :genre, :tracknumber,"
-                " :location, :comment, :duration, :bitrate, :bpm, :key, :rating, :device)")
+                " :location, :comment, :duration, :bitrate, :bpm, :key, :key_id,"
+                " :rating, :device)")
                                       .arg(kLibraryTable));
         m_insertPlaylistTrack.prepare(QStringLiteral(
                 "INSERT INTO %1 (playlist_id, track_id, position)"
@@ -592,6 +598,8 @@ class DeviceParser {
                 track.bitrate.isValid() ? track.bitrate.toString() : QString());
         m_insertTrack.bindValue(QStringLiteral(":bpm"), track.bpm);
         m_insertTrack.bindValue(QStringLiteral(":key"), track.key);
+        m_insertTrack.bindValue(QStringLiteral(":key_id"),
+                static_cast<int>(KeyUtils::guessKeyFromText(track.key)));
         // Engine DJ rates from 0 to 100, Mixxx from 0 to 5
         m_insertTrack.bindValue(QStringLiteral(":rating"),
                 track.rating.isValid() ? QVariant(track.rating.toInt() / 20) : QVariant());

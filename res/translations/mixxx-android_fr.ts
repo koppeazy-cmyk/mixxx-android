@@ -640,6 +640,29 @@ Utilisez le mode avancé pour l'afficher</translation>
         </message>
     </context>
     <context>
+        <name>BoothTrackFilter</name>
+        <message>
+            <source>FILTER</source>
+            <translation>FILTRE</translation>
+        </message>
+        <message>
+            <source>DECK</source>
+            <translation>DECK</translation>
+        </message>
+        <message>
+            <source>MASTER</source>
+            <translation>MASTER</translation>
+        </message>
+        <message>
+            <source>ALL</source>
+            <translation>TOUT</translation>
+        </message>
+        <message>
+            <source>MATCHING</source>
+            <translation>COMPATIBLES</translation>
+        </message>
+    </context>
+    <context>
         <name>BoothBrowse</name>
         <message>
             <source>TRACK</source>

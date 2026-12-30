@@ -629,6 +629,29 @@ Use the advanced mode to view them</source>
     </message>
 </context>
 <context>
+    <name>BoothTrackFilter</name>
+    <message>
+        <source>FILTER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>DECK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MASTER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ALL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>MATCHING</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BoothBrowse</name>
     <message>
         <source>TRACK</source>

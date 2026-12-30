@@ -29,6 +29,7 @@
 #include "track/beats.h"
 #include "track/cue.h"
 #include "track/keyfactory.h"
+#include "track/keyutils.h"
 #include "track/track.h"
 #include "util/color/color.h"
 #include "util/db/dbconnectionpooled.h"
@@ -124,6 +125,9 @@ bool createLibraryTable(QSqlDatabase& database, const QString& tableName) {
             "    bitrate TEXT,"
             "    bpm FLOAT,"
             "    key TEXT,"
+            // [AI-GENERATED] The search for a key, e.g. "key:8A", compares this
+            // number like in the table of the library [AI-GENERATED]
+            "    key_id INTEGER,"
             "    rating INTEGER,"
             "    analyze_path TEXT,"
             "    device TEXT,"
@@ -455,6 +459,7 @@ void insertTrack(
     query.bindValue(":comment", comment);
     query.bindValue(":tracknumber", tracknumber);
     query.bindValue(":key", key);
+    query.bindValue(":key_id", static_cast<int>(KeyUtils::guessKeyFromText(key)));
     query.bindValue(":bpm", bpm);
     query.bindValue(":bitrate", bitrate);
     query.bindValue(":analyze_path", anlzPath);
@@ -546,10 +551,10 @@ QString parseDeviceDB(mixxx::DbConnectionPoolPtr dbConnectionPool, TreeItem* dev
     query.prepare("INSERT INTO " + kRekordboxLibraryTable +
             " (rb_id, artist, title, album, year,"
             "genre,comment,tracknumber,bpm, bitrate,duration, location,"
-            "rating,key,analyze_path,device,color,datetime_added) VALUES (:rb_id, :artist, "
+            "rating,key,key_id,analyze_path,device,color,datetime_added) VALUES (:rb_id, :artist, "
             ":title, :album, :year,:genre,"
             ":comment, :tracknumber,:bpm, :bitrate,:duration, :location,"
-            ":rating,:key,:analyze_path,:device,:color,:datetime_added)");
+            ":rating,:key,:key_id,:analyze_path,:device,:color,:datetime_added)");
 
     int audioFilesCount = 0;
 
