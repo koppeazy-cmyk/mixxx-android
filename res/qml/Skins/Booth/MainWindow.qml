@@ -1274,7 +1274,7 @@ Item {
                 readonly property bool playerLook: root.viewMode === 1 && beatFx.visible
                 // The space around every block of the WAVE screen
                 readonly property int blockGap: playerLook ? middle.deckGap : content.gap
-                readonly property int stripHeight: !playerLook ? 0 : (root.fxStripShown ? 79 + blockGap * 2 : blockGap) - content.gap
+                readonly property int stripHeight: !playerLook ? 0 : (root.fxStripShown ? fxStrip.height + blockGap * 2 : blockGap) - content.gap
 
                 anchors.bottomMargin: playerLook ? 0 : middle.deckGap - content.gap
                 anchors.fill: parent
@@ -1587,7 +1587,7 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: content.gap
                     fx: beatFx
-                    height: 79
+                    height: 73
                     showBeatFx: root.fxStripShowsBeatFx
                     visible: waveArea.playerLook && root.fxStripShown
                 }

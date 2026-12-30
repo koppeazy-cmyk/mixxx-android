@@ -51,7 +51,7 @@ Rectangle {
         font.bold: true
         font.family: "Open Sans"
         font.letterSpacing: 0.5
-        font.pixelSize: 11
+        font.pixelSize: 12
         horizontalAlignment: Text.AlignHCenter
     }
 
@@ -167,7 +167,17 @@ Rectangle {
                 bank.store(slot, effectSlot.effectId);
             }
         }
+        // The names of a player, where the ones of Mixxx are long
+        readonly property var shortNames: ({
+                "org.mixxx.effects.pitchshift": "PITCH",
+                "org.mixxx.effects.reverb": "REVERB",
+                "org.mixxx.effects.tremolo": "TRANS"
+            })
+
         function nameOf(effectId) {
+            if (bank.shortNames[effectId]) {
+                return bank.shortNames[effectId];
+            }
             const model = Mixxx.EffectsManager.visibleEffectsModel;
             for (let row = 0; row < model.rowCount(); ++row) {
                 const entry = model.get(row);
@@ -191,20 +201,38 @@ Rectangle {
             anchors.left: parent.left
             anchors.right: trash.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 1
+            anchors.topMargin: -1
             text: "BEAT FX SELECT"
         }
         Row {
             id: bankRow
 
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 18
+            readonly property real keyWidth: (width - 3 * spacing) / 4
+            // One size for the 4 names: the one of the longest
+            readonly property int nameSize: {
+                let widest = 1;
+                for (const effectId of bank.effectIds) {
+                    if (effectId) {
+                        widest = Math.max(widest, nameMetrics.advanceWidth(bank.nameOf(effectId).toUpperCase()));
+                    }
+                }
+                return Math.max(15, Math.min(18, Math.floor(18 * (keyWidth - 8) / widest)));
+            }
+
             anchors.left: parent.left
-            anchors.leftMargin: 9
+            anchors.leftMargin: 8
             anchors.right: trash.left
             anchors.top: parent.top
-            anchors.topMargin: 20
-            spacing: 8
+            anchors.topMargin: 18
+            height: 35
+            spacing: 9
+
+            FontMetrics {
+                id: nameMetrics
+
+                font.family: "Open Sans"
+                font.pixelSize: 18
+            }
 
             Repeater {
                 model: 4
@@ -222,19 +250,19 @@ Rectangle {
                     // The board shows through a key with an effect
                     color: stored ? "transparent" : (bankTap.pressed ? "#3a3c40" : "#000000")
                     height: parent.height
-                    width: (bankRow.width - 3 * bankRow.spacing) / 4
+                    width: bankRow.keyWidth
 
                     ChosenCarbon {
                         visible: bankSlot.current
                     }
                     Text {
                         anchors.fill: parent
-                        anchors.margins: 5
+                        anchors.margins: 3
                         color: "#ffffff"
                         elide: Text.ElideRight
                         font.capitalization: Font.AllUppercase
                         font.family: "Open Sans"
-                        font.pixelSize: 18
+                        font.pixelSize: bankRow.nameSize
                         fontSizeMode: Text.HorizontalFit
                         horizontalAlignment: Text.AlignHCenter
                         minimumPixelSize: 10
@@ -244,7 +272,10 @@ Rectangle {
                     MouseArea {
                         id: bankTap
 
+                        // Easier to hit than the key looks
+                        anchors.bottomMargin: -16
                         anchors.fill: parent
+                        anchors.topMargin: -10
                         onClicked: bank.touch(bankSlot.index)
                     }
                 }
@@ -256,19 +287,21 @@ Rectangle {
             anchors.bottom: bankRow.bottom
             anchors.right: parent.right
             anchors.top: bankRow.top
-            width: 78
+            width: 84
 
             Rectangle {
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -6
                 color: trashTap.pressed ? "#3a3c40" : "#1e1e1e"
                 height: 30
                 radius: 2
                 width: 30
             }
             Item {
-                readonly property color ink: bank.removing ? "#ff4a3a" : "#8f938f"
+                readonly property color ink: bank.removing ? "#ff4a3a" : "#7c807c"
 
                 anchors.centerIn: parent
+                anchors.horizontalCenterOffset: -6
                 height: 20
                 width: 16
 
@@ -371,18 +404,17 @@ Rectangle {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 1
+            anchors.topMargin: -1
             text: "X-PAD"
         }
         Row {
             id: padRow
 
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: 18
+            anchors.topMargin: 15
+            height: 41
             // The keys share their lines
             spacing: -1
 
@@ -411,7 +443,7 @@ Rectangle {
                         anchors.centerIn: parent
                         color: "#ffffff"
                         font.family: "Open Sans"
-                        font.pixelSize: 21
+                        font.pixelSize: 18
                         text: xPad.inBeats ? root.fx.beatText(xPad.beats[padCell.index]) : `${Math.round(xPad.amounts[padCell.index] * 100)}%`
                     }
                 }
