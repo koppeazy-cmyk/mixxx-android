@@ -15,6 +15,8 @@ Item {
 
     // The folder of the drive
     property string drivePath: ""
+    // As the one button of the SOURCE screen
+    property bool playerLook: false
     // The settings applied from loadedPath
     property var settings: ({})
     property string loadedPath: ""
@@ -251,22 +253,23 @@ Item {
             font.bold: true
             font.pixelSize: 14
             text: "MY SETTINGS"
+            visible: !root.playerLook
         }
         Rectangle {
-            readonly property color accent: root.playing ? "#4a4d53" : (root.loaded ? "#2fbf4f" : "#d4e157")
+            readonly property color accent: root.playing ? "#4a4d53" : (root.loaded ? "#2fbf4f" : (root.playerLook ? "#ffffff" : "#d4e157"))
 
-            border.color: accent
-            border.width: 2
-            color: loadTap.pressed ? "#2a2c30" : "#101114"
+            border.color: root.playerLook ? "#9a9ca0" : accent
+            border.width: root.playerLook ? 1 : 2
+            color: loadTap.pressed ? "#565b5b" : (root.playerLook ? "#383c38" : "#101114")
             height: 44
             width: parent.width
 
             Text {
                 anchors.centerIn: parent
                 color: parent.accent
-                font.bold: true
-                font.pixelSize: 16
-                text: root.loaded ? qsTr("LOADED") : "LOAD"
+                font.bold: !root.playerLook
+                font.pixelSize: root.playerLook ? 19 : 16
+                text: root.loaded ? qsTr("LOADED") : (root.playerLook ? "LOAD MY SETTINGS" : "LOAD")
             }
             MouseArea {
                 id: loadTap

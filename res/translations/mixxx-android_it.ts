@@ -792,6 +792,22 @@ Usa la modalità avanzata per visualizzarla</translation>
             <source>LOAD TO SAMPLER %1</source>
             <translation>CARICA NEL SAMPLER %1</translation>
         </message>
+        <message>
+            <source>Plug in a USB drive</source>
+            <translation>Collega una chiavetta USB</translation>
+        </message>
+        <message>
+            <source>Tablet</source>
+            <translation>Tablet</translation>
+        </message>
+        <message>
+            <source>Folders</source>
+            <translation>Cartelle</translation>
+        </message>
+        <message>
+            <source>Recordings</source>
+            <translation>Registrazioni</translation>
+        </message>
     </context>
     <context>
         <name>BoothDeckPanel</name>
@@ -3004,6 +3020,14 @@ Operazione annullata per evitare incoerenze nella libreria</translation>
         <message>
             <source>DECKS</source>
             <translation>DECK</translation>
+        </message>
+        <message>
+            <source>HEADPHONES SPLIT</source>
+            <translation>CUFFIE SPLIT</translation>
+        </message>
+        <message>
+            <source>CROSSFADER OFF</source>
+            <translation>CROSSFADER DISATTIVATO</translation>
         </message>
     </context>
     <context>

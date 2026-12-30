@@ -12,6 +12,8 @@ Rectangle {
     id: root
 
     property bool compact: false
+    // Not shown, the skin has a key for it
+    property bool asKey: false
     // Folders and recordings only search for words
     property bool searchable: true
     property bool active: false
@@ -29,6 +31,22 @@ Rectangle {
     readonly property bool filtersKey: root.active && root.searchable && root.matchKey && root.keys.length > 0
 
     signal changed
+
+    // What it shows only, in short, "" while it's off
+    readonly property string summary: {
+        const parts = [];
+        if (root.filtersBpm) {
+            parts.push(Math.round(root.bpm).toString());
+        }
+        if (root.filtersKey) {
+            parts.push(root.keyText);
+        }
+        return parts.join(" · ");
+    }
+
+    function edit() {
+        conditions.open();
+    }
 
     // The deck the filter follows, null without a track
     function sourceDeck() {
@@ -93,8 +111,9 @@ Rectangle {
     border.color: root.active ? "#d4e157" : "#5c6068"
     border.width: 1
     color: mouse.pressed ? "#2a2c30" : "#000000"
-    opacity: root.usable ? 1 : 0.45
-    width: label.implicitWidth + (root.compact ? 20 : 28)
+    enabled: !root.asKey
+    opacity: root.asKey ? 0 : (root.usable ? 1 : 0.45)
+    width: root.asKey ? 0 : label.implicitWidth + (root.compact ? 20 : 28)
 
     Text {
         id: label
@@ -103,16 +122,7 @@ Rectangle {
         color: root.active ? "#d4e157" : "#9a9ea6"
         font.bold: true
         font.pixelSize: root.compact ? 10 : 12
-        text: {
-            const parts = [];
-            if (root.filtersBpm) {
-                parts.push(Math.round(root.bpm).toString());
-            }
-            if (root.filtersKey) {
-                parts.push(root.keyText);
-            }
-            return qsTr("FILTER") + (parts.length > 0 ? "  " + parts.join(" · ") : "");
-        }
+        text: qsTr("FILTER") + (root.summary.length > 0 ? "  " + root.summary : "")
     }
     MouseArea {
         id: mouse

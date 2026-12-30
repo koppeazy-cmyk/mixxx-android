@@ -954,7 +954,11 @@ Category {
 
                                     Skin.Button {
                                         required property var modelData
-                                        readonly property bool shown: Mixxx.MobileApp.hiddenTopBarItems.indexOf(modelData.name) < 0
+                                        // [AI-GENERATED] An item a skin only shows on demand is in the list
+                                        // as "+name" while it's shown [AI-GENERATED]
+                                        readonly property bool onDemand: modelData.onDemand === true
+                                        readonly property string entry: (onDemand ? "+" : "") + modelData.name
+                                        readonly property bool shown: (Mixxx.MobileApp.hiddenTopBarItems.indexOf(entry) < 0) !== onDemand
                                         readonly property int shownViews: topBarItems.model.filter(item => item.view && Mixxx.MobileApp.hiddenTopBarItems.indexOf(item.name) < 0).length
 
                                         implicitWidth: 72
@@ -969,10 +973,10 @@ Category {
                                         enabled: !(shown && modelData.view && shownViews <= 1)
                                         onClicked: {
                                             let hidden = Mixxx.MobileApp.hiddenTopBarItems.slice();
-                                            if (shown) {
-                                                hidden.push(modelData.name);
+                                            if (shown !== onDemand) {
+                                                hidden.push(entry);
                                             } else {
-                                                hidden = hidden.filter(name => name !== modelData.name);
+                                                hidden = hidden.filter(name => name !== entry);
                                             }
                                             Mixxx.MobileApp.hiddenTopBarItems = hidden;
                                         }

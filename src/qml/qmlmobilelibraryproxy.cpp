@@ -10,6 +10,7 @@
 #include <QSet>
 #include <QSqlQuery>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QTimer>
 #include <QtConcurrentRun>
 
@@ -855,6 +856,51 @@ void QmlMobileLibraryProxy::readMySettings(const QString& path) {
     });
     pWatcher->setFuture(QtConcurrent::run([path]() {
         return mixxx::rekordbox::readMySettings(path);
+    }));
+}
+
+void QmlMobileLibraryProxy::readDriveInfo(const QString& path, const QString& device) {
+    auto* pWatcher = new QFutureWatcher<QVariantMap>(this);
+    connect(pWatcher,
+            &QFutureWatcher<QVariantMap>::finished,
+            this,
+            [this, pWatcher, path, device]() {
+                QVariantMap info = pWatcher->result();
+                pWatcher->deleteLater();
+                TrackCollectionManager* pTcm = trackCollectionManager();
+                if (pTcm) {
+                    // The table only exists once there was a Rekordbox drive
+                    QSqlQuery query(pTcm->internalCollection()->database());
+                    if (query.prepare(QStringLiteral(
+                                "SELECT COUNT(*) FROM rekordbox_library WHERE device=:device"))) {
+                        query.bindValue(QStringLiteral(":device"), device);
+                        if (query.exec() && query.next()) {
+                            info.insert(QStringLiteral("songs"), query.value(0).toInt());
+                        }
+                    }
+                }
+                emit driveInfoRead(path, info);
+            });
+    // The free space of a large drive can take a while the first time
+    pWatcher->setFuture(QtConcurrent::run([path]() {
+        QVariantMap info;
+        const QStorageInfo storage(path);
+        if (storage.isValid() && storage.isReady() && storage.bytesTotal() > 0) {
+            info.insert(QStringLiteral("total"), static_cast<double>(storage.bytesTotal()));
+            info.insert(QStringLiteral("available"),
+                    static_cast<double>(storage.bytesAvailable()));
+        }
+        const QDir drive(path);
+        for (const QString& database : {QStringLiteral("PIONEER/rekordbox/export.pdb"),
+                     QStringLiteral(".PIONEER/rekordbox/export.pdb")}) {
+            const QFileInfo exported(drive.filePath(database));
+            if (exported.exists()) {
+                info.insert(QStringLiteral("date"),
+                        exported.lastModified().toString(QStringLiteral("yyyy-MM-dd")));
+                break;
+            }
+        }
+        return info;
     }));
 }
 
