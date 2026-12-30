@@ -4,6 +4,7 @@ import "." as Booth
 import Mixxx 1.0 as Mixxx
 import Mixxx.Controls 1.0 as MixxxControls
 import QtQuick
+import QtQuick.Shapes
 
 // The deck display of the booth skin, in the style of the lower half of a
 // booth player screen: the title bar, the deck number, the remaining time,
@@ -711,7 +712,7 @@ Rectangle {
         id: overview
 
         anchors.bottom: root.slim ? sectionBar.top : progressBar.top
-        anchors.bottomMargin: root.slim ? 1 : 2
+        anchors.bottomMargin: root.slim ? 1 : 3
         anchors.left: sideColumn.right
         anchors.leftMargin: 4
         anchors.right: parent.right
@@ -731,7 +732,8 @@ Rectangle {
         stereo: false
     }
     // The play position, over the cue points, the overview and the sections.
-    // The black edges keep it visible on a waveform of the same color.
+    // A thin red line, like on the players. The thin black edges keep it visible on a
+    // waveform of the same color.
     Rectangle {
         id: playMarker
 
@@ -739,16 +741,15 @@ Rectangle {
         anchors.top: cueMarkers.top
         color: "#000000"
         visible: root.loaded
-        width: 6
-        x: overview.x + Math.round(overview.width * Math.max(0, Math.min(1, markerControl.value))) - 3
+        width: 3
+        x: overview.x + Math.round(overview.width * Math.max(0, Math.min(1, markerControl.value))) - 1.5
         z: 1
 
         Rectangle {
-            anchors.bottom: parent.bottom
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            color: "#ff7a00"
-            width: 4
+            anchors.fill: parent
+            anchors.leftMargin: 0.5
+            anchors.rightMargin: 0.5
+            color: "#ff0000"
         }
         Mixxx.ControlProxy {
             id: markerControl
@@ -759,12 +760,55 @@ Rectangle {
             updateInterval: 33
         }
     }
+    // The main cue point: an orange triangle below the overview
+    Shape {
+        id: cueTriangle
+
+        readonly property real fraction: cueSamplesControl.value > 0 ? cuePointControl.value / cueSamplesControl.value : -1
+
+        anchors.bottom: sectionBar.top
+        height: root.slim ? 7 : 10
+        preferredRendererType: Shape.CurveRenderer
+        visible: root.loaded && fraction >= 0 && fraction <= 1
+        width: root.slim ? 10 : 12
+        x: overview.x + Math.round(overview.width * fraction) - width / 2
+        z: 2
+
+        ShapePath {
+            fillColor: "#ff9f2e"
+            startX: cueTriangle.width / 2
+            startY: 0
+            strokeColor: "transparent"
+
+            PathLine {
+                x: cueTriangle.width
+                y: cueTriangle.height
+            }
+            PathLine {
+                x: 0
+                y: cueTriangle.height
+            }
+        }
+        Mixxx.ControlProxy {
+            id: cuePointControl
+
+            group: root.group
+            key: "cue_point"
+        }
+        Mixxx.ControlProxy {
+            id: cueSamplesControl
+
+            group: root.group
+            key: "track_samples"
+        }
+    }
     // Played (grey) and still to play (white)
     Rectangle {
         id: progressBar
 
         anchors.bottom: sectionBar.top
-        anchors.bottomMargin: 2
+        // As much black above and below as the bar is high
+        anchors.bottomMargin: 3
         anchors.left: overview.left
         anchors.right: overview.right
         color: root.loaded ? "#ffffff" : "#2a2c30"
@@ -790,7 +834,7 @@ Rectangle {
 
         Rectangle {
             anchors.fill: parent
-            color: "#141518"
+            color: sectionRepeater.count > 0 ? "#000000" : "#141518"
         }
         Mixxx.ControlProxy {
             id: fileBpmControl
@@ -805,6 +849,8 @@ Rectangle {
             font.pixelSize: root.slim ? 8 : 9
         }
         Repeater {
+            id: sectionRepeater
+
             model: root.loaded && root.deckPlayer && root.deckPlayer.hasTrackSense ? root.deckPlayer.trackSections : []
 
             Rectangle {
@@ -812,7 +858,8 @@ Rectangle {
 
                 color: modelData.color
                 height: sectionBar.height
-                width: Math.max(2, Math.round((modelData.endFraction - modelData.startFraction) * sectionBar.width) - 1)
+                // Up to the next section, with a thin black line between them
+                width: Math.max(1, Math.round(modelData.endFraction * sectionBar.width) - x - 0.75)
                 x: Math.round(modelData.startFraction * sectionBar.width)
 
                 // The name with the length in beats, the name or a short one:
@@ -834,7 +881,7 @@ Rectangle {
                     // In whole bars
                     readonly property int beats: 4 * Math.round((modelData.endSeconds - modelData.startSeconds) * fileBpmControl.value / 240)
 
-                    readonly property real room: parent.width - 2
+                    readonly property real room: parent.width - 1
                     // Down to 7 pixels for a name, the length only at full size
                     readonly property real smallest: 7 / sectionMetrics.font.pixelSize
                     readonly property string fitting: {
