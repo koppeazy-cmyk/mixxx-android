@@ -1924,6 +1924,22 @@ Cue</translation>
             <translation>Potência</translation>
         </message>
         <message>
+            <source>🎚 VOLUME FADERS</source>
+            <translation>🎚 FADERS DE VOLUME</translation>
+        </message>
+        <message>
+            <source>Smooth start</source>
+            <translation>Início suave</translation>
+        </message>
+        <message>
+            <source>Even</source>
+            <translation>Uniforme</translation>
+        </message>
+        <message>
+            <source>Fast start</source>
+            <translation>Início rápido</translation>
+        </message>
+        <message>
             <source>Slow Fade</source>
             <translation>Transição suave</translation>
         </message>

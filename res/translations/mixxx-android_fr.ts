@@ -1928,6 +1928,22 @@ Cue</translation>
             <translation>Puissance</translation>
         </message>
         <message>
+            <source>🎚 VOLUME FADERS</source>
+            <translation>🎚 FADERS DE VOLUME</translation>
+        </message>
+        <message>
+            <source>Smooth start</source>
+            <translation>Départ doux</translation>
+        </message>
+        <message>
+            <source>Even</source>
+            <translation>Régulier</translation>
+        </message>
+        <message>
+            <source>Fast start</source>
+            <translation>Départ rapide</translation>
+        </message>
+        <message>
             <source>Slow Fade</source>
             <translation>Fondu lent</translation>
         </message>

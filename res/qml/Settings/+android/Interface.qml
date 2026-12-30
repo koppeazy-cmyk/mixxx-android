@@ -774,6 +774,121 @@ Category {
                             }
                         }
                     }
+                    // The curve of the volume faders of the decks
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: channelFaderCol.implicitHeight + 24
+                        color: "#181b24"
+                        radius: 8
+                        border.color: "#282d3b"
+                        border.width: 1
+
+                        ColumnLayout {
+                            id: channelFaderCol
+                            anchors.fill: parent
+                            anchors.margins: 12
+                            spacing: 10
+
+                            Text {
+                                text: qsTr("🎚 VOLUME FADERS")
+                                font.bold: true
+                                font.pixelSize: 13
+                                color: "#00e5ff"
+                            }
+                            // The volume by the position of the fader, like
+                            // channelfadercurve::gain()
+                            Rectangle {
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 96
+                                radius: 6
+                                color: "#0b0e15"
+                                border.color: "#263145"
+                                border.width: 1
+
+                                Canvas {
+                                    id: channelFaderCanvas
+
+                                    readonly property int curve: Mixxx.Config.mixerChannelFaderCurve
+
+                                    function gain(position, curve) {
+                                        if (curve === 1)
+                                            return position;
+                                        if (curve === 2)
+                                            return 1 - Math.pow(1 - position, 3);
+                                        return position <= 0 ? 0 : (Math.pow(10, position - 1) - 0.1) / 0.9;
+                                    }
+
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+
+                                    onCurveChanged: requestPaint()
+                                    onWidthChanged: requestPaint()
+                                    onHeightChanged: requestPaint()
+                                    onPaint: {
+                                        const ctx = getContext("2d");
+                                        const padY = 4;
+                                        const plotH = height - padY * 2;
+                                        if (width <= 4 || plotH <= 4)
+                                            return;
+                                        ctx.clearRect(0, 0, width, height);
+                                        ctx.strokeStyle = "#1e2738";
+                                        ctx.lineWidth = 1;
+                                        for (let i = 1; i <= 3; i++) {
+                                            const x = Math.round((width * i) / 4) + 0.5;
+                                            ctx.beginPath();
+                                            ctx.moveTo(x, 0);
+                                            ctx.lineTo(x, height);
+                                            ctx.stroke();
+                                        }
+                                        // The chosen curve over the others
+                                        for (const c of [0, 1, 2].filter(other => other !== curve).concat(curve)) {
+                                            ctx.strokeStyle = c === curve ? "#00e5ff" : "#33405a";
+                                            ctx.lineWidth = c === curve ? 2.4 : 1.4;
+                                            ctx.beginPath();
+                                            for (let i = 0; i <= 80; i++) {
+                                                const x = i / 80 * width;
+                                                const y = padY + (1 - gain(i / 80, c)) * plotH;
+                                                if (i === 0)
+                                                    ctx.moveTo(x, y);
+                                                else
+                                                    ctx.lineTo(x, y);
+                                            }
+                                            ctx.stroke();
+                                        }
+                                    }
+                                }
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+
+                                Repeater {
+                                    model: [qsTr("Smooth start"), qsTr("Even"), qsTr("Fast start")]
+
+                                    Skin.Button {
+                                        required property int index
+                                        required property string modelData
+
+                                        activeColor: "#00e5ff"
+                                        highlight: Mixxx.Config.mixerChannelFaderCurve === index
+                                        implicitHeight: 30
+                                        implicitWidth: Math.max(82, channelFaderText.implicitWidth + 18)
+
+                                        onPressed: Mixxx.Config.mixerChannelFaderCurve = index
+
+                                        Text {
+                                            id: channelFaderText
+                                            anchors.centerIn: parent
+                                            text: parent.modelData
+                                            color: parent.highlight ? "#0a0e16" : "#dce6f5"
+                                            font.pixelSize: 11
+                                            font.bold: true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
 
                     // Items shown in the top bar. Applied immediately.
