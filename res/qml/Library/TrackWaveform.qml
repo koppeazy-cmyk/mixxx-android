@@ -27,7 +27,7 @@ Image {
         "1f5eff-ff8c1a-d9f4ff",
         "2b6cff-28e066-ff3344",
         "0068ff-00e858-f5faff",
-        "006890-00a8e8-c8e0e8"
+        "003cc8-5e89e0-dcf0ff"
     ]
     readonly property string colors: root.layered ? "0054e0-f8a000-f8f0d8" : root.palettes[Mixxx.Config.waveformPalette] ?? root.palettes[1]
 

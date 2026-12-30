@@ -16,14 +16,14 @@ namespace mixxx {
 /// The colors of the blue waveforms of a player, from the low frequencies to the
 /// high ones
 inline constexpr std::array<QRgb, 8> kPlayerBlues{
-        qRgb(0, 104, 144),
-        qRgb(0, 136, 176),
-        qRgb(0, 168, 232),
-        qRgb(0, 184, 216),
-        qRgb(120, 184, 216),
-        qRgb(136, 192, 232),
-        qRgb(136, 192, 232),
-        qRgb(200, 224, 232)};
+        qRgb(0, 60, 200),
+        qRgb(31, 86, 208),
+        qRgb(63, 111, 216),
+        qRgb(94, 137, 224),
+        qRgb(126, 163, 231),
+        qRgb(157, 189, 239),
+        qRgb(189, 214, 247),
+        qRgb(220, 240, 255)};
 
 /// The color of kPlayerBlues for the levels of the bands (0 to 1). The factors
 /// were fitted to the analysis that rekordbox made of the same tracks.
