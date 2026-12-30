@@ -140,8 +140,8 @@ Rectangle {
         border.color: on ? onColor : "#8a8d93"
         border.width: 1
         color: "transparent"
-        height: (info.height - chips.spacing) / 2
-        width: Math.round(root.unit * 6.6)
+        height: (chips.parent.height - chips.y - chips.spacing) / 2
+        width: Math.round(root.unit * 5.9)
 
         Text {
             anchors.fill: parent
@@ -149,7 +149,7 @@ Rectangle {
             anchors.rightMargin: 5
             color: chip.on ? chip.onColor : "#d8dadd"
             fontSizeMode: Text.HorizontalFit
-            font.pixelSize: Math.round(root.unit * 0.82)
+            font.pixelSize: Math.round(root.unit * 0.78)
             horizontalAlignment: Text.AlignHCenter
             minimumPixelSize: 7
             text: chip.label
@@ -301,15 +301,19 @@ Rectangle {
         anchors.rightMargin: 4
         anchors.top: titleBar.bottom
         anchors.topMargin: Math.round(root.unit * 0.5)
-        height: Math.round(root.unit * 4.4)
+        // [AI-GENERATED] As on a player: REMAIN, TEMPO and BPM on one line at the
+        // top; SYNC, the times, the pitch and the BPM box end on one line [AI-GENERATED]
+        readonly property real captionCenter: bpmHeader.y + bpmHeader.height / 2
+
+        height: Math.round(root.unit * 4)
         visible: !root.slim
 
         Column {
             id: chips
 
             anchors.left: parent.left
-            anchors.top: parent.top
-            // [AI-GENERATED] Close together; both fill the height of the BPM box [AI-GENERATED]
+            // [AI-GENERATED] Close together, from the top of the letters of REMAIN [AI-GENERATED]
+            y: Math.round(info.captionCenter - remainText.font.pixelSize * 0.36)
             spacing: Math.round(root.unit * 0.45)
 
             Chip {
@@ -333,17 +337,19 @@ Rectangle {
 
             anchors.bottom: parent.bottom
             anchors.left: chips.right
-            anchors.leftMargin: Math.round(root.unit * 0.8)
+            anchors.leftMargin: Math.round(root.unit * 0.6)
             anchors.right: tempo.left
             anchors.rightMargin: 6
             anchors.top: parent.top
 
             Row {
                 anchors.left: parent.left
-                anchors.top: parent.top
                 spacing: 3
+                y: Math.round(info.captionCenter - height / 2)
 
                 Caption {
+                    id: remainText
+
                     color: root.showElapsed ? "#5c6068" : "#d8dadd"
                     text: "• " + qsTr("REMAIN")
                 }
@@ -375,7 +381,7 @@ Rectangle {
                     id: minutesSeconds
 
                     color: root.loaded ? "#ffffff" : "#5c6068"
-                    font.pixelSize: Math.round(root.unit * 3.4)
+                    font.pixelSize: Math.round(root.unit * 3.7)
                     text: {
                         const total = Math.floor(Math.max(0, root.seconds));
                         return root.pad(Math.floor(total / 60), 2) + ":" + root.pad(total % 60, 2);
@@ -384,7 +390,7 @@ Rectangle {
                 Text {
                     anchors.baseline: minutesSeconds.baseline
                     color: minutesSeconds.color
-                    font.pixelSize: Math.round(root.unit * 1.7)
+                    font.pixelSize: Math.round(root.unit * 1.6)
                     text: "." + root.pad(Math.floor((Math.max(0, root.seconds) % 1) * 1000), 3)
                 }
             }
@@ -406,14 +412,15 @@ Rectangle {
 
             Caption {
                 anchors.left: parent.left
-                anchors.top: parent.top
+                color: "#d8dadd"
                 text: qsTr("TEMPO")
+                y: Math.round(info.captionCenter - height / 2)
             }
             Rectangle {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 color: "#e8501a"
-                height: rangeText.implicitHeight + 2
+                height: Math.round(2 * info.captionCenter)
                 width: rangeText.implicitWidth + 8
 
                 Text {
@@ -425,14 +432,37 @@ Rectangle {
                     text: Math.round(rateRangeControl.value * 100) + "%"
                 }
             }
-            Text {
+            Row {
+                id: pitch
+
+                // Shrinks to stay clear of the times, e.g. "+10.00%"
+                readonly property real fit: Math.min(1, tempo.width / Math.max(1, implicitWidth))
+
                 anchors.right: parent.right
-                color: root.loaded ? "#d8dadd" : "#5c6068"
-                font.pixelSize: Math.round(root.unit * 1.45)
-                y: parent.height - baselineOffset
-                text: {
-                    const percent = rateControl.value * rateRangeControl.value * 100;
-                    return (percent >= 0.005 ? "+" : "") + percent.toFixed(2) + "%";
+                y: parent.height - pitchText.baselineOffset
+
+                transform: Scale {
+                    origin.x: pitch.width
+                    origin.y: pitchText.baselineOffset
+                    xScale: pitch.fit
+                    yScale: pitch.fit
+                }
+
+                Text {
+                    id: pitchText
+
+                    color: root.loaded ? "#d8dadd" : "#5c6068"
+                    font.pixelSize: Math.round(root.unit * 1.9)
+                    text: {
+                        const percent = rateControl.value * rateRangeControl.value * 100;
+                        return (percent >= 0.005 ? "+" : "") + percent.toFixed(2);
+                    }
+                }
+                Text {
+                    anchors.baseline: pitchText.baseline
+                    color: pitchText.color
+                    font.pixelSize: Math.round(root.unit * 1.3)
+                    text: "%"
                 }
             }
         }
@@ -656,7 +686,7 @@ Rectangle {
         anchors.rightMargin: 4
         anchors.top: info.bottom
         // [AI-GENERATED] Room below the times [AI-GENERATED]
-        anchors.topMargin: Math.round(root.unit * 0.45)
+        anchors.topMargin: Math.round(root.unit * 0.55)
         compact: true
         group: root.group
         showPhraseMeter: false

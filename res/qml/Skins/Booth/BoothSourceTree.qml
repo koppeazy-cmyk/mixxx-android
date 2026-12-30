@@ -181,7 +181,7 @@ Mixxx.LibrarySourceTree {
     readonly property color playedColor: "#20d420"
 
     // A cell of a track row: dark rows, the selected one lit in grey. Tap
-    // selects, double tap loads (see BoothBrowse.loadRow), long press opens
+    // selects and offers the decks, double tap loads (see BoothBrowse.loadRow), long press opens
     // the track menu.
     component RowCell: Rectangle {
         id: rowCell
@@ -202,6 +202,8 @@ Mixxx.LibrarySourceTree {
             capabilities: rowCell.caps
 
             tap.onDoubleTapped: {
+                // [AI-GENERATED] Not the menu of a single tap [AI-GENERATED]
+                root.infoTarget?.cancelLoadMenu();
                 tableView.selectionModel.selectRow(row);
                 if (root.infoTarget) {
                     root.infoTarget.loadSelected(tableView);
@@ -211,6 +213,11 @@ Mixxx.LibrarySourceTree {
             }
             tap.onTapped: (eventPoint, button) => {
                 tableView.selectionModel.selectRow(row);
+                // [AI-GENERATED] The choice of the deck, once it can't become
+                // a double tap [AI-GENERATED]
+                if (button === Qt.LeftButton) {
+                    root.infoTarget?.openLoadMenu(eventPoint.scenePosition);
+                }
             }
         }
         Rectangle {

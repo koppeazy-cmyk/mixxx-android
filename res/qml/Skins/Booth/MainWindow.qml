@@ -1073,7 +1073,8 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.right: parent.right
                     anchors.rightMargin: content.gap
-                    anchors.top: parent.top
+                    // [AI-GENERATED] Level with the card of deck 1 [AI-GENERATED]
+                    anchors.top: phaseMeter.bottom
                     visible: !root.compact && root.itemShown("fx") && root.beatFxPanelShown
                     width: 180
                 }
