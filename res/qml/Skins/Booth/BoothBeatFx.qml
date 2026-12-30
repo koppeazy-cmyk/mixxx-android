@@ -430,7 +430,7 @@ Rectangle {
                             required property string parameterId
 
                             anchors.centerIn: parent
-                            color: quantizeControl.value > 0 ? "#ff6a13" : "#8a8e96"
+                            color: quantizeControl.value > 0 ? "#f84417" : "#8a8e96"
                             font.family: "Open Sans"
                             font.pixelSize: 13
                             text: qsTr("QUANTIZE")

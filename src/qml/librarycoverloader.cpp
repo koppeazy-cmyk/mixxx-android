@@ -77,8 +77,11 @@ bool loadLibraryCover(const QString& id,
     }
     const CoverInfo::LoadedImage loadedImage = CoverInfo(*coverInfo, trackLocation).loadImage();
     if (loadedImage.result == CoverInfo::LoadedImage::Result::Ok) {
-        *pImage = requestedSize.isValid() ? loadedImage.image.scaled(requestedSize)
-                                          : loadedImage.image;
+        *pImage = requestedSize.isValid()
+                ? loadedImage.image.scaled(requestedSize,
+                          Qt::KeepAspectRatioByExpanding,
+                          Qt::SmoothTransformation)
+                : loadedImage.image;
     }
     if (!pImage->isNull()) {
         // Don't cache misses: a cover added later (analysis, tag edit)

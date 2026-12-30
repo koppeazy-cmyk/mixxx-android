@@ -502,7 +502,9 @@ Item {
         readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
         readonly property var currentTrack: deckPlayer?.currentTrack
         readonly property bool loaded: loadedControl.value > 0
-        readonly property real rowHeight: Math.max(18, Math.min(34, (height - header.height - 2) / 4))
+        readonly property real rowHeight: Math.max(18, (height - header.height - 2) / 4)
+        // The texts grow with the rows as long as they fit the width
+        readonly property real textUnit: Math.min(rowHeight, width * 0.28)
         // Bars and beats to the end of the track, as a player counts down to
         // the next memory cue
         readonly property string barsLeft: {
@@ -594,7 +596,7 @@ Item {
                 anchors.right: parent.right
                 anchors.top: parent.top
                 color: "#26282c"
-                height: root.compact ? 18 : 26
+                height: root.compact ? 18 : Math.round(Math.max(26, Math.min(34, deckInfo.height * 0.15)))
 
                 Text {
                     anchors.left: parent.left
@@ -602,7 +604,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     color: "#b9bcc2"
                     font.family: "Open Sans"
-                    font.pixelSize: root.compact ? 11 : 12
+                    font.pixelSize: root.compact ? 11 : Math.round(header.height * 0.46)
                     text: qsTr("DECK %1").arg(deckInfo.deckNumber)
                 }
                 Rectangle {
@@ -633,7 +635,7 @@ Item {
                         border.color: "#d8dadd"
                         border.width: 1
                         color: "transparent"
-                        height: Math.round(deckInfo.rowHeight * 0.42)
+                        height: Math.round(deckInfo.textUnit * 0.42)
                         width: Math.round(height * 1.25)
 
                         Text {
@@ -650,7 +652,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.rowHeight * 0.56)
+                        font.pixelSize: Math.round(deckInfo.textUnit * 0.56)
                         text: deckInfo.loaded ? (Mixxx.KeyUtils.keyToString(keyControl.value, 3) || "--") : "--"
                     }
                 }
@@ -665,7 +667,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ff2d2d"
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.rowHeight * 0.52)
+                        font.pixelSize: Math.round(deckInfo.textUnit * 0.52)
                         text: deckInfo.barsLeft
                     }
                     Text {
@@ -674,7 +676,7 @@ Item {
                         anchors.leftMargin: 5
                         color: barsValue.color
                         font.family: "Open Sans"
-                        font.pixelSize: Math.round(deckInfo.rowHeight * 0.34)
+                        font.pixelSize: Math.round(deckInfo.textUnit * 0.34)
                         text: qsTr("Bars")
                     }
                 }
@@ -702,9 +704,9 @@ Item {
                             anchors.left: parent.left
                             anchors.leftMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            color: toggleRow.on ? "#ff6a13" : "#8a8e96"
+                            color: toggleRow.on ? "#f84417" : "#8a8e96"
                             font.family: "Open Sans"
-                            font.pixelSize: Math.round(deckInfo.rowHeight * 0.42)
+                            font.pixelSize: Math.round(deckInfo.textUnit * 0.42)
                             text: toggleRow.modelData.label
                         }
                         MouseArea {
@@ -998,10 +1000,11 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.leftMargin: content.gap
-                    anchors.top: parent.top
+                    // Level with the waveforms
+                    anchors.top: phaseMeter.bottom
                     spacing: content.gap
                     visible: !(root.djView && root.compact)
-                    width: visible ? (root.compact ? 86 : 124) : 0
+                    width: visible ? (root.compact ? 86 : (root.djView ? 124 : 146)) : 0
 
                     DeckInfo {
                         deckNumber: 1
