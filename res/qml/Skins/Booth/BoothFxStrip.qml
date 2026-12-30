@@ -12,11 +12,45 @@ Rectangle {
     required property var fx
     property bool showBeatFx: true
 
-    color: "#1f2022"
+    color: "#282828"
+
+    Carbon {
+        anchors.fill: parent
+    }
+
+    // The fine checkerboard behind the keys, only drawn once
+    component Carbon: Canvas {
+        id: carbon
+
+        property color light: "#303030"
+        property color dark: "#1f1f1f"
+
+        onPaint: {
+            const context = carbon.getContext("2d");
+            const cell = 3.5;
+            context.fillStyle = carbon.dark;
+            context.fillRect(0, 0, carbon.width, carbon.height);
+            context.fillStyle = carbon.light;
+            for (let row = 0; row * cell < carbon.height; ++row) {
+                for (let x = row % 2 * cell; x < carbon.width; x += 2 * cell) {
+                    context.fillRect(x, row * cell, cell, cell);
+                }
+            }
+        }
+    }
+    // The one of the chosen key
+    component ChosenCarbon: Carbon {
+        anchors.fill: parent
+        anchors.margins: 1
+        dark: "#5e625e"
+        light: "#7b7f7b"
+    }
 
     component Caption: Text {
-        color: "#9a9ea6"
+        color: "#8f918f"
+        font.bold: true
         font.family: "Open Sans"
+        font.letterSpacing: 0.5
         font.pixelSize: 11
         horizontalAlignment: Text.AlignHCenter
     }
@@ -148,29 +182,29 @@ Rectangle {
         anchors.left: parent.left
         anchors.top: parent.top
         visible: root.showBeatFx
-        width: Math.round(parent.width * 0.485)
+        width: Math.round(parent.width * 0.515)
         onVisibleChanged: bank.removing = false
 
         Caption {
             id: bankCaption
 
             anchors.left: parent.left
-            anchors.right: trash.left
+            anchors.right: trash.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 2
+            anchors.topMargin: 1
             text: "BEAT FX SELECT"
         }
         Row {
             id: bankRow
 
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 9
+            anchors.bottomMargin: 18
             anchors.left: parent.left
-            anchors.leftMargin: 7
+            anchors.leftMargin: 9
             anchors.right: trash.left
-            anchors.top: bankCaption.bottom
-            anchors.topMargin: 4
-            spacing: 7
+            anchors.top: parent.top
+            anchors.topMargin: 20
+            spacing: 8
 
             Repeater {
                 model: 4
@@ -183,12 +217,16 @@ Rectangle {
                     readonly property bool stored: effectId.length > 0
                     readonly property bool current: stored && root.fx.slot?.effectId === effectId
 
-                    border.color: bank.removing && stored ? "#ff4a3a" : (current ? "#ffffff" : "#7a7d82")
+                    border.color: bank.removing && stored ? "#ff4a3a" : (current ? "#bdc0bd" : "#4b4d4b")
                     border.width: stored ? 1 : 0
-                    color: !stored ? (bankTap.pressed ? "#3a3c40" : "#000000") : (current ? "#8a8d90" : "#2a2b2d")
+                    // The board shows through a key with an effect
+                    color: stored ? "transparent" : (bankTap.pressed ? "#3a3c40" : "#000000")
                     height: parent.height
                     width: (bankRow.width - 3 * bankRow.spacing) / 4
 
+                    ChosenCarbon {
+                        visible: bankSlot.current
+                    }
                     Text {
                         anchors.fill: parent
                         anchors.margins: 5
@@ -196,7 +234,7 @@ Rectangle {
                         elide: Text.ElideRight
                         font.capitalization: Font.AllUppercase
                         font.family: "Open Sans"
-                        font.pixelSize: 16
+                        font.pixelSize: 18
                         fontSizeMode: Text.HorizontalFit
                         horizontalAlignment: Text.AlignHCenter
                         minimumPixelSize: 10
@@ -218,14 +256,21 @@ Rectangle {
             anchors.bottom: bankRow.bottom
             anchors.right: parent.right
             anchors.top: bankRow.top
-            width: 46
+            width: 78
 
+            Rectangle {
+                anchors.centerIn: parent
+                color: trashTap.pressed ? "#3a3c40" : "#1e1e1e"
+                height: 30
+                radius: 2
+                width: 30
+            }
             Item {
-                readonly property color ink: bank.removing ? "#ff4a3a" : "#9a9ea6"
+                readonly property color ink: bank.removing ? "#ff4a3a" : "#8f938f"
 
                 anchors.centerIn: parent
                 height: 20
-                width: 18
+                width: 16
 
                 Rectangle {
                     color: parent.ink
@@ -236,20 +281,36 @@ Rectangle {
                 Rectangle {
                     color: parent.ink
                     height: 2
-                    width: 6
-                    x: 6
+                    width: 8
+                    x: 4
+                    y: 1
                 }
                 Rectangle {
                     border.color: parent.ink
                     border.width: 2
                     color: "transparent"
-                    height: 13
+                    height: 14
                     width: 14
-                    x: 2
-                    y: 7
+                    x: 1
+                    y: 6
+                }
+                Repeater {
+                    model: 2
+
+                    Rectangle {
+                        required property int index
+
+                        color: parent.ink
+                        height: 10
+                        width: 1.5
+                        x: 5.2 + 4 * index
+                        y: 8
+                    }
                 }
             }
             MouseArea {
+                id: trashTap
+
                 anchors.fill: parent
                 onClicked: bank.removing = !bank.removing
             }
@@ -310,18 +371,20 @@ Rectangle {
 
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
-            anchors.topMargin: 2
+            anchors.topMargin: 1
             text: "X-PAD"
         }
         Row {
             id: padRow
 
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 9
+            anchors.bottomMargin: 16
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: padCaption.bottom
-            anchors.topMargin: 4
+            anchors.top: parent.top
+            anchors.topMargin: 18
+            // The keys share their lines
+            spacing: -1
 
             Repeater {
                 model: 8
@@ -332,17 +395,23 @@ Rectangle {
                     required property int index
                     readonly property bool current: xPad.currentCell === index
 
-                    border.color: current ? "#ffffff" : "#7a7d82"
+                    border.color: current ? "#c4c7c4" : "#626462"
                     border.width: 1
-                    color: current ? (xPad.touchedCell >= 0 ? "#0a74d6" : "#8a8d90") : "#2a2b2d"
+                    // Blue under the finger
+                    color: current && xPad.touchedCell >= 0 ? "#0a74d6" : "transparent"
                     height: parent.height
-                    width: padRow.width / 8
+                    width: (padRow.width + 7) / 8
+                    z: current ? 1 : 0
+
+                    ChosenCarbon {
+                        visible: padCell.current && xPad.touchedCell < 0
+                    }
 
                     Text {
                         anchors.centerIn: parent
                         color: "#ffffff"
                         font.family: "Open Sans"
-                        font.pixelSize: 18
+                        font.pixelSize: 21
                         text: xPad.inBeats ? root.fx.beatText(xPad.beats[padCell.index]) : `${Math.round(xPad.amounts[padCell.index] * 100)}%`
                     }
                 }

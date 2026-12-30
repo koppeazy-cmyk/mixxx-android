@@ -1270,7 +1270,9 @@ Item {
 
                 // The strip below the waveforms, while the panel is shown
                 readonly property bool playerLook: root.viewMode === 1 && beatFx.visible
-                readonly property int stripHeight: playerLook ? 79 + content.gap * 2 : 0
+                // The space around every block of the WAVE screen
+                readonly property int blockGap: playerLook ? middle.deckGap : content.gap
+                readonly property int stripHeight: playerLook ? 79 + blockGap * 2 - content.gap : 0
 
                 anchors.bottomMargin: playerLook ? 0 : middle.deckGap - content.gap
                 anchors.fill: parent
@@ -1307,20 +1309,22 @@ Item {
                     id: phaseMeter
 
                     anchors.left: deckInfos.right
-                    anchors.leftMargin: content.gap
+                    anchors.leftMargin: waveArea.blockGap
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
-                    anchors.rightMargin: content.gap
+                    anchors.rightMargin: waveArea.blockGap
                     anchors.top: parent.top
                     height: visible ? 46 : 0
                     visible: root.viewMode === 1 && !root.compact
                 }
                 Column {
+                    id: waveforms
+
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: waveArea.stripHeight
                     anchors.left: deckInfos.right
-                    anchors.leftMargin: content.gap
+                    anchors.leftMargin: waveArea.blockGap
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
-                    anchors.rightMargin: content.gap
+                    anchors.rightMargin: waveArea.blockGap
                     anchors.top: phaseMeter.bottom
                     // [AI-GENERATED] Each waveform stays level with its deck card [AI-GENERATED]
                     spacing: root.compact ? 0 : middle.deckGap
@@ -1330,6 +1334,7 @@ Item {
                         height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
+                        showPlayMarker: false
                         width: parent.width
                     }
                     Skin.WaveformDisplay {
@@ -1337,8 +1342,19 @@ Item {
                         height: (parent.height - parent.spacing) / 2
                         isTouchMode: true
                         showHud: false
+                        showPlayMarker: false
                         width: parent.width
                     }
+                }
+                // [AI-GENERATED] The play position: one thin line through both
+                // waveforms and the space between them, like on a player [AI-GENERATED]
+                Rectangle {
+                    anchors.bottom: waveforms.bottom
+                    anchors.top: waveforms.top
+                    color: "#f00000"
+                    visible: Mixxx.Config.waveformEnabled && (deckPanel1.loaded || deckPanel2.loaded)
+                    width: 2
+                    x: Math.round(waveforms.x + waveforms.width * Mixxx.Config.waveformPlayMarkerPosition) - 1
                 }
                 Booth.BoothBeatFx {
                     id: beatFx
@@ -1517,7 +1533,7 @@ Item {
                     id: stripKey
 
                     anchors.bottom: fxStrip.top
-                    anchors.bottomMargin: content.gap
+                    anchors.bottomMargin: waveArea.blockGap
                     anchors.left: beatFx.left
                     anchors.right: beatFx.right
                     border.color: "#8a8d92"
@@ -1560,7 +1576,7 @@ Item {
                     id: fxStrip
 
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: content.gap
+                    anchors.bottomMargin: waveArea.blockGap - content.gap
                     anchors.left: parent.left
                     anchors.leftMargin: content.gap
                     anchors.right: parent.right
