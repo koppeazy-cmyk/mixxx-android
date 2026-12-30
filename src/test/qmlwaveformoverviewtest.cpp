@@ -110,10 +110,18 @@ TEST_F(QmlWaveformOverviewTest, LibraryWaveformShowsHotCues) {
 
     // The bands one over the other, from the low ones at the bottom
     const QImage layered = renderLibraryWaveformWithCues(
-            waveform, size, colors, {}, 1000, {}, true);
+            waveform, size, colors, {}, 1000, {}, LibraryWaveformStyle::Layers);
     EXPECT_EQ(layered.pixelColor(170, 84), colors.low);
     EXPECT_EQ(layered.pixelColor(170, 65), colors.mid);
     EXPECT_EQ(layered.pixelColor(170, 20), colors.high);
+
+    // Two bars like in rekordbox: full height, dark above the high frequencies
+    const QImage player = renderLibraryWaveformWithCues(
+            waveform, size, colors, {}, 1000, {}, LibraryWaveformStyle::Player);
+    EXPECT_EQ(qAlpha(player.pixel(170, 20)), 255);
+    EXPECT_EQ(qAlpha(player.pixel(170, 98)), 0);
+    EXPECT_EQ(qAlpha(player.pixel(5, 80)), 0);
+    EXPECT_GE(player.pixelColor(170, 80).value(), 250);
 
     // Of unknown length
     const QImage unknownLength = renderLibraryWaveformWithCues(
@@ -165,6 +173,12 @@ TEST_F(QmlWaveformOverviewTest, RendersAvailableSummaryWithoutAnalyzerProgress) 
     const QImage mono = paintOverview(&overview);
     ASSERT_TRUE(hasPaintedPixels(mono));
     EXPECT_TRUE(imagesDiffer(hsv, mono));
+
+    overview.setRenderer(QmlWaveformOverview::Renderer::Player);
+    const QImage player = paintOverview(&overview);
+    ASSERT_TRUE(hasPaintedPixels(player));
+    EXPECT_TRUE(imagesDiffer(mono, player));
+    overview.setRenderer(QmlWaveformOverview::Renderer::HSV);
 
     overview.setNormalized(true);
     const QImage normalized = paintOverview(&overview);

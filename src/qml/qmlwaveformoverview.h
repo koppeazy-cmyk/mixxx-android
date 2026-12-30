@@ -53,6 +53,9 @@ class QmlWaveformOverview : public QQuickPaintedItem {
         HSV = 3,
         // [AI-GENERATED] The bands one over the other, in the height of RGB [AI-GENERATED]
         ThreeBand = 4,
+        // [AI-GENERATED] Two bars like in rekordbox, see renderPlayerWaveform().
+        // Without stereo only, always scaled to the peak of the track [AI-GENERATED]
+        Player = 5,
     };
     Q_ENUM(Renderer)
 

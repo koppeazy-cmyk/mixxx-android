@@ -732,9 +732,10 @@ Rectangle {
         // As high as there is room
         normalized: true
         opacity: root.nearEnd && root.blinkedOff ? 0.15 : 1
-        // [AI-GENERATED] In the RGB colors of the waveform palette, or with the bands
-        // of 3BAND one over the other, standing on the bar below [AI-GENERATED]
-        renderer: bandsLayered ? Mixxx.WaveformOverview.Renderer.ThreeBand : Mixxx.WaveformOverview.Renderer.RGB
+        // [AI-GENERATED] RGB in two bars like in rekordbox, the bands of 3BAND one over
+        // the other, or in the mixed colors of the other palettes, standing on the
+        // bar below [AI-GENERATED]
+        renderer: bandsLayered ? Mixxx.WaveformOverview.Renderer.ThreeBand : (Mixxx.Config.waveformPalette === 1 ? Mixxx.WaveformOverview.Renderer.Player : Mixxx.WaveformOverview.Renderer.RGB)
         colorHigh: bandsLayered ? "#fafbf9" : waveformColor(2)
         colorLow: bandsLayered ? "#0054e0" : waveformColor(0)
         colorMid: bandsLayered ? "#f8a000" : waveformColor(1)

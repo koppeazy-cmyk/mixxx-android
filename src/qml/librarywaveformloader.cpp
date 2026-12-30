@@ -25,6 +25,7 @@
 #include "util/color/rgbcolor.h"
 #include "util/db/dbconnectionpooled.h"
 #include "util/db/dbconnectionpooler.h"
+#include "waveform/renderers/playerwaveform.h"
 #include "waveform/renderers/vividcolor.h"
 #include "waveform/waveformfactory.h"
 
@@ -301,7 +302,7 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
         const QList<LibraryWaveformCue>& cues,
         double trackFrames,
         const QList<LibraryWaveformSection>& sections,
-        bool layeredBands) {
+        LibraryWaveformStyle style) {
     const double scale = size.height() / kCueImageHeight;
     const int left = qRound(kSideMargin * scale);
     const int width = size.width() - 2 * left;
@@ -316,7 +317,10 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
     }
     image.fill(Qt::transparent);
 
-    const QList<WaveformColumn> columns = waveformColumns(waveform, width);
+    // The two bars of `Player` are drawn below
+    const QList<WaveformColumn> columns = style == LibraryWaveformStyle::Player
+            ? QList<WaveformColumn>()
+            : waveformColumns(waveform, width);
     for (int x = 0; x < columns.size(); ++x) {
         const WaveformColumn& column = columns[x];
         const double sum = column.low + column.mid + column.high;
@@ -329,7 +333,7 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
             // Of the middle of the pixel
             const double height = (bottom - y - 0.5) / (bottom - top);
             QRgb pixel;
-            if (layeredBands) {
+            if (style == LibraryWaveformStyle::Layers) {
                 const double level = height / column.height * sum;
                 pixel = (level < column.low                      ? colors.low
                                 : level < column.low + column.mid ? colors.mid
@@ -343,6 +347,13 @@ QImage renderLibraryWaveformWithCues(const Waveform& waveform,
     }
 
     QPainter painter(&image);
+    if (style == LibraryWaveformStyle::Player) {
+        painter.drawImage(left,
+                top,
+                renderPlayerWaveform(waveform,
+                        QSize(width, bottom - top),
+                        waveform.getDataSize()));
+    }
     const int sectionsTop = qRound(kSectionsTop * scale);
     const int sectionsHeight = qRound(kSectionsHeight * scale);
     for (const auto& section : sections) {
@@ -503,7 +514,7 @@ void LibraryWaveformResponse::run() {
         }
     }
 
-    // waveform/<revision>/<location>/<colors>[/cues[/layers]]
+    // waveform/<revision>/<location>/<colors>[/cues[/<style>]]
     const QStringList parts = m_id.split(QChar('/'));
     if (parts.size() >= 3) {
         const QString trackLocation = QString::fromUtf8(QByteArray::fromBase64(
@@ -513,6 +524,12 @@ void LibraryWaveformResponse::run() {
                 loadWaveformSummary(m_pConfig, trackLocation, withCues);
         if (data.pWaveform) {
             const LibraryWaveformColors colors = parseColors(parts.value(3));
+            const QString styleName = parts.value(5);
+            const LibraryWaveformStyle style = styleName == QLatin1String("player")
+                    ? LibraryWaveformStyle::Player
+                    : styleName == QLatin1String("layers")
+                    ? LibraryWaveformStyle::Layers
+                    : LibraryWaveformStyle::Mixed;
             const QImage image = withCues
                     ? renderLibraryWaveformWithCues(*data.pWaveform,
                               m_requestedSize,
@@ -520,7 +537,7 @@ void LibraryWaveformResponse::run() {
                               data.cues,
                               data.trackFrames,
                               data.sections,
-                              parts.value(5) == QLatin1String("layers"))
+                              style)
                     : renderLibraryWaveform(*data.pWaveform, m_requestedSize, colors);
             if (!image.isNull()) {
                 m_image = image;

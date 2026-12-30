@@ -15,6 +15,8 @@ Image {
     readonly property real sideMargin: root.showCues ? root.width * 11 / root.sourceSize.width : 0
     // The bands of 3BAND one over the other, like on the decks
     readonly property bool layered: root.showCues && Mixxx.Config.waveformPalette === 2
+    // RGB in two bars like in rekordbox
+    readonly property bool player: root.showCues && Mixxx.Config.waveformPalette === 1
 
     // Low, mid and high, the same palettes as in WaveformOverview
     readonly property var palettes: [
@@ -28,7 +30,7 @@ Image {
 
     asynchronous: true
     fillMode: Image.Stretch
-    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors + (root.showCues ? "/cues" : "") + (root.layered ? "/layers" : "") : ""
+    source: root.waveform.toString().length > 0 ? root.waveform + "/" + root.colors + (root.showCues ? "/cues" : "") + (root.layered ? "/layers" : (root.player ? "/player" : "")) : ""
     // About the pixels of the column on a tablet. Fixed, so resizing the column
     // doesn't draw it again.
     sourceSize.height: root.showCues ? 110 : 90
