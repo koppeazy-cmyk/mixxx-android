@@ -665,6 +665,14 @@ Usa el modo avanzado para verla</translation>
     <context>
         <name>BoothBrowse</name>
         <message>
+            <source>REMOVE ALL</source>
+            <translation>QUITAR TODO</translation>
+        </message>
+        <message>
+            <source>REMOVE ALL?</source>
+            <translation>¿QUITAR TODO?</translation>
+        </message>
+        <message>
             <source>TRACK</source>
             <translation>TRACK</translation>
         </message>

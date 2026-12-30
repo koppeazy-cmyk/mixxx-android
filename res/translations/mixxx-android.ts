@@ -654,6 +654,14 @@ Use the advanced mode to view them</source>
 <context>
     <name>BoothBrowse</name>
     <message>
+        <source>REMOVE ALL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>REMOVE ALL?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>TRACK</source>
         <translation type="unfinished"></translation>
     </message>

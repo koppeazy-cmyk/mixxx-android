@@ -139,7 +139,24 @@ Mixxx.LibrarySourceTree {
             role: Mixxx.TrackListColumn.Role.Title
 
             delegate: TextCell {
+                id: titleCell
+
+                // [AI-GENERATED] A check for the tracks on the tag list [AI-GENERATED]
+                readonly property bool tagged: root.infoTarget?.taggedTracks[(file_url ?? "").toString()] === true
+
                 infoKey: "title"
+                leftSpace: titleCell.tagged ? 28 : 10
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#d4e157"
+                    font.bold: true
+                    font.pixelSize: 15
+                    text: "✓"
+                    visible: titleCell.tagged
+                }
             }
         },
         Mixxx.TrackListColumn {
