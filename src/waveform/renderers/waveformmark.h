@@ -145,6 +145,11 @@ class WaveformMark {
         if (!hasVisible()) {
             return true;
         }
+        // [AI-GENERATED] A loop in point waits for its loop out point, also
+        // while loops that are off are hidden [AI-GENERATED]
+        if (m_pLoopEndCO && m_pLoopEndCO->valid() && m_pLoopEndCO->get() < 0) {
+            return true;
+        }
         return m_pVisibleCO->toBool();
     }
     // A cue is always considered active if it isn't a saved loop or a saved
@@ -285,6 +290,8 @@ class WaveformMark {
     std::unique_ptr<ControlProxy> m_pPositionCO;
     std::unique_ptr<ControlProxy> m_pEndPositionCO;
     std::unique_ptr<ControlProxy> m_pVisibleCO;
+    // [AI-GENERATED] Only for the loop in point [AI-GENERATED]
+    std::unique_ptr<ControlProxy> m_pLoopEndCO;
     std::unique_ptr<ControlProxy> m_typeCO;
     std::unique_ptr<ControlProxy> m_statusCO;
 

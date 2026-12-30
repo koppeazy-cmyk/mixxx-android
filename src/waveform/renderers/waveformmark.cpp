@@ -159,6 +159,10 @@ WaveformMark::WaveformMark(
     if (!visibilityControl.isEmpty() && !group.isEmpty()) {
         ConfigKey key = ConfigKey::parseCommaSeparated(visibilityControl);
         m_pVisibleCO = std::make_unique<ControlProxy>(key);
+        if (positionControl == QStringLiteral("loop_start_position")) {
+            m_pLoopEndCO = std::make_unique<ControlProxy>(
+                    group, QStringLiteral("loop_end_position"));
+        }
     }
 
     if (!color.isValid()) {

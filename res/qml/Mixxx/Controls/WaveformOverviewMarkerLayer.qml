@@ -180,6 +180,10 @@ Item {
     readonly property bool loopValid: loopStartProxy.value >= 0 &&
             loopEndProxy.value >= 0 &&
             loopEnabledProxy.value > 0
+    // [AI-GENERATED] Nothing is left of a loop once it's off, but a loop in
+    // point waits for its loop out point [AI-GENERATED]
+    readonly property bool loopStartShown: loopStartProxy.value >= 0 &&
+            (loopEnabledProxy.value > 0 || loopEndProxy.value < 0)
     readonly property real cueX: mapX(cuePointProxy.value)
     readonly property bool showIntroOutroCues: showIntroOutroCuesProxy.value > 0
     readonly property real introStartX: mapX(introStartProxy.value)
@@ -209,7 +213,7 @@ Item {
         width: root.markerWidth
         height: parent.height
         color: root.loopColor
-        visible: loopStartProxy.value >= 0
+        visible: root.loopStartShown
     }
 
     Text {
@@ -220,7 +224,7 @@ Item {
         font.family: root.fontFamily
         font.pixelSize: root.labelPixelSize
         font.bold: root.labelBold
-        visible: root.showLoopLabel && loopStartProxy.value >= 0
+        visible: root.showLoopLabel && root.loopStartShown
     }
 
     Rectangle {
@@ -229,7 +233,7 @@ Item {
         width: root.markerWidth
         height: parent.height
         color: root.loopColor
-        visible: loopEndProxy.value >= 0
+        visible: root.loopValid
     }
 
     Rectangle {

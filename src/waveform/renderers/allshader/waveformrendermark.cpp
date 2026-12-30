@@ -376,6 +376,11 @@ void allshader::WaveformRenderMark::update() {
 
     auto roundToPixel = createFunctionRoundToPixel(devicePixelRatio);
 
+    // [AI-GENERATED] E.g. the marks of a loop, as soon as it's off [AI-GENERATED]
+    if (m_marks.visibilityChanged()) {
+        m_marks.update();
+    }
+
     for (const auto& pMark : std::as_const(m_marks)) {
         pMark->setBreadth(markBreadth);
     }

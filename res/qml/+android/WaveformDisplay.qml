@@ -165,7 +165,7 @@ Item {
         // [AI-GENERATED] No WaveformRendererPreroll: nothing is drawn before
         // the start and after the end of the track [AI-GENERATED]
         Mixxx.WaveformRendererMarkRange {
-            // Loop
+            // Loop, nothing is left of it once it's off
             Mixxx.WaveformMarkRange {
                 color: '#00b400'
                 disabledColor: '#FFFFFF'
@@ -174,6 +174,7 @@ Item {
                 endControl: "loop_end_position"
                 opacity: 0.7
                 startControl: "loop_start_position"
+                visibilityControl: root.group + ",loop_enabled"
             }
             // Intro
             Mixxx.WaveformMarkRange {
@@ -292,12 +293,14 @@ Item {
                 control: "loop_start_position"
                 text: '↻'
                 textColor: '#FFFFFF'
+                visibilityControl: root.group + ",loop_enabled"
             }
             Mixxx.WaveformMark {
                 align: 'bottom|right'
                 color: 'green'
                 control: "loop_end_position"
                 textColor: '#FFFFFF'
+                visibilityControl: root.group + ",loop_enabled"
             }
             Mixxx.WaveformMark {
                 align: 'top|right'
