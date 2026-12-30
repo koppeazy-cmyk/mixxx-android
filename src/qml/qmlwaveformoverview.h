@@ -115,7 +115,7 @@ class QmlWaveformOverview : public QQuickPaintedItem {
             ConstWaveformPointer pWaveform,
             int completion) const;
     // [AI-GENERATED] The RGB renderer with both channels in one, as solid bars
-    // of one pixel [AI-GENERATED]
+    // of one pixel of the screen [AI-GENERATED]
     void drawRgbBars(QPainter* pPainter,
             ConstWaveformPointer pWaveform,
             int completion,
