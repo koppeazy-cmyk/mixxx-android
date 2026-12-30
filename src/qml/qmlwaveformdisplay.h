@@ -168,6 +168,8 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
   private:
     void setCurrentTrack(TrackPointer pTrack);
     void requestUpdateAtFrameRate();
+    // [AI-GENERATED] The play position changed since the last frame [AI-GENERATED]
+    bool movedSinceLastFrame() const;
     /// The frame interval from the refresh rate of the display and the
     /// frame rate, see frameclock::setDisplay()
     void updateFrameInterval();
@@ -189,6 +191,10 @@ class QmlWaveformDisplay : public QQuickItem, VSyncTimeProvider, public Waveform
     std::chrono::microseconds m_syncInterval;
     int m_frameRate;
     double m_lastFramePlayPos{-1.0};
+    // [AI-GENERATED] The timer runs for a still waveform, last drawn in this
+    // interval of the slow refresh [AI-GENERATED]
+    bool m_still{false};
+    qint64 m_lastStillRefresh{-1};
     QElapsedTimer m_lastMove;
     /// Drawn in the frame being rendered (render thread)
     std::atomic<bool> m_drawnInFrame{false};

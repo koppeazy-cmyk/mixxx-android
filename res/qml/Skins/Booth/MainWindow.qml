@@ -1674,7 +1674,8 @@ Item {
                 anchors.fill: parent
                 active: keepLoaded || root.browsing
                 visible: root.browsing
-                onLoaded: keepLoaded = true
+                // [AI-GENERATED] Later, as active depends on it [AI-GENERATED]
+                onLoaded: Qt.callLater(() => keepLoaded = true)
 
                 sourceComponent: Component {
                     Booth.BoothBrowse {

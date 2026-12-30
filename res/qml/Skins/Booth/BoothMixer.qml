@@ -45,8 +45,10 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            color: peakControl.value > 0 ? "#e5332a" : (vuControl.value > 0.8 ? "#f0a020" : "#2fbf4f")
-            height: Math.round(parent.height * Math.max(0, Math.min(1, vuControl.value)))
+            color: meter.visible && peakControl.value > 0 ? "#e5332a" : (meter.visible && vuControl.value > 0.8 ? "#f0a020" : "#2fbf4f")
+            // [AI-GENERATED] Still while hidden: also a hidden item that changes makes
+            // the whole window draw again [AI-GENERATED]
+            height: meter.visible ? Math.round(parent.height * Math.max(0, Math.min(1, vuControl.value))) : 0
         }
     }
     // The strip of a deck: the knobs beside the headphones CUE, the meter

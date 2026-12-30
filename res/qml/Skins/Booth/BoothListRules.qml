@@ -357,6 +357,13 @@ Rectangle {
             }
 
             onAccepted: nameField.focus = false
+            // [AI-GENERATED] The keyboard goes with the field [AI-GENERATED]
+            onVisibleChanged: {
+                if (!visible && focus) {
+                    focus = false;
+                    Qt.inputMethod.hide();
+                }
+            }
         }
         Row {
             id: headKeys

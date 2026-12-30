@@ -327,7 +327,8 @@ Item {
                 align: 'top|left'
                 color: 'green'
                 control: "loop_start_position"
-                text: '↻'
+                // [AI-GENERATED] The font of the marks has no arrow [AI-GENERATED]
+                text: 'LOOP'
                 textColor: '#FFFFFF'
                 visibilityControl: root.group + ",loop_enabled"
             }
