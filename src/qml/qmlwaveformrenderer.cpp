@@ -477,7 +477,9 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererMark::create(
             });
 
     // The initialisation is closely inspired from WaveformMarkSet::setup
-    int priority = 0;
+    // [AI-GENERATED] Not 0, that is the one of the first hot cue: of two marks at the
+    // same position with the same priority, only one was drawn [AI-GENERATED]
+    int priority = -1;
     for (const auto* pMark : std::as_const(m_marks)) {
         const QString pixmap = pMark->pixmap().toLocalFile();
         const QString icon = pMark->icon().toLocalFile();

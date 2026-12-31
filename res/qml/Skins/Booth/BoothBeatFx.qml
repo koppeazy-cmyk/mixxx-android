@@ -119,6 +119,9 @@ Rectangle {
 
     // The panel of a player is 155 x 262.5
     readonly property real px: width / 155
+    // [AI-GENERATED] The scale of the texts in the panel of a player [AI-GENERATED]
+    property real textScale: 1
+    readonly property real textPx: px * textScale
 
     border.color: "#3a3c40"
     border.width: root.playerLook ? 0 : 1
@@ -316,7 +319,7 @@ Rectangle {
             font.family: root.playerLook ? "Roboto" : "Open Sans"
             font.letterSpacing: root.playerLook ? 0.7 : 0
             // [AI-GENERATED] The sizes of the deck cards on the left [AI-GENERATED]
-            font.pixelSize: root.playerLook ? Math.round(11.8 * root.px) : 11
+            font.pixelSize: root.playerLook ? Math.round(11.8 * root.textPx) : 11
             text: "BEAT FX"
         }
     }
@@ -330,8 +333,9 @@ Rectangle {
 
         color: "#ffffff"
         font.family: "Roboto"
-        font.pixelSize: Math.max(1, Math.round(size * root.px))
-        y: line * root.px - baselineOffset
+        font.pixelSize: Math.max(1, Math.round(size * root.textPx))
+        // Smaller, the middle of the capital letters stays where it is
+        y: line * root.px - 0.355 * size * (root.px - root.textPx) - baselineOffset
     }
     component FaceValue: Item {
         id: faceValue
@@ -378,7 +382,7 @@ Rectangle {
                 font.capitalization: Font.AllUppercase
                 font.family: "Roboto"
                 font.letterSpacing: 0.4
-                font.pixelSize: Math.round(20 * root.px)
+                font.pixelSize: Math.round(20 * root.textPx)
                 fontSizeMode: Text.HorizontalFit
                 horizontalAlignment: Text.AlignHCenter
                 minimumPixelSize: 9
@@ -411,7 +415,7 @@ Rectangle {
                 color: "#ffffff"
                 font.family: "Roboto"
                 font.letterSpacing: 0.4
-                font.pixelSize: Math.round(18.6 * root.px)
+                font.pixelSize: Math.round(18.6 * root.textPx)
                 text: root.channels
             }
             MouseArea {
@@ -457,7 +461,7 @@ Rectangle {
         QuantizeMark {
             color: "transparent"
             height: 24 * root.px
-            size: Math.round(10.7 * root.px)
+            size: Math.round(10.7 * root.textPx)
             width: 138.5 * root.px
             x: 8 * root.px
             y: 230 * root.px

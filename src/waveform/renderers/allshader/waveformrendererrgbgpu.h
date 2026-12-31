@@ -68,6 +68,8 @@ class allshader::WaveformRendererRGBGpu final
     const Waveform* m_pTextureWaveform;
     // [AI-GENERATED] Or this, if it isn't empty [AI-GENERATED]
     QByteArray m_textureColumns;
+    // [AI-GENERATED] The height of the loudest part of the track, up to 1 [AI-GENERATED]
+    float m_texturePeak{1.0f};
     int m_textureCompletion;
     int m_textureDataSize;
     int m_textureWidth;

@@ -727,8 +727,11 @@ Item {
         readonly property real px: Math.min(width / 145, height / 174)
         readonly property bool active: root.activeDeck === deckNumber
         // The texts grow with the rows as long as they fit the width
-        readonly property int valueSize: Math.max(root.compact ? 11 : 14, Math.round(18.5 * px))
-        readonly property int labelSize: Math.max(root.compact ? 9 : 10, Math.round(12 * px))
+        readonly property int valueSize: Math.max(root.compact ? 11 : 14, Math.round(18.5 * textPx))
+        readonly property int labelSize: Math.max(root.compact ? 9 : 10, Math.round(12 * textPx))
+        // [AI-GENERATED] The scale of the texts and icons in the card [AI-GENERATED]
+        property real textScale: 1
+        readonly property real textPx: px * textScale
         // Bars and beats to the next cue
         readonly property string barsLeft: countdown.valid ? (countdown.bars < 10 ? "0" : "") + countdown.bars + "." + countdown.beatInBar : "--.-"
 
@@ -846,7 +849,7 @@ Item {
                         anchors.left: parent.left
                         anchors.leftMargin: 15 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        height: Math.round(17.5 * deckInfo.px)
+                        height: Math.round(17.5 * deckInfo.textPx)
                         color: "#ffffff"
                         name: deckInfo.source.icon
                         visible: deckInfo.loaded
@@ -854,7 +857,7 @@ Item {
                     }
                     Text {
                         anchors.left: parent.left
-                        anchors.leftMargin: 38 * deckInfo.px
+                        anchors.leftMargin: 15 * deckInfo.px + 23 * deckInfo.textPx
                         anchors.right: parent.right
                         anchors.rightMargin: 4
                         anchors.verticalCenter: parent.verticalCenter
@@ -879,8 +882,8 @@ Item {
                         border.color: "#e0e2e0"
                         border.width: 1
                         color: "transparent"
-                        height: Math.round(16.5 * deckInfo.px)
-                        width: Math.round(19 * deckInfo.px)
+                        height: Math.round(16.5 * deckInfo.textPx)
+                        width: Math.round(19 * deckInfo.textPx)
 
                         Text {
                             anchors.centerIn: parent
@@ -892,7 +895,7 @@ Item {
                     }
                     Text {
                         anchors.left: parent.left
-                        anchors.leftMargin: 41 * deckInfo.px
+                        anchors.leftMargin: 16 * deckInfo.px + 25 * deckInfo.textPx
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Open Sans"
@@ -921,7 +924,7 @@ Item {
                         anchors.leftMargin: 5
                         color: barsValue.color
                         font.family: "Roboto"
-                        font.pixelSize: Math.max(9, Math.round(11.6 * deckInfo.px))
+                        font.pixelSize: Math.max(9, Math.round(11.6 * deckInfo.textPx))
                         font.weight: Font.Medium
                         text: "Bars"
                     }
@@ -937,7 +940,7 @@ Item {
                         anchors.left: parent.left
                         anchors.leftMargin: 16 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
-                        height: Math.round(16 * deckInfo.px)
+                        height: Math.round(16 * deckInfo.textPx)
                         color: loopText.color
                         name: "loop"
                         width: height
@@ -1341,6 +1344,10 @@ Item {
                 // deck displays are higher, see zoom) and with 8 units above it: the
                 // height that the zoom of the waveforms is made for [AI-GENERATED]
                 readonly property real fullCardHeight: (height + deckPanels.height - deckPanels.heightFor(1.138) - Math.round(8 * root.px) - phaseMeter.height - Math.round(12 * root.px) + content.gap - middle.deckGap) / 2
+                // The texts beside the waveforms, smaller than on a player
+                readonly property real textScale: playerLook ? 0.87 : 1
+                // The scale of the panel on the right, that is as high as both cards
+                readonly property real panelPx: root.sidePx * (playerLook && deckRows.height > 0 ? deckInfos.height / deckRows.height : 1)
                 // The room below the waveforms, with the strip or without
                 readonly property int stripHeight: !playerLook ? 0 : Math.round((12 + 75 * root.fxStripOpen) * root.px) - content.gap
 
@@ -1348,35 +1355,56 @@ Item {
                 anchors.fill: parent
                 visible: !root.browsing && !root.xyView
 
-                Column {
-                    id: deckInfos
+                // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+                // The room of both waveforms, in halves
+                Item {
+                    id: deckRows
+
+                    readonly property real rowHeight: (height - middle.deckGap) / 2
 
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: waveArea.stripHeight
                     anchors.left: parent.left
-                    anchors.leftMargin: waveArea.edge
-                    // Level with the waveforms
+                    anchors.right: parent.right
                     anchors.top: phaseMeter.bottom
                     // [AI-GENERATED] With the room around the waveforms, as much between
                     // the white line above and the red one as on a CDJ-3000 [AI-GENERATED]
                     anchors.topMargin: waveArea.playerLook ? Math.round(14 * root.px) : 0
-                    spacing: middle.deckGap
+                }
+                Column {
+                    id: deckInfos
+
+                    // Each card is as high as the waveform with its ticks: 2.5 units
+                    // more on both sides
+                    readonly property int inset: waveArea.playerLook ? waveforms.inset + Math.round((waveforms.tickMargin - 2.5) * root.px) : 0
+                    readonly property real cardHeight: deckRows.rowHeight - 2 * inset
+
+                    anchors.bottom: deckRows.bottom
+                    anchors.bottomMargin: inset
+                    anchors.left: parent.left
+                    anchors.leftMargin: waveArea.edge
+                    anchors.top: deckRows.top
+                    anchors.topMargin: inset
+                    spacing: middle.deckGap + 2 * inset
                     visible: !(root.djView && root.compact)
-                    width: visible ? (root.compact ? 86 : (root.djView ? 124 : Math.round(145 * root.sidePx))) : 0
+                    width: visible ? (root.compact ? 86 : (root.djView ? 124 : Math.round(145 * (waveArea.playerLook ? Math.min(root.sidePx, cardHeight / 174) : root.sidePx)))) : 0
 
                     DeckInfo {
                         deckNumber: 1
                         group: "[Channel1]"
                         height: (parent.height - parent.spacing) / 2
+                        textScale: waveArea.textScale
                         width: parent.width
                     }
                     DeckInfo {
                         deckNumber: 2
                         group: "[Channel2]"
                         height: (parent.height - parent.spacing) / 2
+                        textScale: waveArea.textScale
                         width: parent.width
                     }
                 }
+                // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
                 // [AI-GENERATED] The beats of both decks against each other, in WAVE [AI-GENERATED]
                 Booth.BoothPhaseMeter {
                     id: phaseMeter
@@ -1397,7 +1425,7 @@ Item {
                     // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
                     // In WAVE as on a CDJ-3000: the ticks right at the loudest parts of the
                     // waveform, the hot cues a bit further out, and room around them
-                    readonly property real cardHeight: (deckInfos.height - deckInfos.spacing) / 2
+                    readonly property real cardHeight: deckRows.rowHeight
                     // The arrow of a loop is below the orange triangle of the main cue
                     // point, as far as there is room for it
                     readonly property real loopMargin: waveArea.playerLook ? Math.max(-3, Math.min(2.5, spacing - 17)) : -3
@@ -1418,7 +1446,7 @@ Item {
                     anchors.leftMargin: waveArea.edge
                     anchors.right: beatFx.visible ? beatFx.left : parent.right
                     anchors.rightMargin: waveArea.playerLook ? Math.round(7 * root.px) : content.gap
-                    anchors.top: deckInfos.top
+                    anchors.top: deckRows.top
                     anchors.topMargin: inset
                     // [AI-GENERATED] Each waveform stays level with its deck card [AI-GENERATED]
                     spacing: root.compact ? 0 : middle.deckGap + 2 * inset
@@ -1525,6 +1553,7 @@ Item {
                     // The DJ view leaves less height
                     compact: root.djView
                     playerLook: waveArea.playerLook
+                    textScale: waveArea.textScale
                     fullHeight: waveArea.height - phaseMeter.height
                     height: waveArea.playerLook ? implicitHeight : fullHeight
                     anchors.right: parent.right
@@ -1532,7 +1561,7 @@ Item {
                     // [AI-GENERATED] Level with the card of deck 1 [AI-GENERATED]
                     anchors.top: deckInfos.top
                     visible: !root.compact && root.itemShown("fx") && root.beatFxPanelShown
-                    width: waveArea.playerLook ? Math.round(155 * root.sidePx) : 180
+                    width: waveArea.playerLook ? Math.round(155 * waveArea.panelPx) : 180
                 }
                 // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
                 // ZOOM/GRID: a long press changes the mode, like on a player.
@@ -1622,14 +1651,14 @@ Item {
                         color: "#8a8d8a"
                         height: 2
                         visible: !zoomKey.adjusting
-                        width: 7 * root.sidePx
-                        x: 29 * root.sidePx
+                        width: 7 * waveArea.panelPx
+                        x: 29 * waveArea.panelPx
                     }
                     Row {
                         anchors.verticalCenter: parent.verticalCenter
-                        height: Math.round(26 * root.sidePx)
+                        height: Math.round(26 * waveArea.panelPx)
                         visible: !zoomKey.adjusting
-                        x: 39 * root.sidePx
+                        x: 39 * waveArea.panelPx
 
                         Repeater {
                             model: ["ZOOM", "GRID"]
@@ -1646,14 +1675,14 @@ Item {
                                 color: "transparent"
                                 height: parent.height
                                 radius: 1.5
-                                width: Math.round(56 * root.sidePx)
+                                width: Math.round(56 * waveArea.panelPx)
 
                                 Text {
                                     anchors.centerIn: parent
                                     color: modeBox.lit ? "#0088f8" : "#8f938f"
                                     font.family: "Roboto"
                                     font.letterSpacing: 0.5
-                                    font.pixelSize: Math.round(11.6 * root.sidePx)
+                                    font.pixelSize: Math.round(11.6 * waveArea.panelPx * waveArea.textScale)
                                     font.weight: modeBox.lit ? Font.Bold : Font.Medium
                                     text: modeBox.modelData
                                 }
@@ -1714,7 +1743,7 @@ Item {
                     border.color: "#676b67"
                     border.width: 1
                     color: "#000000"
-                    height: Math.round(43 * root.sidePx)
+                    height: Math.round(43 * waveArea.panelPx)
                     visible: waveArea.playerLook
 
                     Repeater {
@@ -1737,7 +1766,7 @@ Item {
                                 anchors.centerIn: parent
                                 color: stripTab.lit ? "#0c0d0c" : "#787c78"
                                 font.family: "Roboto"
-                                font.pixelSize: Math.round(15.8 * root.sidePx)
+                                font.pixelSize: Math.round(15.8 * waveArea.panelPx * waveArea.textScale)
                                 text: stripTab.modelData
                             }
                             MouseArea {

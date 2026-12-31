@@ -210,6 +210,12 @@ bool WaveformRendererRGBGpu::updateTexture(const ConstWaveformPointer& pWaveform
     material.setTexture(std::move(pTexture));
     markDirtyMaterial();
 
+    // [AI-GENERATED] Only once all of it is known, as the waveform would shrink
+    // with each louder part that is analyzed [AI-GENERATED]
+    m_texturePeak = completion >= dataSize
+            ? waveformgpudata::peak(
+                      *pWaveform, image, m_playerStyle == PlayerStyle::ThreeBand)
+            : 1.0f;
     m_textureStyle = m_playerStyle;
     m_textureColumns.clear();
     m_pTextureWaveform = pWaveform.get();
@@ -371,6 +377,12 @@ bool WaveformRendererRGBGpu::preprocessInner() {
     material.setUniform(kTextureWidthUniform, static_cast<float>(m_textureWidth));
     material.setUniform(kTextureHeight, static_cast<float>(m_textureHeight));
     material.setUniform(kHalfBreadth, halfBreadth);
+    // [AI-GENERATED] Where a full signal has a height that is not to be exceeded, the
+    // loudest part of each track gets there: rekordbox does this for the waveforms of
+    // its players. All of the track is scaled by the same factor [AI-GENERATED]
+    if (m_maxGain > 0) {
+        allGain /= m_texturePeak;
+    }
     // [AI-GENERATED] The height of the columns of rekordbox doesn't follow the
     // gain, like on a player [AI-GENERATED]
     material.setUniform(kHeightFactor,

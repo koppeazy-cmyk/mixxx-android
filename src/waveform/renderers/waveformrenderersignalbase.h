@@ -67,8 +67,14 @@ class WaveformRendererSignalBase : public QObject, public WaveformRendererAbstra
         return m_maxGain > 0 ? m_maxGain * halfBreadth : 1e6f;
     }
 
+  private:
+    // [AI-GENERATED] Whether the gain and the EQs of the deck change the
+    // waveform, see PlayerSettings::kWaveformFollowsMixer [AI-GENERATED]
+    bool followsMixer() const;
+
   protected:
     CSAMPLE_GAIN m_maxGain{0};
+    std::unique_ptr<ControlProxy> m_pFollowsMixer;
     std::unique_ptr<ControlProxy> m_pEQEnabled;
     std::unique_ptr<ControlProxy> m_pLowFilterControlObject;
     std::unique_ptr<ControlProxy> m_pMidFilterControlObject;

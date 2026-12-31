@@ -134,6 +134,14 @@ Rectangle {
             "set": index => Mixxx.Config.waveformPalette = [1, 2, 5, 0, 3, 4][index]
         },
         {
+            "category": "DECK",
+            // [AI-GENERATED] OFF like on a player: the waveform of the track as it is [AI-GENERATED]
+            "label": "WAVEFORM EQ / GAIN",
+            "values": ["OFF", "ON"],
+            "get": () => waveformFollowsMixer.value > 0 ? 1 : 0,
+            "set": index => root.setSaved(waveformFollowsMixer, index)
+        },
+        {
             "category": "MIXER",
             "label": "EQUALIZER CURVE",
             "values": ["EQUALIZER", "ISOLATOR"],
@@ -351,6 +359,11 @@ Rectangle {
         id: divisions
 
         key: "waveform_divisions"
+    }
+    Setting {
+        id: waveformFollowsMixer
+
+        key: "waveform_follows_mixer"
     }
     Setting {
         id: mainAttenuator

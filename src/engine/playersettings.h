@@ -14,7 +14,7 @@ namespace mixxx {
 /// Settings of the decks and the outputs that stand-alone players have in
 /// their UTILITY menu. They are controls, so that the skin can change them
 /// and the engine can read them. All of them are saved; their defaults leave
-/// Mixxx as it is without them.
+/// the sound of Mixxx as it is without them.
 struct PlayerSettings {
     static ConfigKey key(const char* name) {
         return ConfigKey(QStringLiteral("[PlayerSettings]"), QString::fromLatin1(name));
@@ -38,6 +38,9 @@ struct PlayerSettings {
     static constexpr const char* kWaveformDivisions = "waveform_divisions";
     /// Only used by the skin: the waveforms instead of the phase meter
     static constexpr const char* kPhaseWaveforms = "phase_waveforms";
+    /// Whether the scrolling waveforms change with the gain and the EQs of
+    /// their deck. Off like on a player, that shows the track as it is.
+    static constexpr const char* kWaveformFollowsMixer = "waveform_follows_mixer";
 
     /// Not saved: a controller sets the pad mode of a deck while the button of
     /// the mode is held, for the skin (see BoothStatusPads.qml), and what its
@@ -65,6 +68,7 @@ struct PlayerSettings {
     ControlObject onAirDisplay{key(kOnAirDisplay), true, false, true, 1};
     ControlObject waveformDivisions{key(kWaveformDivisions), true, false, true, 1};
     ControlObject phaseWaveforms{key(kPhaseWaveforms), true, false, true, 0};
+    ControlObject waveformFollowsMixer{key(kWaveformFollowsMixer), true, false, true, 0};
     ControlObject padMode1{key(kPadMode1)};
     ControlObject padMode2{key(kPadMode2)};
     ControlObject padRange1{key(kPadRange1)};
