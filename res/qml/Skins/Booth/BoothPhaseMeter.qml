@@ -55,8 +55,8 @@ Rectangle {
         required property color laneColor
         // The beats are below the line in the upper lane, and above it in the lower one
         property bool upper: true
-        // Only a playing deck has beats, a line without them is a stopped one
-        readonly property bool active: playControl.value > 0 && loadedControl.value > 0 && beatPosition.barPosition >= 0
+        // A line without beats is a deck without a track
+        readonly property bool active: loadedControl.value > 0 && beatPosition.barPosition >= 0
         // Beats since the start of the bar, 0 to 4
         readonly property real phase: Math.max(0, beatPosition.barPosition)
         // Kept in a property, or the player object can be collected
@@ -75,13 +75,7 @@ Rectangle {
             group: lane.group
             key: "track_loaded"
         }
-        Mixxx.ControlProxy {
-            id: playControl
-
-            group: lane.group
-            key: "play"
-        }
-        // For every frame, like the waveforms
+            // For every frame, like the waveforms
         Mixxx.SpinnyPosition {
             id: beatPosition
 

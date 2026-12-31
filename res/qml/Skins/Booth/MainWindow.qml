@@ -1687,7 +1687,18 @@ Item {
                             }
                             MouseArea {
                                 anchors.fill: parent
+                                // STATUS again is the next pad mode, and a long press
+                                // puts it away
+                                onPressAndHold: {
+                                    if (stripTab.lit) {
+                                        root.fxStripShown = false;
+                                    }
+                                }
                                 onClicked: {
+                                    if (stripTab.lit && stripTab.index === 0) {
+                                        fxStrip.nextPadMode();
+                                        return;
+                                    }
                                     const show = !stripTab.lit;
                                     root.fxStripShowsBeatFx = stripTab.index === 1;
                                     root.fxStripShown = show;
@@ -1710,6 +1721,11 @@ Item {
                     showBeatFx: root.fxStripShowsBeatFx
                     opacity: root.fxStripOpen
                     visible: waveArea.playerLook && (root.fxStripShown || root.fxStripOpen > 0)
+
+                    onPadModeChosen: {
+                        root.fxStripShowsBeatFx = false;
+                        root.fxStripShown = true;
+                    }
 
                     transform: Translate {
                         y: (1 - root.fxStripOpen) * 24

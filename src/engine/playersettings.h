@@ -39,6 +39,14 @@ struct PlayerSettings {
     /// Only used by the skin: the waveforms instead of the phase meter
     static constexpr const char* kPhaseWaveforms = "phase_waveforms";
 
+    /// Not saved: a controller sets the pad mode of a deck while the button of
+    /// the mode is held, for the skin (see BoothStatusPads.qml), and what its
+    /// pads are shifted by in that mode
+    static constexpr const char* kPadMode1 = "pad_mode_1";
+    static constexpr const char* kPadMode2 = "pad_mode_2";
+    static constexpr const char* kPadRange1 = "pad_range_1";
+    static constexpr const char* kPadRange2 = "pad_range_2";
+
     enum class HotcueAutoLoad {
         Off = 0,
         On = 1,
@@ -57,6 +65,10 @@ struct PlayerSettings {
     ControlObject onAirDisplay{key(kOnAirDisplay), true, false, true, 1};
     ControlObject waveformDivisions{key(kWaveformDivisions), true, false, true, 1};
     ControlObject phaseWaveforms{key(kPhaseWaveforms), true, false, true, 0};
+    ControlObject padMode1{key(kPadMode1)};
+    ControlObject padMode2{key(kPadMode2)};
+    ControlObject padRange1{key(kPadRange1)};
+    ControlObject padRange2{key(kPadRange2)};
 };
 
 /// The closest part of a beat, e.g. a quarter of it with 4 parts, for a
