@@ -821,20 +821,22 @@ Rectangle {
     Rectangle {
         id: playMarker
 
-        anchors.bottom: root.slim ? sectionBar.bottom : sectionBar.top
-        anchors.bottomMargin: root.slim ? 0 : root.px
+        // From below the hot cues to the end of the bar, 3 pixels wide with 1 black
+        // pixel on both sides, like on a CDJ-3000
+        anchors.bottom: root.slim ? sectionBar.bottom : progressBar.bottom
         anchors.top: cueMarkers.top
+        anchors.topMargin: root.slim ? 0 : cueMarkers.markerHeight
         color: "#000000"
         visible: root.loaded
-        width: root.slim ? 3 : 5.5 * root.px
+        width: root.slim ? 3 : cueMarkers.devicePixels(3.7 * root.px)
         x: overview.x + Math.round(overview.width * Math.max(0, Math.min(1, markerControl.value))) - width / 2
         z: 1
 
         Rectangle {
             anchors.fill: parent
-            anchors.leftMargin: root.slim ? 0.5 : 1.4 * root.px
+            anchors.leftMargin: root.slim ? 0.5 : cueMarkers.devicePixels(0.75 * root.px)
             anchors.rightMargin: anchors.leftMargin
-            color: root.slim ? "#ff0000" : "#f00000"
+            color: "#ff0000"
         }
         Mixxx.ControlProxy {
             id: markerControl
@@ -903,13 +905,13 @@ Rectangle {
         anchors.bottomMargin: 3 * root.px
         anchors.left: overview.left
         anchors.right: overview.right
-        color: root.loaded ? (root.showElapsed && !root.nearEnd ? "#707470" : "#f8fcf8") : "#2a2c2a"
+        color: root.loaded ? (root.showElapsed && !root.nearEnd ? "#555555" : "#f8fcf8") : "#2a2c2a"
         height: 4 * root.px
         opacity: root.nearEnd && root.blinkedOff ? 0.15 : 1
         visible: !root.slim
 
         Rectangle {
-            color: root.showElapsed ? "#f8fcf8" : "#707470"
+            color: root.showElapsed ? "#f8fcf8" : "#555555"
             height: parent.height
             // [AI-GENERATED] The whole bar blinks: little of it is left near the end [AI-GENERATED]
             visible: root.loaded && !root.nearEnd
