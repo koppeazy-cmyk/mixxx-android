@@ -391,6 +391,7 @@ class QmlWaveformRendererBeat
     Q_PROPERTY(QColor downbeatColor MEMBER m_downbeatColor NOTIFY downbeatColorChanged)
     // [AI-GENERATED] See allshader::WaveformRenderBeat::setTickUnit() [AI-GENERATED]
     Q_PROPERTY(double tickUnit MEMBER m_tickUnit NOTIFY tickUnitChanged)
+    Q_PROPERTY(double tickMargin MEMBER m_tickMargin NOTIFY tickMarginChanged)
     QML_NAMED_ELEMENT(WaveformRendererBeat)
 
   public:
@@ -401,11 +402,13 @@ class QmlWaveformRendererBeat
     void colorChanged(const QColor&);
     void downbeatColorChanged(const QColor&);
     void tickUnitChanged(double);
+    void tickMarginChanged(double);
 
   private:
     QColor m_color;
     QColor m_downbeatColor;
     double m_tickUnit{0.0};
+    double m_tickMargin{2.5};
     ::WaveformRendererAbstract::PositionSource m_position{::WaveformRendererAbstract::Play};
 };
 
@@ -642,6 +645,7 @@ class QmlWaveformRendererMarkRange
     Q_PROPERTY(QQmlListProperty<mixxx::qml::QmlWaveformMarkRange> ranges READ ranges)
     // [AI-GENERATED] See allshader::WaveformRenderMarkRange::setTickUnit() [AI-GENERATED]
     Q_PROPERTY(double tickUnit MEMBER m_tickUnit NOTIFY tickUnitChanged)
+    Q_PROPERTY(double tickMargin MEMBER m_tickMargin NOTIFY tickMarginChanged)
     Q_CLASSINFO("DefaultProperty", "ranges")
     QML_NAMED_ELEMENT(WaveformRendererMarkRange)
 
@@ -655,10 +659,12 @@ class QmlWaveformRendererMarkRange
             const override;
   signals:
     void tickUnitChanged(double);
+    void tickMarginChanged(double);
 
   private:
     QList<mixxx::qml::QmlWaveformMarkRange*> m_ranges;
     double m_tickUnit{0.0};
+    double m_tickMargin{2.5};
 };
 
 class QmlWaveformRendererStem

@@ -28,9 +28,21 @@ Item {
     // The ticks of the beats as on a player: the size of a unit of its screen,
     // or 0 for smaller ones further from the edges. Set by the skin
     property real tickUnit: 0
+    // How far these ticks are from the edges, in units. Set by the skin
+    property real tickMargin: 2.5
+    // [AI-GENERATED] From the waveform down to the arrow of a loop [AI-GENERATED]
+    property real loopMargin: -3
+    // The height that the waveform is as high as in, or 0 for the one of the
+    // item: in an item that is less high, the ticks are closer to a waveform
+    // that is as high as before. Set by the skin
+    property real waveformHeight: 0
+    readonly property real heightScale: waveformHeight > 0 && height > 0 ? waveformHeight / height : 1
     // The zoom at the start instead of the one that Mixxx comes with, or 0. A
     // default zoom chosen in the settings goes first. Set by the skin
     property real startZoom: 0
+    // How many times smaller the waveform is than with the zoom of the deck, to
+    // keep its proportions in an item that is less high. Set by the skin
+    property real zoomScale: 1
     // Only the waveform, as high as the item and with this zoom instead of the
     // one of the deck, or 0. Set by the skin
     property real fixedZoom: 0
@@ -61,8 +73,8 @@ Item {
     readonly property real rulerGain: Mixxx.Config.waveformBeatGridAlpha > 0 ? 0.8 : 1
     // [AI-GENERATED] As high as on a player with its ticks: the loudest parts
     // take 76 % of the height, and nothing goes over the ticks [AI-GENERATED]
-    readonly property real signalGain: fixedZoom > 0 ? 1.57 : (tickUnit > 0 ? 1.2 : rulerGain)
-    readonly property real maxGain: fixedZoom > 0 ? 1 : (tickUnit > 0 ? 0.764 : 0)
+    readonly property real signalGain: fixedZoom > 0 ? 1.57 : (tickUnit > 0 ? 1.2 * heightScale : rulerGain)
+    readonly property real maxGain: fixedZoom > 0 ? 1 : (tickUnit > 0 ? 0.764 * heightScale : 0)
     // Renderer factories are created once by QmlWaveformDisplay. Keep track
     // of the type that was used for the scene-graph stack so a change from
     // the legacy preferences dialog can recreate that stack explicitly.
@@ -181,7 +193,7 @@ Item {
         group: root.group
         options: Mixxx.Config.waveformOptions
         visible: Mixxx.Config.waveformEnabled
-        zoom: root.fixedZoom > 0 ? root.fixedZoom : zoomControl.value
+        zoom: root.fixedZoom > 0 ? root.fixedZoom : zoomControl.value * root.zoomScale
 
         Behavior on zoom {
             enabled: root.fixedZoom <= 0
@@ -201,6 +213,7 @@ Item {
         // the start and after the end of the track [AI-GENERATED]
         Mixxx.WaveformRendererMarkRange {
             enabled: root.fixedZoom <= 0
+            tickMargin: root.tickMargin
             tickUnit: root.tickUnit
 
             // [AI-GENERATED] Nothing between the intro and outro cues, like on a player [AI-GENERATED]
@@ -287,11 +300,14 @@ Item {
             splitStemTracks: root.splitStemTracks || Mixxx.Config.waveformStemSplitTracks
         }
         Mixxx.WaveformRendererBeat {
-            readonly property real grey: root.tickUnit > 0 ? 208 / 255 : 161 / 255
+            // [AI-GENERATED] White like on a CDJ-3000 with the usual opacity of 90 % [AI-GENERATED]
+            readonly property bool likePlayer: root.tickUnit > 0
+            readonly property real grey: likePlayer ? 1 : 161 / 255
 
-            color: Qt.rgba(grey, grey, grey, Mixxx.Config.waveformBeatGridAlpha / 100)
+            color: Qt.rgba(grey, grey, grey, Math.min(1, Mixxx.Config.waveformBeatGridAlpha / (likePlayer ? 90 : 100)))
             downbeatColor: '#ff0000'
             enabled: root.fixedZoom <= 0
+            tickMargin: root.tickMargin
             tickUnit: root.tickUnit
         }
         Mixxx.WaveformRendererMark {
@@ -376,7 +392,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.bottom
-        anchors.topMargin: -3
+        anchors.topMargin: root.loopMargin
         height: 16
         visible: loopEnabledControl.value > 0 && Mixxx.Config.waveformEnabled
 
@@ -471,7 +487,7 @@ Item {
             }
             const diff = scratchHandler.point.position.x - scratchHandler.anchorX;
             // TODO: Calculate position properly
-            scratchPositionControl.value = -diff * zoomControl.value * 200;
+            scratchPositionControl.value = -diff * zoomControl.value * root.zoomScale * 200;
         }
     }
 

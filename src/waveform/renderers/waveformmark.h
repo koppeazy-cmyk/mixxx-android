@@ -231,11 +231,12 @@ class WaveformMark {
     bool contains(QPoint point, Qt::Orientation orientation) const;
 
     QImage generateImage(float devicePixelRatio);
-    // [AI-GENERATED] The letter of the pad (A to H) of a hot cue in two
-    // squares, at the top and at the bottom, without a line [AI-GENERATED]
+    // [AI-GENERATED] The letter of the pad (A to H) of a hot cue in a square
+    // at the top, without a line [AI-GENERATED]
     QImage generatePadLetterImage(float devicePixelRatio);
-    // [AI-GENERATED] A triangle at the top, without a line [AI-GENERATED]
-    QImage generateMemoryCueImage(float devicePixelRatio);
+    // [AI-GENERATED] A triangle without a line: at the top pointing down for a
+    // memory cue, at the bottom pointing up for the main cue point [AI-GENERATED]
+    QImage generateTriangleImage(float devicePixelRatio, const QColor& color, bool atBottom);
     // [AI-GENERATED] The arrow of a loop like on a player, without a line [AI-GENERATED]
     QImage generateLoopImage(float devicePixelRatio);
     QImage generateEndImage(float devicePixelRatio);

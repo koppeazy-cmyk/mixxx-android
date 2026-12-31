@@ -54,7 +54,7 @@ Item {
 
             ShapePath {
                 // CueType::Loop
-                fillColor: memoryType.value === 4 ? "#ff8c1a" : "#ff2a20"
+                fillColor: memoryType.value === 4 ? "#ff7300" : "#ff0000"
                 startX: 0
                 startY: 0
                 strokeColor: "transparent"
@@ -91,7 +91,7 @@ Item {
     Repeater {
         model: 8
 
-        Rectangle {
+        Item {
             id: marker
 
             required property int index
@@ -100,20 +100,34 @@ Item {
             readonly property color cueColor: colorControl.value >= 0 ? "#" + Math.round(colorControl.value).toString(16).padStart(6, "0") : "#ff6a13"
 
             // Saturated, like the sections of the track: see vividColor()
-            color: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 && cueColor.hsvSaturation < 0.75 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
+            readonly property color fillColor: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 && cueColor.hsvSaturation < 0.75 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
+
             height: root.markerHeight
             visible: statusControl.value > 0 && positionControl.value >= 0
             width: root.markerWidth
             x: Math.min(root.mapX(positionControl.value) - Math.floor(width / 2), root.width - width + 3)
 
-            Text {
-                // Not moved to a whole unit, that is seen in a small square
-                anchors.alignWhenCentered: false
-                anchors.centerIn: parent
-                color: "#000000"
-                font.bold: true
-                font.pixelSize: Math.max(1, Math.round(root.markerHeight * 0.85))
-                text: "ABCDEFGH".charAt(marker.index)
+            // In the pixels of the screen, not rounded up to a whole unit
+            Rectangle {
+                readonly property real dots: Screen.devicePixelRatio
+
+                color: marker.fillColor
+                height: Math.round(marker.height * dots)
+                scale: 1 / dots
+                transformOrigin: Item.TopLeft
+                width: Math.round(marker.width * dots)
+
+                Text {
+                    // Not moved to a whole unit, that is seen in a small square
+                    anchors.alignWhenCentered: false
+                    anchors.centerIn: parent
+                    // The capital letters are a bit below the middle of a line
+                    anchors.verticalCenterOffset: -Math.round(font.pixelSize * 0.06)
+                    color: "#000000"
+                    font.bold: true
+                    font.pixelSize: Math.max(1, Math.round(root.markerHeight * 0.85 * parent.dots))
+                    text: "ABCDEFGH".charAt(marker.index)
+                }
             }
             Mixxx.ControlProxy {
                 id: statusControl

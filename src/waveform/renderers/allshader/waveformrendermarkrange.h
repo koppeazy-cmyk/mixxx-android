@@ -35,6 +35,10 @@ class allshader::WaveformRenderMarkRange final : public QObject,
     void setTickUnit(double tickUnit) {
         m_tickUnit = static_cast<float>(tickUnit);
     }
+    // [AI-GENERATED] See WaveformRenderBeat::setTickMargin() [AI-GENERATED]
+    void setTickMargin(double tickMargin) {
+        m_tickMargin = static_cast<float>(tickMargin);
+    }
 
     // Pure virtual from WaveformRendererAbstract, not used
     void draw(QPainter* painter, QPaintEvent* event) override final;
@@ -51,6 +55,7 @@ class allshader::WaveformRenderMarkRange final : public QObject,
 
     std::vector<WaveformMarkRange> m_markRanges;
     float m_tickUnit{0.f};
+    float m_tickMargin{2.5f};
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRenderMarkRange);
 };

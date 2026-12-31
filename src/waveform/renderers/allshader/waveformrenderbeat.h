@@ -46,16 +46,21 @@ class allshader::WaveformRenderBeat final
     void setTickUnit(double tickUnit) {
         m_tickUnit = static_cast<float>(tickUnit);
     }
+    // [AI-GENERATED] How far these ticks are from the edges, in units [AI-GENERATED]
+    void setTickMargin(double tickMargin) {
+        m_tickMargin = static_cast<float>(tickMargin);
+    }
 
   public:
     // [AI-GENERATED] Where the ticks of setTickUnit() end, from the edge of the
     // waveform. 0 without a unit [AI-GENERATED]
-    static float ticksEnd(float tickUnit, float devicePixelRatio);
+    static float ticksEnd(float tickUnit, float tickMargin, float devicePixelRatio);
 
   private:
     QColor m_color;
     QColor m_downbeatColor;
     float m_tickUnit{0.f};
+    float m_tickMargin{2.5f};
     bool m_isSlipRenderer;
 
     bool preprocessInner();

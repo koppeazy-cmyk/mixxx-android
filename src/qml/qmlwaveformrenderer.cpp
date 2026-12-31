@@ -313,6 +313,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererBeat::create(
             &QmlWaveformRendererBeat::tickUnitChanged,
             pRenderer.get(),
             &allshader::WaveformRenderBeat::setTickUnit);
+    pRenderer->setTickMargin(m_tickMargin);
+    connect(this,
+            &QmlWaveformRendererBeat::tickMarginChanged,
+            pRenderer.get(),
+            &allshader::WaveformRenderBeat::setTickMargin);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 
@@ -341,6 +346,11 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererMarkRange::create(
             &QmlWaveformRendererMarkRange::tickUnitChanged,
             pRenderer.get(),
             &allshader::WaveformRenderMarkRange::setTickUnit);
+    pRenderer->setTickMargin(m_tickMargin);
+    connect(this,
+            &QmlWaveformRendererMarkRange::tickMarginChanged,
+            pRenderer.get(),
+            &allshader::WaveformRenderMarkRange::setTickMargin);
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 

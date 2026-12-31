@@ -48,7 +48,7 @@ void WaveformRenderMarkRange::update() {
     const float breadth = static_cast<float>(m_waveformRenderer->getBreadth());
     const float inset = std::min(breadth / 2.f,
             WaveformRenderBeat::ticksEnd(
-                    m_tickUnit, m_waveformRenderer->getDevicePixelRatio()));
+                    m_tickUnit, m_tickMargin, m_waveformRenderer->getDevicePixelRatio()));
 
     // Add or reuse child node for the active and visible mark ranges.
     for (const auto& markRange : m_markRanges) {

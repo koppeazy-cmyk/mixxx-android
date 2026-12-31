@@ -14,8 +14,9 @@ import QtQuick.Window
 Rectangle {
     id: root
 
-    property color deck1Color: "#007dff"
-    property color deck2Color: "#ff7300"
+    // Orange above blue, like on a CDJ-3000
+    property color deck1Color: "#ff7300"
+    property color deck2Color: "#007dff"
     // A pixel of the screen of a player: the meter is 64 of them high and 736
     // wide, in the middle, with the bars in 107 of them before it
     readonly property real unit: Math.min(height / 64, width / (736 + 2 * 107))

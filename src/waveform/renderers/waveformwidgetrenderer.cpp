@@ -443,7 +443,9 @@ void WaveformWidgetRenderer::setup(
 
 void WaveformWidgetRenderer::setZoom(double zoom) {
     //qDebug() << "WaveformWidgetRenderer::setZoom" << zoom;
-    m_zoomFactor = math_clamp<double>(zoom, s_waveformMinZoom, s_waveformMaxZoom);
+    // [AI-GENERATED] Above the maximum to choose, for the waveforms that a skin draws
+    // smaller with the same proportions [AI-GENERATED]
+    m_zoomFactor = math_clamp<double>(zoom, s_waveformMinZoom, s_waveformMaxZoom * 2.5);
 }
 
 void WaveformWidgetRenderer::setDisplayBeatGridAlpha(int alpha) {
