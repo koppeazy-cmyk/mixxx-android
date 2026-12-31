@@ -727,11 +727,14 @@ Item {
         readonly property real px: Math.min(width / 145, height / 174)
         readonly property bool active: root.activeDeck === deckNumber
         // The texts grow with the rows as long as they fit the width
-        readonly property int valueSize: Math.max(root.compact ? 11 : 14, Math.round(18.5 * textPx))
-        readonly property int labelSize: Math.max(root.compact ? 9 : 10, Math.round(12 * textPx))
+        readonly property int valueSize: Math.max(root.compact || edgeFrame ? 11 : 14, Math.round(18.5 * textPx))
+        readonly property int labelSize: Math.max(root.compact ? 9 : 10, Math.round(12 * labelPx))
         // [AI-GENERATED] The scale of the texts and icons in the card [AI-GENERATED]
         property real textScale: 1
-        readonly property real textPx: px * textScale
+        property bool edgeFrame: false // [AI-GENERATED]
+        // The values in the rows and their icons are smaller than the labels in WAVE
+        readonly property real textPx: px * textScale * (edgeFrame ? 0.8 : 1)
+        readonly property real labelPx: px * textScale
         // Bars and beats to the next cue
         readonly property string barsLeft: countdown.valid ? (countdown.bars < 10 ? "0" : "") + countdown.bars + "." + countdown.beatInBar : "--.-"
 
@@ -775,17 +778,21 @@ Item {
             group: deckInfo.group
             key: "sync_leader"
         }
-        // The frame stays clear of the card
+        // The frame stays clear of the card, or is its edge where the card has
+        // to be level with the ticks
         Rectangle {
-            anchors.bottomMargin: -4 * deckInfo.px
+            readonly property real clear: deckInfo.edgeFrame ? 0 : deckInfo.px
+
+            anchors.bottomMargin: -4 * clear
             anchors.fill: parent
-            anchors.leftMargin: -3 * deckInfo.px
-            anchors.rightMargin: -4 * deckInfo.px
-            anchors.topMargin: -1.5 * deckInfo.px
+            anchors.leftMargin: -3 * clear
+            anchors.rightMargin: -4 * clear
+            anchors.topMargin: -1.5 * clear
             border.color: "#a1a3a1"
             border.width: 1
             color: "transparent"
             visible: deckInfo.active
+            z: 1
         }
         Rectangle {
             anchors.fill: parent
@@ -855,12 +862,11 @@ Item {
                         visible: deckInfo.loaded
                         width: height
                     }
-                    Text {
+                    CapitalText {
                         anchors.left: parent.left
                         anchors.leftMargin: 15 * deckInfo.px + 23 * deckInfo.textPx
                         anchors.right: parent.right
                         anchors.rightMargin: 4
-                        anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Roboto"
                         font.pixelSize: deckInfo.valueSize
@@ -893,10 +899,9 @@ Item {
                             text: "b#"
                         }
                     }
-                    Text {
+                    CapitalText {
                         anchors.left: parent.left
                         anchors.leftMargin: 16 * deckInfo.px + 25 * deckInfo.textPx
-                        anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: "Open Sans"
                         font.pixelSize: Math.round(deckInfo.valueSize * 1.15)
@@ -906,12 +911,11 @@ Item {
                 InfoRow {
                     height: deckInfo.rowHeight
 
-                    Text {
+                    CapitalText {
                         id: barsValue
 
                         anchors.left: parent.left
                         anchors.leftMargin: 15.5 * deckInfo.px
-                        anchors.verticalCenter: parent.verticalCenter
                         color: leaderControl.value > 0 ? "#ff8000" : "#ffffff"
                         font.family: "Roboto"
                         font.letterSpacing: 0.6
@@ -924,7 +928,7 @@ Item {
                         anchors.leftMargin: 5
                         color: barsValue.color
                         font.family: "Roboto"
-                        font.pixelSize: Math.max(9, Math.round(11.6 * deckInfo.textPx))
+                        font.pixelSize: Math.max(9, Math.round(11.6 * deckInfo.labelPx * (deckInfo.edgeFrame ? 0.88 : 1)))
                         font.weight: Font.Medium
                         text: "Bars"
                     }
@@ -938,19 +942,21 @@ Item {
                         id: loopIcon
 
                         anchors.left: parent.left
+                        anchors.alignWhenCentered: false
                         anchors.leftMargin: 16 * deckInfo.px
                         anchors.verticalCenter: parent.verticalCenter
+                        // The arrow is a bit above the middle of its picture
+                        anchors.verticalCenterOffset: 0.11 * height
                         height: Math.round(16 * deckInfo.textPx)
                         color: loopText.color
                         name: "loop"
                         width: height
                     }
-                    Text {
+                    CapitalText {
                         id: loopText
 
                         anchors.left: loopIcon.right
                         anchors.leftMargin: 7
-                        anchors.verticalCenter: parent.verticalCenter
                         color: loopControl.value > 0 ? "#ff8000" : "#707470"
                         font.family: "Roboto"
                         font.pixelSize: deckInfo.valueSize
@@ -961,6 +967,17 @@ Item {
         }
         // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
     }
+    // [AI-GENERATED DISCLAIMER START: Autonomously generated by an AI agent]
+    // The capital letters right in the middle of a row or key: a line of text has
+    // other space above than below. They are 0.711 of the font size high in Roboto
+    component KeyText: CapitalText {
+        anchors.alignWhenCentered: false
+        anchors.horizontalCenter: parent.horizontalCenter
+    }
+    component CapitalText: Text {
+        y: Math.round((parent.height / 2 + 0.3555 * font.pixelSize - baselineOffset) * Screen.devicePixelRatio) / Screen.devicePixelRatio
+    }
+    // [AI-GENERATED DISCLAIMER END: Autonomously generated by an AI agent]
     // [AI-GENERATED] A row of DeckInfo with a line below it [AI-GENERATED]
     component InfoRow: Rectangle {
         property bool lit: false
@@ -1374,9 +1391,9 @@ Item {
                 Column {
                     id: deckInfos
 
-                    // Each card is as high as the waveform with its ticks: 2.5 units
-                    // more on both sides
-                    readonly property int inset: waveArea.playerLook ? waveforms.inset + Math.round((waveforms.tickMargin - 2.5) * root.px) : 0
+                    // Each card is exactly as high as the waveform with its ticks, that
+                    // WaveformRenderBeat places in whole pixels of the screen
+                    readonly property real inset: waveArea.playerLook ? waveforms.inset + Math.round(waveforms.tickMargin * root.px * Screen.devicePixelRatio) / Screen.devicePixelRatio : 0
                     readonly property real cardHeight: deckRows.rowHeight - 2 * inset
 
                     anchors.bottom: deckRows.bottom
@@ -1391,6 +1408,7 @@ Item {
 
                     DeckInfo {
                         deckNumber: 1
+                        edgeFrame: waveArea.playerLook
                         group: "[Channel1]"
                         height: (parent.height - parent.spacing) / 2
                         textScale: waveArea.textScale
@@ -1398,6 +1416,7 @@ Item {
                     }
                     DeckInfo {
                         deckNumber: 2
+                        edgeFrame: waveArea.playerLook
                         group: "[Channel2]"
                         height: (parent.height - parent.spacing) / 2
                         textScale: waveArea.textScale
@@ -1645,20 +1664,17 @@ Item {
                             }
                         }
                     }
-                    // The mark of a long press
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: "#8a8d8a"
-                        height: 2
-                        visible: !zoomKey.adjusting
-                        width: 7 * waveArea.panelPx
-                        x: 29 * waveArea.panelPx
-                    }
-                    Row {
+                    // ZOOM in the middle above STATUS, GRID above BEAT FX
+                    Item {
+                        id: modeRow
+
+                        readonly property real halfWidth: (width - 6) / 2
+
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         height: Math.round(26 * waveArea.panelPx)
                         visible: !zoomKey.adjusting
-                        x: 39 * waveArea.panelPx
 
                         Repeater {
                             model: ["ZOOM", "GRID"]
@@ -1676,9 +1692,12 @@ Item {
                                 height: parent.height
                                 radius: 1.5
                                 width: Math.round(56 * waveArea.panelPx)
+                                x: Math.round((3 + (index + 0.5) * modeRow.halfWidth - width / 2) * Screen.devicePixelRatio) / Screen.devicePixelRatio
 
-                                Text {
-                                    anchors.centerIn: parent
+                                // Not moved to whole units, that is up to 3 pixels; the
+                                // space after the last letter doesn't count
+                                KeyText {
+                                    anchors.horizontalCenterOffset: font.letterSpacing / 2
                                     color: modeBox.lit ? "#0088f8" : "#8f938f"
                                     font.family: "Roboto"
                                     font.letterSpacing: 0.5
@@ -1762,8 +1781,7 @@ Item {
                             x: 3 + index * width
                             y: 3
 
-                            Text {
-                                anchors.centerIn: parent
+                            KeyText {
                                 color: stripTab.lit ? "#0c0d0c" : "#787c78"
                                 font.family: "Roboto"
                                 font.pixelSize: Math.round(15.8 * waveArea.panelPx * waveArea.textScale)
