@@ -892,10 +892,11 @@ Item {
                         width: Math.round(19 * deckInfo.textPx)
 
                         Text {
+                            anchors.alignWhenCentered: false // [AI-GENERATED]
                             anchors.centerIn: parent
                             color: "#d8dadd"
                             font.family: "Open Sans"
-                            font.pixelSize: Math.max(1, Math.round(parent.height * 0.66))
+                            font.pixelSize: Math.max(1, Math.round(parent.height * (deckInfo.edgeFrame ? 0.62 : 0.66)))
                             text: "b#"
                         }
                     }
