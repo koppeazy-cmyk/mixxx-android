@@ -714,6 +714,10 @@ Rectangle {
 
         readonly property bool shown: root.height >= 80
 
+        function devicePixels(size: real): real {
+            return Math.round(size * Screen.devicePixelRatio) / Screen.devicePixelRatio;
+        }
+
         anchors.left: overview.left
         anchors.right: overview.right
         anchors.top: titleBar.bottom
@@ -721,8 +725,12 @@ Rectangle {
         group: root.group
         height: root.slim ? (shown ? 13 : 0) : Math.round(9.5 * root.px)
         opacity: shown ? 1 : 0
-        // The hot cues are on the waveforms and the pads of the WAVE screen
-        showLetters: root.slim
+        // On the WAVE screen 11 x 10 pixels like on a CDJ-3000, and the memory cues
+        // 11 x 9, of the same size in millimeters on an 11 inch tablet
+        markerHeight: root.slim ? height : devicePixels(7.25 * root.px)
+        markerWidth: root.slim ? height : devicePixels(8 * root.px)
+        memoryHeight: root.slim ? Math.round(height * 0.62) : devicePixels(6.5 * root.px)
+        memoryWidth: root.slim ? Math.round(height * 0.85) : markerWidth
     }
     MixxxControls.WaveformOverview {
         id: overview

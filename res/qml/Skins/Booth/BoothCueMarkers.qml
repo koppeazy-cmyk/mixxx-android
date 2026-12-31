@@ -11,8 +11,11 @@ Item {
     id: root
 
     required property string group
-    // Without them only the memory cues are shown
-    property bool showLetters: true
+    // The squares are at the top of this item
+    property real markerHeight: height
+    property real markerWidth: height
+    property real memoryHeight: Math.round(height * 0.62)
+    property real memoryWidth: Math.round(height * 0.85)
 
     function mapX(position) {
         return samplesControl.value > 0 ? Math.round(root.width * position / samplesControl.value) : 0;
@@ -43,10 +46,10 @@ Item {
             required property int index
             readonly property string controlPrefix: "hotcue_" + (index + 9)
 
-            height: Math.round(root.height * 0.62)
+            height: root.memoryHeight
             preferredRendererType: Shape.CurveRenderer
             visible: memoryStatus.value > 0 && memoryPosition.value >= 0
-            width: Math.round(root.height * 0.85)
+            width: root.memoryWidth
             x: root.mapX(memoryPosition.value) - width / 2
 
             ShapePath {
@@ -98,16 +101,18 @@ Item {
 
             // Saturated, like the sections of the track: see vividColor()
             color: cueColor.hsvHue >= 0 && cueColor.hsvSaturation > 0.15 && cueColor.hsvSaturation < 0.75 ? Qt.hsva(cueColor.hsvHue, 1, cueColor.hsvValue, 1) : cueColor
-            height: root.height
-            visible: root.showLetters && statusControl.value > 0 && positionControl.value >= 0
-            width: height
+            height: root.markerHeight
+            visible: statusControl.value > 0 && positionControl.value >= 0
+            width: root.markerWidth
             x: Math.min(root.mapX(positionControl.value) - Math.floor(width / 2), root.width - width + 3)
 
             Text {
+                // Not moved to a whole unit, that is seen in a small square
+                anchors.alignWhenCentered: false
                 anchors.centerIn: parent
                 color: "#000000"
                 font.bold: true
-                font.pixelSize: Math.max(1, Math.round(root.height * 0.85))
+                font.pixelSize: Math.max(1, Math.round(root.markerHeight * 0.85))
                 text: "ABCDEFGH".charAt(marker.index)
             }
             Mixxx.ControlProxy {
