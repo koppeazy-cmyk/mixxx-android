@@ -67,10 +67,10 @@ Item {
             "libraryActionDisabledBackground": "#111214",
             "libraryActionText": "#ffffff",
             "libraryActionDisabledText": "#8f9eb5",
-            "libraryDeck1Background": "#2f6fb4",
-            "libraryDeck1Pressed": "#5a9be8",
-            "libraryDeck2Background": "#d8661a",
-            "libraryDeck2Pressed": "#ff9a52",
+            "libraryDeck1Background": "#d8661a",
+            "libraryDeck1Pressed": "#ff9a52",
+            "libraryDeck2Background": "#2f6fb4",
+            "libraryDeck2Pressed": "#5a9be8",
             "libraryConfirmBackground": "#2f6fb4",
             "libraryKeyMatchColor": "#3ad33a",
             "libraryKeyMatchBackground": "#1a3ad33a"
@@ -342,7 +342,7 @@ Item {
             LiteDeck {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                deckColor: "#2f9bff"
+                deckColor: "#ff7a1f"
                 deckNumber: 1
                 faderOnLeft: true
                 group: "[Channel1]"
@@ -354,7 +354,7 @@ Item {
             LiteDeck {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                deckColor: "#ff7a1f"
+                deckColor: "#2f9bff"
                 deckNumber: 2
                 faderOnLeft: false
                 group: "[Channel2]"
@@ -401,7 +401,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 compact: true
-                deckColor: root.phoneDeckB ? "#ff7a1f" : "#2f9bff"
+                deckColor: root.phoneDeckB ? "#2f9bff" : "#ff7a1f"
                 deckNumber: root.phoneDeckB ? 2 : 1
                 faderOnLeft: !root.phoneDeckB
                 group: root.phoneDeckB ? "[Channel2]" : "[Channel1]"

@@ -24,7 +24,7 @@ Rectangle {
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var currentTrack: deckPlayer?.currentTrack ?? null
     readonly property bool hasStems: stemCountControl.value > 0
-    readonly property color deckColor: deckNumber === 1 ? "#1f6fd1" : "#e8650f"
+    readonly property color deckColor: deckNumber === 1 ? "#ff7300" : "#007dff"
     readonly property bool loaded: trackLoadedControl.value > 0
     readonly property real unit: Math.max(9, Math.min(height / 14, width / 34))
 

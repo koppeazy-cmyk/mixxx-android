@@ -90,10 +90,10 @@ Item {
             "libraryActionDisabledBackground": "#111214",
             "libraryActionText": "#ffffff",
             "libraryActionDisabledText": "#8f9eb5",
-            "libraryDeck1Background": "#1f6fd1",
-            "libraryDeck1Pressed": "#5a9be8",
-            "libraryDeck2Background": "#e8650f",
-            "libraryDeck2Pressed": "#ff9a52",
+            "libraryDeck1Background": "#ff7300",
+            "libraryDeck1Pressed": "#ff9a52",
+            "libraryDeck2Background": "#007dff",
+            "libraryDeck2Pressed": "#5a9be8",
             "libraryConfirmBackground": "#1e5fb4",
             "libraryKeyMatchColor": "#3ad33a",
             "libraryKeyMatchBackground": "#1a3ad33a"
@@ -827,7 +827,7 @@ Item {
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left
                     anchors.right: parent.right
-                    color: "#016982"
+                    color: deckInfo.deckNumber === 1 ? "#ff7300" : "#007dff"
                     height: 2.5 * deckInfo.px
                 }
             }
@@ -1867,8 +1867,8 @@ Item {
                 closable: false
                 color: "#0c0d0f"
                 controlRadius: 2
-                deck1Color: "#1f6fd1"
-                deck2Color: "#e8650f"
+                deck1Color: "#ff7300"
+                deck2Color: "#007dff"
                 holdColor: "#ff6a13"
                 radius: 0
                 surfaceBorderColor: "#2a2c30"

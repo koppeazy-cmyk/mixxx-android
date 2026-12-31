@@ -114,13 +114,13 @@ Rectangle {
             Channel {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                deckColor: "#2f9bff"
+                deckColor: "#ff7a1f"
                 group: "[Channel1]"
             }
             Channel {
                 Layout.fillHeight: true
                 Layout.fillWidth: true
-                deckColor: "#ff7a1f"
+                deckColor: "#2f9bff"
                 group: "[Channel2]"
             }
         }

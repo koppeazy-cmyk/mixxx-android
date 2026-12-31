@@ -747,7 +747,7 @@ Item {
         id: loadButton
 
         required property int deck
-        readonly property color deckColor: loadButton.deck === 2 ? "#e8650f" : "#1f6fd1"
+        readonly property color deckColor: loadButton.deck === 2 ? "#007dff" : "#ff7300"
 
         border.color: trackList.hasSelectedTrack ? loadButton.deckColor : "#2a2c30"
         border.width: 1
@@ -1411,7 +1411,7 @@ Item {
                 readonly property int samplerNumber: isSamplerTarget ? parseInt(root.loadTarget.slice(8), 10) : 0
 
                 anchors.verticalCenter: parent.verticalCenter
-                color: isSamplerTarget ? "#b25000" : (root.loadTarget === "[Channel2]" ? "#e8650f" : "#1f6fd1")
+                color: isSamplerTarget ? "#b25000" : (root.loadTarget === "[Channel2]" ? "#007dff" : "#ff7300")
                 height: loadText.implicitHeight + 6
                 visible: root.loadTarget.length > 0
                 width: loadText.implicitWidth + 14
@@ -2626,7 +2626,7 @@ Item {
         text: qsTr("LOAD %1").arg(loadMenuItem.deck)
 
         background: Rectangle {
-            color: loadMenuItem.down || loadMenuItem.highlighted ? (loadMenuItem.deck === 2 ? "#e8650f" : "#1f6fd1") : "#000000"
+            color: loadMenuItem.down || loadMenuItem.highlighted ? (loadMenuItem.deck === 2 ? "#007dff" : "#ff7300") : "#000000"
         }
         contentItem: Skin.ArrowText {
             arrowLeft: loadMenuItem.deck === 1
