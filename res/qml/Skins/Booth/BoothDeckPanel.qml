@@ -723,14 +723,14 @@ Rectangle {
         anchors.top: titleBar.bottom
         anchors.topMargin: root.slim ? 3 : 120.7 * root.px - titleBar.y - titleBar.height
         group: root.group
-        height: root.slim ? (shown ? 13 : 0) : Math.round(9.5 * root.px)
+        height: root.slim ? (shown ? 11 : 0) : Math.round(9.5 * root.px)
         opacity: shown ? 1 : 0
-        // On the WAVE screen as large as on a CDJ-3000, compared to the length of the
-        // overview: 19 x 18 of its 1003 pixels, and the memory cues 17 x 15
-        markerHeight: root.slim ? height : devicePixels(7.9 * root.px)
-        markerWidth: root.slim ? height : devicePixels(8.3 * root.px)
-        memoryHeight: root.slim ? Math.round(height * 0.62) : devicePixels(6.5 * root.px)
-        memoryWidth: root.slim ? Math.round(height * 0.85) : devicePixels(7.45 * root.px)
+        // As large as on a CDJ-3000, compared to the length of the overview: 19 x 18
+        // of its 1003 pixels, and the memory cues 17 x 15
+        markerHeight: root.slim ? devicePixels(10) : devicePixels(7.9 * root.px)
+        markerWidth: root.slim ? devicePixels(10.6) : devicePixels(8.3 * root.px)
+        memoryHeight: root.slim ? devicePixels(8.3) : devicePixels(6.5 * root.px)
+        memoryWidth: root.slim ? devicePixels(9.5) : devicePixels(7.45 * root.px)
     }
     MixxxControls.WaveformOverview {
         id: overview

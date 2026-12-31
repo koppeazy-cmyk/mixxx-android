@@ -581,23 +581,15 @@ Item {
                 height: 20 * root.px
                 width: (pads.width - 3 * pads.columnSpacing) / 4
 
-                Rectangle {
+                BoothCueSquare {
                     id: letter
 
                     anchors.centerIn: parent
-                    // Saturated, like the letters above the overview
-                    color: pad.cueColor.hsvHue >= 0 && pad.cueColor.hsvSaturation > 0.15 && pad.cueColor.hsvSaturation < 0.75 ? Qt.hsva(pad.cueColor.hsvHue, 1, pad.cueColor.hsvValue, 1) : pad.cueColor
+                    cueColor: pad.cueColor
                     height: 16 * root.px
+                    letter: pad.label
                     visible: pad.isSet
                     width: height
-
-                    Text {
-                        anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Roboto"
-                        font.pixelSize: Math.round(14 * root.px)
-                        text: pad.label
-                    }
                 }
                 Repeater {
                     model: pad.targetKeys
